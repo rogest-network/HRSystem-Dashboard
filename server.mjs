@@ -673,6 +673,14 @@ async function healthOk(url, first = 5000, second = 10000) {
   }
   return false;
 }
+// v2.6.2: a public address is asked with /api/ping (no database), so a busy database never looks like a closed address; an older app
+// without /api/ping (404) is asked with /api/health as before.
+async function addressOk(url, first = 5000, second = 10000) {
+  const base = String(url).replace(/[/]$/, '');
+  if (await healthOk(base + '/api/ping', first, second)) return true;
+  try { const r = await fetch(base + '/api/ping', { signal: AbortSignal.timeout(first), cache: 'no-store' }); if (r.status === 404) return healthOk(base + '/api/health', first, second); } catch { /* closed */ }
+  return false;
+}
 async function accessOf(inst, env) {
   const settings = readSettings(inst);
   const isPublic = (o) => o && !o.includes('localhost') && !o.includes('127.0.0.1');
@@ -683,7 +691,7 @@ async function accessOf(inst, env) {
     let ok = false;
     const seen = domainHealth.get(u);
     if (seen && Date.now() - seen.at < (seen.ok ? 45000 : 15000)) return { url: u, ok: seen.ok }; // a red answer is asked again sooner than a green one
-    ok = await healthOk(u.replace(/[/]$/, '') + '/api/health');
+    ok = await addressOk(u);
     domainHealth.set(u, { at: Date.now(), ok });
     return { url: u, ok };
   }));
@@ -693,7 +701,7 @@ async function accessOf(inst, env) {
     let ok = false;
     const seenQ = domainHealth.get(quickNow);
     if (seenQ && Date.now() - seenQ.at < (seenQ.ok ? 45000 : 15000)) ok = seenQ.ok;
-    else { ok = await healthOk(quickNow + '/api/health'); domainHealth.set(quickNow, { at: Date.now(), ok }); }
+    else { ok = await addressOk(quickNow); domainHealth.set(quickNow, { at: Date.now(), ok }); }
     domains.push({ url: quickNow, ok, temporary: true });
   }
   const publicDomain = domains.length ? domains[0].url : '';
@@ -2051,8 +2059,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '2.6.1';
+const DASH_VERSION = '2.6.2';
 const DASH_NOTES = [
+  { version: '2.6.2', date: '2026-11-29', notes: [
+    'Pa alarme të rreme gjatë ditës: kur aplikacioni është i zënë (shumë punëtorë njëkohësisht) dhe databaza përgjigjet ngadalë, kjo nuk quhet më rënie; njoftohet vetëm nëse zgjat më shumë se 2 minuta. Adresa kontrollohet pa e ngarkuar databazën, dhe mbrojtja kundër njoftimeve të përsëritura mbetet edhe kur dashboard-i rindizet.',
+  ] },
   { version: '2.6.1', date: '2026-11-24', notes: [
     'Më pak njoftime të kota: adresa njoftohet si e rënë vetëm kur nuk hapet për 30 sekonda. Kur aplikacioni ose adresa bie e kthehet shpesh, vjen një njoftim "e paqëndrueshme" në vend të çdo ndërprerjeje, pastaj një njoftim kur bie për më shumë se 2 minuta dhe një kur stabilizohet.',
   ] },
@@ -2352,13 +2363,32 @@ const CONFIRM_MS = Number(process.env.HR_CONFIRM_MS) || 3000;
 const START_GRACE_MS = process.env.HR_START_GRACE_MS !== undefined && Number.isFinite(Number(process.env.HR_START_GRACE_MS)) ? Number(process.env.HR_START_GRACE_MS) : 90000;
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // `answered`: node itself answered (only the database or the migrations are missing). Self-heal (starting node) is only for no answer at all.
+// v2.6.2 (owner 2026-11-29: "vetëm ditën ... off on ... për 1 orë 99 mesazhe"): /api/health asks MySQL (`SELECT 1` through a pool of 10),
+// so while the staff use the app it can wait in the pool's queue longer than the 5 s timeout. A health check that only TIMES OUT while
+// /api/ping (no database) answers at once means "busy", not "down": it counts as up, unless it keeps happening for SLOW_DOWN_MS (a hung
+// database), which is then announced as a database fault.
+const SLOW_DOWN_MS = Number(process.env.HR_SLOW_DOWN_MS) || 2 * 60000;
+const slowSince = new Map(); // inst.id -> time of the first "busy" answer in a row
+async function pingOk(base, wait = 3000) {
+  try { const r = await fetch(base + '/api/ping', { signal: AbortSignal.timeout(wait), cache: 'no-store' }); return r.ok; } catch { return false; }
+}
 async function appProbe(inst) {
   try {
     const r = await fetch(inst.local + '/api/health', { signal: AbortSignal.timeout(5000), cache: 'no-store' });
+    slowSince.delete(inst.id);
     if (r.ok) return { ok: true };
     let body = {}; try { body = await r.json(); } catch { /* not JSON */ }
     return { ok: false, answered: true, why: body.database === 'unavailable' ? 'database' : body.database === 'update-required' ? 'migrations' : 'app' };
-  } catch { return { ok: false, answered: false, why: 'app' }; }
+  } catch (e) {
+    const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    if (timedOut && (await pingOk(inst.local))) {
+      if (!slowSince.has(inst.id)) slowSince.set(inst.id, Date.now());
+      if (Date.now() - slowSince.get(inst.id) < SLOW_DOWN_MS) return { ok: true, busy: true };
+      return { ok: false, answered: true, why: 'database' };
+    }
+    slowSince.delete(inst.id);
+    return { ok: false, answered: false, why: 'app' };
+  }
 }
 // After a Start / Stop / Restart from the dashboard and after every job, the app gets 60 s to settle: nothing counts as down meanwhile
 // (QA 2026-11-17: a Restart or an update takes 5-20 s, and the 10 s checks would otherwise announce it as a crash).
@@ -2384,11 +2414,34 @@ const FLAP_WINDOW_MS = Number(process.env.HR_FLAP_WINDOW_MS) || 30 * 60000;
 const FLAP_MAX = Number(process.env.HR_FLAP_MAX) || 2;
 const STABLE_MS = Number(process.env.HR_STABLE_MS) || 15 * 60000;
 const MUTED_DOWN_MS = Number(process.env.HR_MUTED_DOWN_MS) || 2 * 60000;
-const flaps = new Map(); // key -> { alarms: [time], muted, lastBad }
-const flapOf = (key) => { let f = flaps.get(key); if (!f) { f = { alarms: [], muted: false, lastBad: 0 }; flaps.set(key, f); } return f; };
+// v2.6.2: the guard's state is kept in dashboard-settings.json (`flaps`), so a dashboard restart does not start it over.
+const flaps = new Map(); // key -> { alarms: [time], muted, lastBad, savedAt }
+function flapOf(inst, key) {
+  let f = flaps.get(key);
+  if (!f) {
+    const saved = ((readSettings(inst).flaps || {})[key]) || {};
+    f = { alarms: Array.isArray(saved.alarms) ? saved.alarms.filter(Number.isFinite) : [], muted: !!saved.muted, lastBad: Number(saved.lastBad) || 0, savedAt: 0 };
+    flaps.set(key, f);
+  }
+  return f;
+}
+function flapSave(inst, key, soft) {
+  const f = flaps.get(key);
+  if (!f || (soft && Date.now() - f.savedAt < 30000)) return;
+  f.savedAt = Date.now();
+  const cur = readSettings(inst);
+  cur.flaps = { ...(cur.flaps || {}), [key]: { alarms: f.alarms, muted: f.muted, lastBad: f.lastBad } };
+  settingsWrite(inst, cur);
+}
+function flapBad(inst, key) { flapOf(inst, key).lastBad = Date.now(); flapSave(inst, key, true); }
 // Called when an alarm is due. 'send': send it as usual. 'quiet': say nothing yet. 'unstable': send the one warning (it was sent here).
 function flapDecide(inst, key, what, downSince) { // what: { name: 'Adresa', unstable: 'e paqëndrueshme' }
-  const f = flapOf(key), now = Date.now();
+  const out = flapDecideRaw(inst, key, what, downSince);
+  flapSave(inst, key, out === 'quiet');
+  return out;
+}
+function flapDecideRaw(inst, key, what, downSince) {
+  const f = flapOf(inst, key), now = Date.now();
   f.lastBad = now;
   if (f.muted) return now - downSince >= MUTED_DOWN_MS ? 'send' : 'quiet';
   f.alarms = f.alarms.filter((t) => now - t < FLAP_WINDOW_MS);
@@ -2403,9 +2456,10 @@ function flapDecide(inst, key, what, downSince) { // what: { name: 'Adresa', uns
 }
 // Called on every good answer: one "u stabilizua" once a quiet (muted) thing has had no failure for STABLE_MS.
 function flapGood(inst, key, what) {
-  const f = flaps.get(key);
-  if (!f || !f.muted || Date.now() - f.lastBad < STABLE_MS) return;
+  const f = flapOf(inst, key);
+  if (!f.muted || Date.now() - f.lastBad < STABLE_MS) return;
   f.muted = false; f.alarms = [];
+  flapSave(inst, key);
   notify(inst, what.name + ' u stabilizua','Nuk ka pasur ndërprerje në ' + Math.round(STABLE_MS / 60000) + ' minutat e fundit. Njoftimet për çdo rënie janë aktive përsëri.', 'ok');
   addHistory(inst, { title: what.name + ' u stabilizua', ok: true, detail: '' });
 }
@@ -2432,7 +2486,10 @@ async function appWatchOne(inst) {
     let res = await appProbe(inst);
     if (!res.ok && !w.down && !running()) res = await confirmed(() => appProbe(inst), res);
     const ok = res.ok;
-    if (ok || running()) {
+    // A job runs (update, download ...) while the app does not answer: no alarm, but an outage already announced stays announced, so it
+    // gets its "u kthye" and is not announced a second time when the job ends (v2.6.2; a background download reset it silently).
+    if (!ok && running()) { if (!w.told) { w.down = 0; w.quiet = false; } return; }
+    if (ok) {
       if (ok) { const st = readSettings(inst); if (st.manualStop && Date.now() - st.manualStop > 20000) { delete st.manualStop; settingsWrite(inst, st); } }
       if (ok && w.told && !w.selfStarted) { notify(inst, 'Aplikacioni u kthye', 'Punon përsëri.', 'ok'); addHistory(inst, { title: 'Aplikacioni u kthye online', ok: true, detail: '' }); }
       if (ok) flapGood(inst, 'app:' + inst.id, APP_FLAP);
@@ -2467,7 +2524,7 @@ async function appWatchOne(inst) {
           w.quiet = true; // a short drop while the guard is quiet: only the history knows
           addHistory(inst, { title: 'Aplikacioni nuk përgjigjet', ok: false, detail: since + ' (pa njoftim: e paqëndrueshme)' });
         }
-      } else if (w.told || w.quiet) flapOf('app:' + inst.id).lastBad = Date.now();
+      } else if (w.told || w.quiet) flapBad(inst, 'app:' + inst.id);
     }
   }
 }
@@ -2745,7 +2802,7 @@ async function addressCheck(inst) {
     const st = addrWatch.get(d.url) || { down: 0, told: false };
     addrWatch.set(d.url, st);
     const name = d.url.replace(/^https?:[/][/]/, '') + (d.temporary ? ' (e përkohshme)' : '');
-    const probe = async () => { const ok = await healthOk(d.url.replace(/[/]$/, '') + '/api/health', 4000, 6000); domainHealth.set(d.url, { at: Date.now(), ok }); return { ok }; };
+    const probe = async () => { const ok = await addressOk(d.url, 4000, 6000); domainHealth.set(d.url, { at: Date.now(), ok }); return { ok }; };
     const firstAt = Date.now();
     let res = await probe();
     if (!res.ok && !st.down) res = await confirmed(probe, res);
@@ -2758,7 +2815,7 @@ async function addressCheck(inst) {
       st.down = 0; st.told = false;
     } else {
       if (!st.down) st.down = firstAt;
-      if (st.told || flapOf(fkey).muted) flapOf(fkey).lastBad = Date.now();
+      if (st.told || flapOf(inst, fkey).muted) flapBad(inst, fkey);
       if (!st.told && Date.now() - st.down >= ADDR_DOWN_MS && process.uptime() * 1000 >= START_GRACE_MS && flapDecide(inst, fkey, ADDR_FLAP, st.down) === 'send') {
         st.told = true;
         // The temporary trycloudflare address changes by itself now and then: a warning, not an alarm.

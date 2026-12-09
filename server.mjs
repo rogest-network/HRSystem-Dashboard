@@ -2060,8 +2060,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '2.7.0';
+const DASH_VERSION = '2.7.1';
 const DASH_NOTES = [
+  { version: '2.7.1', date: '2026-12-09', notes: [
+    'Emri i kompanisë në menu dhe në kokë merret gjithmonë nga databaza (pa raste të veçanta); kur mungon, shfaqet "HRSystem".',
+  ] },
   { version: '2.7.0', date: '2026-12-05', notes: [
     'Logo e re e HRSystem në menu, në ekranin e hapjes, në skedën e shfletuesit dhe në hyrje, me ngjyrat e markës: blu e errët dhe portokalli si theks i vetëm, në temë të çelët dhe të errët.',
     'Menu më e thjeshtë: Log-u, Gabimet, Gabimet e raportuara dhe Historiku janë bashkë te faqja "Regjistrat", me katër skeda; numrat e kuq janë te skedat.',

@@ -3543,7 +3543,7 @@ function fillLog(pre, lines) {
 // The default look: a top toolbar (search, theme, notifications, account), a glass side menu that becomes a drawer on a phone, and its own
 // home layout. Premium (2.0) and Klasike keep their own markup; everything here runs only when <html data-look="glass">.
 const isGlass = () => document.documentElement.getAttribute('data-look') === 'glass';
-const brandName = (name) => (/regina/i.test(String(name || '')) ? 'ReginaCenter' : String(name || 'HRSystem'));
+const brandName = (name) => String(name || '').trim() || 'HRSystem';
 const sectionLabel = (key) => (key === 'settings' ? A11Y[helpLang()].open : key === 'help' ? HELP[helpLang()].nav : isRecord(key) ? 'Regjistrat' : ((SECTIONS.find((x) => x[0] === key) || [])[1] || 'Kryesore'));
 const SVGNS = 'http://www.w3.org/2000/svg';
 // One small menu open at a time, under its button; it closes on a choice, a click elsewhere or Escape (focus goes back to the button).

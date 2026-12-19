@@ -28,8 +28,8 @@ const authed = (req) => { if (!SIGN_IN) return true; const m = /(?:^|;\s*)mgr=([
 let failures = []; // times of wrong keys: 5 in a minute locks the sign-in for a minute
 // The sign-in page (only when a dashboard password is set): same type, colours and motion as the dashboard; the button shows a spinner while the key is checked.
 const LOGIN_HTML = `<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HRSystem Dashboard</title><link rel="icon" type="image/svg+xml" href="/brand/favicon.svg"><style>
-:root{color-scheme:light dark;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0f172a;--ring:#d97706;--bad:#b91c1c;--badbg:#fee2e2;--out:cubic-bezier(.23,1,.32,1)}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#0f172a;--text:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--accent:#f59e0b;--ring:#f59e0b;--bad:#f87171;--badbg:#3f1519}button{color:#0f172a!important}button i{border-color:#0f172a!important;border-right-color:transparent!important}}
+:root{color-scheme:light dark;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#1b2b4b;--ring:#1e3a8a;--bad:#b91c1c;--badbg:#fee2e2;--out:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#0f172a;--text:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--accent:#c7d4ee;--ring:#c7d4ee;--bad:#f87171;--badbg:#3f1519}button{color:#0f172a!important}button i{border-color:#0f172a!important;border-right-color:transparent!important}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:14px/1.55 "Anthropic Sans","Styrene B",ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 form{width:min(360px,92vw);display:grid;gap:14px;padding:28px 26px 24px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(2,6,23,.1);animation:rise .34s var(--out) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
@@ -2060,8 +2060,12 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '2.7.1';
+const DASH_VERSION = '2.8.0';
 const DASH_NOTES = [
+  { version: '2.8.0', date: '2026-12-19', notes: [
+    'Ngjyrat e paracaktuara janë ato të programit: blu e errët dhe e bardhë (pa portokalli), në temë të çelët dhe të errët; logo me të njëjtat ngjyra.',
+    'Shiriti i hapjes mbushet vërtet, hap pas hapi deri në 100%, në vend të një pjese që lëviz.',
+  ] },
   { version: '2.7.1', date: '2026-12-09', notes: [
     'Emri i kompanisë në menu dhe në kokë merret gjithmonë nga databaza (pa raste të veçanta); kur mungon, shfaqet "HRSystem".',
   ] },
@@ -3128,9 +3132,9 @@ const send = (res, code, data, type = 'application/json') => {
 // like the page's own text). The self-update replaces only files that already exist (dashboardDiff) and the Setup zip carries only server.mjs,
 // index.html and README.md, so an installed dashboard may not have the folder: then this copy of the same pictures is served. Keep the two equal.
 const BRAND_SVG = {
-  'mark.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0F172A"/><circle cx="17" cy="26.5" r="5" fill="#CBD5E1"/><path d="M7 47c0-6.2 4.4-10.5 10-10.5 2.6 0 4.9.9 6.6 2.5C21.9 41 21 43.8 21 47z" fill="#CBD5E1"/><circle cx="47" cy="26.5" r="5" fill="#CBD5E1"/><path d="M57 47c0-6.2-4.4-10.5-10-10.5-2.6 0-4.9.9-6.6 2.5 1.7 2 2.6 4.8 2.6 8z" fill="#CBD5E1"/><circle cx="32" cy="20.5" r="7" fill="#F59E0B"/><path d="M19.5 47c0-7.8 5.6-13.3 12.5-13.3S44.5 39.2 44.5 47z" fill="#F59E0B"/></svg>\n',
-  'mark-dark.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1E293B"/><circle cx="17" cy="26.5" r="5" fill="#CBD5E1"/><path d="M7 47c0-6.2 4.4-10.5 10-10.5 2.6 0 4.9.9 6.6 2.5C21.9 41 21 43.8 21 47z" fill="#CBD5E1"/><circle cx="47" cy="26.5" r="5" fill="#CBD5E1"/><path d="M57 47c0-6.2-4.4-10.5-10-10.5-2.6 0-4.9.9-6.6 2.5 1.7 2 2.6 4.8 2.6 8z" fill="#CBD5E1"/><circle cx="32" cy="20.5" r="7" fill="#F59E0B"/><path d="M19.5 47c0-7.8 5.6-13.3 12.5-13.3S44.5 39.2 44.5 47z" fill="#F59E0B"/></svg>\n',
-  'favicon.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0F172A"/><circle cx="32" cy="22" r="9" fill="#F59E0B"/><path d="M16 50c0-9.4 7.2-16 16-16s16 6.6 16 16z" fill="#F59E0B"/></svg>\n',
+  'mark.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1B2B4B"/><circle cx="17" cy="26.5" r="5" fill="#8FA8DA"/><path d="M7 47c0-6.2 4.4-10.5 10-10.5 2.6 0 4.9.9 6.6 2.5C21.9 41 21 43.8 21 47z" fill="#8FA8DA"/><circle cx="47" cy="26.5" r="5" fill="#8FA8DA"/><path d="M57 47c0-6.2-4.4-10.5-10-10.5-2.6 0-4.9.9-6.6 2.5 1.7 2 2.6 4.8 2.6 8z" fill="#8FA8DA"/><circle cx="32" cy="20.5" r="7" fill="#FFFFFF"/><path d="M19.5 47c0-7.8 5.6-13.3 12.5-13.3S44.5 39.2 44.5 47z" fill="#FFFFFF"/></svg>\n',
+  'mark-dark.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#24396A"/><circle cx="17" cy="26.5" r="5" fill="#8FA8DA"/><path d="M7 47c0-6.2 4.4-10.5 10-10.5 2.6 0 4.9.9 6.6 2.5C21.9 41 21 43.8 21 47z" fill="#8FA8DA"/><circle cx="47" cy="26.5" r="5" fill="#8FA8DA"/><path d="M57 47c0-6.2-4.4-10.5-10-10.5-2.6 0-4.9.9-6.6 2.5 1.7 2 2.6 4.8 2.6 8z" fill="#8FA8DA"/><circle cx="32" cy="20.5" r="7" fill="#FFFFFF"/><path d="M19.5 47c0-7.8 5.6-13.3 12.5-13.3S44.5 39.2 44.5 47z" fill="#FFFFFF"/></svg>\n',
+  'favicon.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1B2B4B"/><circle cx="32" cy="22" r="9" fill="#FFFFFF"/><path d="M16 50c0-9.4 7.2-16 16-16s16 6.6 16 16z" fill="#FFFFFF"/></svg>\n',
 };
 function brandSvg(name) {
   if (!Object.hasOwn(BRAND_SVG, name)) return null; // only these three names: no path ever comes from the request

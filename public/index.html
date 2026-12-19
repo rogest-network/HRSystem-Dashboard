@@ -1339,29 +1339,28 @@
      borders, no blur and no coloured field, near-black text and a near-black primary (white in dark), one quiet blue only for links and
      focus. Status colours stay the shared tokens. Selectors carry the extra class so they win over the Glass layer.
      ===================================================================================================== */
-  /* 2.7.0 brand (owner, 2026-12-05): navy #0F172A for the primary buttons and the text, amber #F59E0B as the ONE accent (current page, focus, progress,
-     small highlights); green / red / amber of the status tokens keep their meaning. Text pairs pass WCAG AA (worst: muted on --soft 5.1:1 light, 5.7:1 dark);
-     where amber must stand on a light surface the dark amber #B45309 is used for the focus ring and links (5.0:1 on white, 4.6:1 on the grey
-     panels and the chosen option; a ring needs 3:1); the charts keep #D97706. */
+  /* 2.8.0 brand: the program's own colours, navy blue and white (the program's primary is hsl(222 47% 20%) = #1B2B4B). Navy is the accent in
+     light (buttons, current page, focus, progress, charts), a pale blue-white in dark; green / red / amber of the status tokens keep their meaning.
+     Navy on white is 13.9:1, the link blue #1E3A8A 10.3:1; in dark the pale #C7D4EE on #0B1120 is 13.2:1. */
   :root[data-look="glass"].skin-min {
     --bg:#F8FAFC; --text:#0F172A; --muted:#5A6880; --line:#E2E8F0; --soft:#F1F5F9;
     --card:#FFFFFF; --card-edge:#E2E8F0; --card-solid:#FFFFFF; --g-sheen:none;
-    --accent:#0F172A; --accent-2:#0F172A; --accent-hover:#1E293B; --accent-soft:rgba(15,23,42,.05); --accent-text:#FFFFFF; --violet:#0F172A;
+    --accent:#1B2B4B; --accent-2:#1B2B4B; --accent-hover:#24396A; --accent-soft:rgba(27,43,75,.06); --accent-text:#FFFFFF; --violet:#1B2B4B;
     --side:#FFFFFF; --side-glow:none; --side-2:#F1F5F9; --side-text:#0F172A; --side-muted:#5A6880;
     --g-sh:0 1px 2px rgba(15,23,42,.05); --g-hi:none; --g-blur:0px; --g-blur-2:0px;
     --r-xs:8px; --r-sm:10px; --r-md:12px; --r-lg:14px;
-    --ring:0 0 0 3px rgba(217,119,6,.30); --link:#B45309;
-    --g-tile:#F1F5F9; --g-prim:#0F172A;
-    --brand:#F59E0B; --brand-ink:#B45309; --brand-soft:rgba(245,158,11,.14); --focus:#B45309; --chart:#D97706;
+    --ring:0 0 0 3px rgba(27,43,75,.22); --link:#1E3A8A;
+    --g-tile:#F1F5F9; --g-prim:#1B2B4B;
+    --brand:#1B2B4B; --brand-ink:#1B2B4B; --brand-soft:rgba(27,43,75,.08); --focus:#1E3A8A; --chart:#1B2B4B;
   }
   :root[data-look="glass"].skin-min[data-theme='dark'] {
     --bg:#0B1120; --text:#E2E8F0; --muted:#94A3B8; --line:#1E293B; --soft:#131C2E;
     --card:#0F172A; --card-edge:#1E293B; --card-solid:#0F172A;
     --accent:#E2E8F0; --accent-2:#E2E8F0; --accent-hover:#FFFFFF; --accent-soft:rgba(226,232,240,.08); --accent-text:#0F172A; --violet:#E2E8F0;
     --side:#0F172A; --side-2:#1E293B; --side-text:#E2E8F0; --side-muted:#94A3B8;
-    --g-sh:none; --ring:0 0 0 3px rgba(245,158,11,.35); --link:#FBBF24;
+    --g-sh:none; --ring:0 0 0 3px rgba(199,212,238,.35); --link:#AFC3EB;
     --g-tile:#1E293B; --g-prim:#E2E8F0;
-    --brand:#F59E0B; --brand-ink:#FBBF24; --brand-soft:rgba(245,158,11,.14); --focus:#F59E0B; --chart:#F59E0B;
+    --brand:#C7D4EE; --brand-ink:#C7D4EE; --brand-soft:rgba(199,212,238,.12); --focus:#C7D4EE; --chart:#C7D4EE;
   }
   :root[data-look="glass"].skin-min body { background:var(--bg); letter-spacing:-.005em; }
   :root[data-look="glass"].skin-min body::before { display:none; }
@@ -1421,9 +1420,11 @@
   .boot-name { display:grid; gap:2px; } .boot-name b { font-size:17px; font-weight:700; letter-spacing:-.015em; } .boot-name span { font-size:12.5px; font-weight:500; color:var(--muted); }
   @media (prefers-reduced-motion: reduce) { .boot-logo { animation:none; } }
   html.a11y-motion .boot-logo { animation:none; }
+  /* 2.8.0: the loading bar fills for real (0 -> 100 %) instead of a sliding piece: it follows the opening steps and creeps between them. */
+  #boot .boot-bar i.real { width:0; margin:0; animation:none; transform:none; transition:width .35s cubic-bezier(.23,1,.32,1); background:var(--chart, var(--accent)); background-image:none; }
 
   /* 2.7.0 Regjistrat (Log-u, Gabimet, Gabimet e raportuara, Historiku): one row of tabs under the page title, every look. The current tab is underlined in
-     the accent colour (the darker amber in light, 3:1 on the page) and its text is bold, so colour is never the only cue. On a phone the tabs are a 2 x 2 grid. */
+     the accent colour (navy in light, pale blue in dark) and its text is bold, so colour is never the only cue. On a phone the tabs are a 2 x 2 grid. */
   .rtabs { display:flex; gap:4px; margin:0 0 16px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
   .rtabs::-webkit-scrollbar { display:none; }
   .rtabs button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; margin:0 0 -1px; border:0; border-bottom:2px solid transparent; border-radius:8px 8px 0 0; background:none; color:var(--muted); font:500 14px var(--gfont, inherit); white-space:nowrap; cursor:pointer; box-shadow:none; }
@@ -1483,7 +1484,7 @@
 </style>
 </head>
 <body>
-<div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><span class="boot-logo" id="bootlogo" aria-hidden="true"><img class="mk-l" src="/brand/mark.svg" alt="" width="56" height="56"><img class="mk-d" src="/brand/mark-dark.svg" alt="" width="56" height="56"></span><div class="boot-name"><b>HRSystem</b><span>Dashboard</span></div><div class="boot-bar" aria-hidden="true"><i></i></div><div class="boot-text" id="boottext"></div></div></div>
+<div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><span class="boot-logo" id="bootlogo" aria-hidden="true"><img class="mk-l" src="/brand/mark.svg" alt="" width="56" height="56"><img class="mk-d" src="/brand/mark-dark.svg" alt="" width="56" height="56"></span><div class="boot-name"><b>HRSystem</b><span>Dashboard</span></div><div class="boot-bar" aria-hidden="true"><i class="real"></i></div><div class="boot-text" id="boottext"></div></div></div>
 <a class="skip" href="#page" id="skip">Kalo te përmbajtja</a>
 <div class="app">
   <aside class="side" id="side" aria-label="Menu"></aside>
@@ -2109,6 +2110,8 @@ const TR_LIST = [
   ["(databaza)", "(database)", "(baza)"],
   ["Njoftimi nuk u dërgua: ", "The notification was not sent: ", "Obaveštenje nije poslato: "],
   /* v2.7.0: new logo and brand colours, the page Regjistrat, the Kontrollo menu */
+  ["Ngjyrat e paracaktuara janë ato të programit: blu e errët dhe e bardhë (pa portokalli), në temë të çelët dhe të errët; logo me të njëjtat ngjyra.", "The default colours are the program's: dark blue and white (no orange), in the light and the dark theme; the logo in the same colours.", "Podrazumevane boje su boje programa: tamnoplava i bela (bez narandžaste), u svetloj i tamnoj temi; logo u istim bojama."],
+  ["Shiriti i hapjes mbushet vërtet, hap pas hapi deri në 100%, në vend të një pjese që lëviz.", "The loading bar really fills, step by step up to 100%, instead of a moving piece.", "Traka učitavanja se zaista puni, korak po korak do 100%, umesto pokretnog dela."],
   ["Logo e re e HRSystem në menu, në ekranin e hapjes, në skedën e shfletuesit dhe në hyrje, me ngjyrat e markës: blu e errët dhe portokalli si theks i vetëm, në temë të çelët dhe të errët.", "A new HRSystem logo in the menu, on the loading screen, in the browser tab and on the sign-in page, with the brand colours: dark blue and orange as the only accent, in the light and the dark theme.", "Novi HRSystem logo u meniju, na ekranu za učitavanje, u kartici pregledača i na prijavi, sa bojama brenda: tamnoplava i narandžasta kao jedini naglasak, u svetloj i tamnoj temi."],
   ["Menu më e thjeshtë: Log-u, Gabimet, Gabimet e raportuara dhe Historiku janë bashkë te faqja \"Regjistrat\", me katër skeda; numrat e kuq janë te skedat.", "A simpler menu: Log, Errors, Reported bugs and History are together on the page \"Records\", with four tabs; the red numbers are on the tabs.", "Jednostavniji meni: Log, Greške, Prijavljene greške i Istorija su zajedno na stranici \"Zapisi\", sa četiri kartice; crveni brojevi su na karticama."],
   ["Te Kryesore mbetet \"Hap aplikacionin\"; Hap /developer, Restart, Stop dhe Start janë te butoni \"Kontrollo\". Vlerat që ende llogariten nuk priten më, dhe në telefon katër kartat e para dalin dy për rresht.", "Home keeps \"Open the app\"; Open /developer, Restart, Stop and Start are under the \"Control\" button. Values still being measured are no longer cut, and on a phone the first four cards show two per row.", "Početna zadržava \"Otvori aplikaciju\"; Otvori /developer, Restart, Stop i Start su pod dugmetom \"Kontrola\". Vrednosti koje se još računaju više nisu odsečene, a na telefonu prve četiri kartice idu po dve u redu."],
@@ -2286,14 +2289,25 @@ function pageIn(cls) {
   p.classList.remove('enter', 'first'); void p.offsetWidth; p.classList.add(cls);
   setTimeout(() => p.classList.remove(cls), cls === 'first' ? 800 : 300);
 }
+// The loading bar: each opening step moves it forward (request sent, answer, data read, page drawn) and between steps it creeps towards 90 %,
+// so it always fills; it reaches 100 % only when the page is drawn.
+const bootBar = {
+  p: 0, timer: 0,
+  set(v) { this.p = Math.max(this.p, Math.min(100, v)); const i = document.querySelector('#boot .boot-bar i'); if (i) i.style.width = this.p.toFixed(1) + '%'; },
+  start() { this.stop(); this.p = 0; this.set(8); this.timer = setInterval(() => { if (this.p < 90) this.set(this.p + Math.max(0.4, (90 - this.p) * 0.06)); }, 120); },
+  stop() { clearInterval(this.timer); this.timer = 0; },
+  reset() { this.stop(); this.p = 0; const i = document.querySelector('#boot .boot-bar i'); if (i) i.style.width = '0%'; },
+};
 function hideBoot() {
   const b = bootEl(); if (!b || b.classList.contains('done')) return;
-  b.classList.add('done'); setTimeout(() => b.remove(), 400);
+  bootBar.stop(); bootBar.set(100);
+  setTimeout(() => { b.classList.add('done'); setTimeout(() => b.remove(), 400); }, 280); // the full bar is seen before the screen leaves
 }
 function bootFail(msg) {
   const b = bootEl(); if (!b || b.classList.contains('done')) return;
+  bootBar.reset();
   b.classList.add('fail'); $('boottext').textContent = t(msg);
-  if (!b.querySelector('button')) { const r = el('button', { type: 'button', class: 'btn' }, 'Provo përsëri'); r.onclick = () => { b.classList.remove('fail'); $('boottext').textContent = t('Po hapet dashboard-i...'); b.querySelector('button').remove(); load(); }; b.querySelector('.boot-in').append(r); }
+  if (!b.querySelector('button')) { const r = el('button', { type: 'button', class: 'btn' }, 'Provo përsëri'); r.onclick = () => { b.classList.remove('fail'); $('boottext').textContent = t('Po hapet dashboard-i...'); b.querySelector('button').remove(); bootBar.start(); load(); }; b.querySelector('.boot-in').append(r); }
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); }
@@ -3845,9 +3859,12 @@ async function load(quiet) {
   if (loading) { if (quiet !== true) again = true; return; }
   loading = true;
   try {
+    if (!state.booted) bootBar.set(20);
     const r = await fetch('/api/status');
+    if (!state.booted) bootBar.set(60);
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'Gabim');
+    if (!state.booted) bootBar.set(82);
     state.data = j;
     // Quiet refresh (every 30 s): if nothing meaningful changed (the speed, the clock and the log do not count) the page is NOT redrawn, so reading,
     // scrolling and an open list are never interrupted; a change while a field or list is in use waits until it is released.
@@ -3869,6 +3886,7 @@ async function load(quiet) {
   finally { loading = false; if (again) { again = false; load(); } }
 }
 $('boottext').textContent = t('Po hapet dashboard-i...');
+bootBar.start();
 load();
 startLive();
 // Refresh every 30 s, but not while the tab is hidden; coming back to the tab refreshes at once.

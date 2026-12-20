@@ -2111,6 +2111,8 @@ const TR_LIST = [
   ["Njoftimi nuk u dërgua: ", "The notification was not sent: ", "Obaveštenje nije poslato: "],
   /* v2.7.0: new logo and brand colours, the page Regjistrat, the Kontrollo menu */
   ["Ngjyrat e paracaktuara janë ato të programit: blu e errët dhe e bardhë (pa portokalli), në temë të çelët dhe të errët; logo me të njëjtat ngjyra.", "The default colours are the program's: dark blue and white (no orange), in the light and the dark theme; the logo in the same colours.", "Podrazumevane boje su boje programa: tamnoplava i bela (bez narandžaste), u svetloj i tamnoj temi; logo u istim bojama."],
+  ["Programi i zgjedhur gjatë instalimit mbetet i mbyllur: përditësimet merren gjithmonë nga i njëjti program, edhe kur tokeni GitHub arrin disa programe.", "The program chosen during installation stays locked: updates always come from the same program, even when the GitHub token reaches several programs.", "Program izabran tokom instalacije ostaje zaključan: ažuriranja uvek dolaze iz istog programa, čak i kada GitHub token dopire do više programa."],
+  ["Repo i programit shfaqet vetëm me emër, pa lidhje për në GitHub.", "The program's repository is shown by name only, without a link to GitHub.", "Repozitorijum programa prikazuje se samo imenom, bez veze ka GitHub-u."],
   ["Shiriti i hapjes mbushet vërtet, hap pas hapi deri në 100%, në vend të një pjese që lëviz.", "The loading bar really fills, step by step up to 100%, instead of a moving piece.", "Traka učitavanja se zaista puni, korak po korak do 100%, umesto pokretnog dela."],
   ["Logo e re e HRSystem në menu, në ekranin e hapjes, në skedën e shfletuesit dhe në hyrje, me ngjyrat e markës: blu e errët dhe portokalli si theks i vetëm, në temë të çelët dhe të errët.", "A new HRSystem logo in the menu, on the loading screen, in the browser tab and on the sign-in page, with the brand colours: dark blue and orange as the only accent, in the light and the dark theme.", "Novi HRSystem logo u meniju, na ekranu za učitavanje, u kartici pregledača i na prijavi, sa bojama brenda: tamnoplava i narandžasta kao jedini naglasak, u svetloj i tamnoj temi."],
   ["Menu më e thjeshtë: Log-u, Gabimet, Gabimet e raportuara dhe Historiku janë bashkë te faqja \"Regjistrat\", me katër skeda; numrat e kuq janë te skedat.", "A simpler menu: Log, Errors, Reported bugs and History are together on the page \"Records\", with four tabs; the red numbers are on the tabs.", "Jednostavniji meni: Log, Greške, Prijavljene greške i Istorija su zajedno na stranici \"Zapisi\", sa četiri kartice; crveni brojevi su na karticama."],
@@ -3155,7 +3157,8 @@ function view(s) {
     if (j) { toast(j.files ? 'U përditësua (' + j.files + ' skedar). Rifreskohet...' : 'Dashboard-i ishte i përditësuar.'); setTimeout(() => location.reload(), 9000); } else dashBtn.disabled = false;
   };
   const dashText = !dash ? 'Punon nga folderi i zhvillimit.' : dash.error ? 'Nuk u kontrollua (' + dash.error + ').' : dash.files ? 'Ka version të ri (' + dash.files + ' skedar): përditësohet brenda 10 min.' : 'Përditësuar' + (dash.since ? ' · kodi i ' + fmtTime(dash.since) : '') + '.';
-  const repoLink = (name) => el('a', { class: 'dom', href: 'https://github.com/' + name, target: '_blank', rel: 'noopener' }, name);
+  // The program's repository is shown as its name only, never as a link to GitHub (v2.8.1).
+  const repoLink = (name) => el('span', { class: 'dom' }, String(name).split('/').pop());
   const item = (title, text, ...buttons) => el('div', { class: 'item' }, el('div', {}, el('b', {}, title), el('span', {}, text)), el('div', { class: 'row' }, ...buttons));
   // ---- off-PC copy and notifications
   const off = s.offsite || { on: false, path: '', last: null };

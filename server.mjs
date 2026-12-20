@@ -2060,8 +2060,12 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '2.8.0';
+const DASH_VERSION = '2.8.1';
 const DASH_NOTES = [
+  { version: '2.8.1', date: '2026-12-20', notes: [
+    'Programi i zgjedhur gjatë instalimit mbetet i mbyllur: përditësimet merren gjithmonë nga i njëjti program, edhe kur tokeni GitHub arrin disa programe.',
+    'Repo i programit shfaqet vetëm me emër, pa lidhje për në GitHub.',
+  ] },
   { version: '2.8.0', date: '2026-12-19', notes: [
     'Ngjyrat e paracaktuara janë ato të programit: blu e errët dhe e bardhë (pa portokalli), në temë të çelët dhe të errët; logo me të njëjtat ngjyra.',
     'Shiriti i hapjes mbushet vërtet, hap pas hapi deri në 100%, në vend të një pjese që lëviz.',
@@ -2767,6 +2771,7 @@ async function followTokenRepo(inst, token) {
     if (!r.ok) return null;
     const file = path.join(inst.root, 'update.json');
     let upd = {}; try { upd = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* none */ }
+    if (upd.locked && upd.repo) return { repo: upd.repo, changed: false, choices: [] }; // chosen in the setup: one key for all repos never moves it
     const out = pickRepo((await r.json()).map((x) => x.full_name), upd.repo || '');
     if (out.changed) { fs.writeFileSync(file, JSON.stringify({ ...upd, channel: upd.channel || 'stable', repo: out.repo }, null, 4)); latestCache.delete(inst.id); }
     return out;

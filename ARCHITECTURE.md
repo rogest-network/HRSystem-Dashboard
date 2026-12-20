@@ -2,7 +2,7 @@
 
 Audience: a future Claude session. Read this whole file before touching anything in `manager/`.
 `README.md` (same folder) is the user-facing feature list in Albanian. This file is the engineering truth.
-Describes v2.8.1. If you change behaviour, update this file in the same change.
+Describes v2.8.2. If you change behaviour, update this file in the same change.
 
 ---------------------------------------------------------------------------
 
@@ -67,6 +67,7 @@ Search the section comments (`// ======`, `// ----`). Order in the file, roughly
 | Instances/paths | `instances()`, `find(id)`, `needLocal(inst)`, `pathsOf`, `readEnv` | Without `instances.json` one instance is auto-detected from the install root. |
 | Settings | `readSettings`, `settingsWrite` | JSON file, read on demand. Never edit by hand while running. |
 | Domains/tunnels | `learnDomains`, `normalizeDomain`, `addressCheck`, quick tunnel (hidden cloudflared; `startQuick`), `removeTunnel`, `/api/tunnel-token` | Temporary `*.trycloudflare.com` address changes on every restart; the phone is told the new one. |
+| System programs | `toolsInfo`, `stageTool`, `toolInstall`, `toolScheduleTick` | Node.js and cloudflared: a new version is downloaded (SHA-256 checked) and installed at the tool hour automatically by default (`toolAuto.install !== false`); a plan downloaded without a time gets one once (`autoSet`). |
 | System control | `systemAction(inst, 'start'|'stop'|'restart')` | Stop = scheduled task, then the launcher `start-hrsystem.ps1` (it restarts node after 3 s), then node. Start = the task, else a new launcher. Sets `manualStop` so self-heal stays quiet. |
 | Dashboard self-update | `dashboardDiff`, `updateDashboard`, `autoUpdateDashboard`, `gitBlobSha` | Compares GitHub tree blob hashes with local files, downloads changed ones, backs up to `.previous/`, writes `server.mjs` **last** (that restarts it), guard process restores old files if the new dashboard does not answer within 25 s. It never touches the installer scripts in the install root. |
 | phpMyAdmin (v2.0.5; health and repair v2.3.0) | `pmaInfo`, `pmaStatus`, `pmaInstall`, `pmaEnsure`, `pmaStart`, `pmaStop`, `pmaOpen`, `pmaWriteIni`, `pmaWriteRunFiles`, `pmaCheckPhp`, `pmaPhpReady`, `pmaVerify`, `pmaFilesOk`, `vcRedistFetch`, `vcRedistInstall`, `pmaCloseData`, `isElevated`, `pmaClearSessions`, `pmaRun` | Section 6 "phpMyAdmin". Tools in `<root>\tools\{php, phpmyadmin, phpmyadmin-data}`; `php.exe -S 127.0.0.1:3510` as a hidden child of the dashboard. |

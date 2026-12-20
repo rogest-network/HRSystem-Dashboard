@@ -939,7 +939,7 @@ async function stageTool(inst, what, add) {
   const plan = { version: t.latest, from: t.installed, file, sha: r.sha, downloadedAt: Date.now() };
   // "Instalo vetë" is on: the installation is set for the next time the owner's hour comes (02:00 unless he chose another).
   const ta = readSettings(inst).toolAuto || {};
-  if (ta.install) { plan.at = nextNight(toolHour(inst)); add('Instalimi u caktua automatikisht për ' + new Date(plan.at).toLocaleString('sq-AL') + '.'); }
+  if (ta.install !== false) { plan.at = nextNight(toolHour(inst)); add('Instalimi u caktua automatikisht për ' + new Date(plan.at).toLocaleString('sq-AL') + '.'); }
   saveToolPlan(inst, what, plan);
   return true;
 }
@@ -1119,6 +1119,8 @@ async function toolScheduleTick() {
     const plans = toolPlans(inst);
     for (const what of Object.keys(plans)) {
       const p = plans[what];
+      // A version downloaded earlier without an installation time gets one when the automatic installation is on (the default since 2.8.2).
+      if (p && p.file && !p.at && (readSettings(inst).toolAuto || {}).install !== false && !p.autoSet) { p.at = nextNight(toolHour(inst)); p.autoSet = true; saveToolPlan(inst, what, p); }
       if (!p || !p.at || p.at > Date.now()) continue;
       if (Date.now() - p.at > 6 * 3600000) {
         delete p.at; saveToolPlan(inst, what, p);
@@ -2060,8 +2062,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '2.8.1';
+const DASH_VERSION = '2.8.2';
 const DASH_NOTES = [
+  { version: '2.8.2', date: '2026-12-21', notes: [
+    'Node.js dhe cloudflared përditësohen vetë deri në fund: versioni i ri shkarkohet dhe instalohet automatikisht në orën e caktuar (mund ta fikësh te Programet e sistemit).',
+  ] },
   { version: '2.8.1', date: '2026-12-20', notes: [
     'Programi i zgjedhur gjatë instalimit mbetet i mbyllur: përditësimet merren gjithmonë nga i njëjti program, edhe kur tokeni GitHub arrin disa programe.',
     'Repo i programit shfaqet vetëm me emër, pa lidhje për në GitHub.',
@@ -3249,7 +3254,7 @@ const server = http.createServer(async (req, res) => {
       const inst = find(url.searchParams.get('id'));
       const info = await toolsInfo();
       const ta = inst ? (readSettings(inst).toolAuto || {}) : {};
-      return send(res, 200, { ...info, node: { ...info.node, plan: inst ? planView(plannedOf(inst, 'node')) : null }, cloudflared: { ...info.cloudflared, plan: inst ? planView(plannedOf(inst, 'cloudflared')) : null }, auto: { download: ta.download !== false, install: !!ta.install, hour: inst ? toolHour(inst) : 3 } });
+      return send(res, 200, { ...info, node: { ...info.node, plan: inst ? planView(plannedOf(inst, 'node')) : null }, cloudflared: { ...info.cloudflared, plan: inst ? planView(plannedOf(inst, 'cloudflared')) : null }, auto: { download: ta.download !== false, install: ta.install !== false, hour: inst ? toolHour(inst) : 3 } });
     }
     if (req.method === 'GET' && url.pathname === '/api/diagnostics') {
       const inst = find(url.searchParams.get('id'));

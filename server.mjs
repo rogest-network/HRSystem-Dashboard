@@ -2062,8 +2062,16 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '2.8.2';
+const DASH_VERSION = '2.9.0';
 const DASH_NOTES = [
+  { version: '2.9.0', date: '2026-12-21', notes: [
+    'Menuja në grupe: Pasqyra, Menaxhimi, Regjistrat dhe Ndihmë.',
+    'Menuja e mbyllur u rregullua: një shirit i ngushtë me ikona, emri del kur kalon mbi ikonë; hapet dhe mbyllet nga rreshti i fundit i menusë.',
+    'Log-u, Gabimet, Gabimet e raportuara dhe Historiku janë secila faqe më vete te menuja, me numrat e kuq te vetë faqja.',
+    'Vendndodhja u rregullua: një rresht për çdo folder, me rrugën e plotë, gjendjen dhe butonat Kopjo dhe Hap.',
+    'Rezultati i një veprimi (përditësim, tunel) del si kartë e vogël poshtë djathtas, jo më si shirit sipër faqes; mbetet te këmbana.',
+    'Pamje më e rregullt në çdo faqe: titujt, kartat dhe butonat të rreshtuar njësoj.',
+  ] },
   { version: '2.8.2', date: '2026-12-21', notes: [
     'Node.js dhe cloudflared përditësohen vetë deri në fund: versioni i ri shkarkohet dhe instalohet automatikisht në orën e caktuar (mund ta fikësh te Programet e sistemit).',
   ] },

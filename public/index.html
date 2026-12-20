@@ -1423,24 +1423,9 @@
   /* 2.8.0: the loading bar fills for real (0 -> 100 %) instead of a sliding piece: it follows the opening steps and creeps between them. */
   #boot .boot-bar i.real { width:0; margin:0; animation:none; transform:none; transition:width .35s cubic-bezier(.23,1,.32,1); background:var(--chart, var(--accent)); background-image:none; }
 
-  /* 2.7.0 Regjistrat (Log-u, Gabimet, Gabimet e raportuara, Historiku): one row of tabs under the page title, every look. The current tab is underlined in
-     the accent colour (navy in light, pale blue in dark) and its text is bold, so colour is never the only cue. On a phone the tabs are a 2 x 2 grid. */
-  .rtabs { display:flex; gap:4px; margin:0 0 16px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
-  .rtabs::-webkit-scrollbar { display:none; }
-  .rtabs button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; margin:0 0 -1px; border:0; border-bottom:2px solid transparent; border-radius:8px 8px 0 0; background:none; color:var(--muted); font:500 14px var(--gfont, inherit); white-space:nowrap; cursor:pointer; box-shadow:none; }
-  .rtabs button svg { width:16px; height:16px; flex:none; }
-  .rtabs button.on { color:var(--text); font-weight:600; border-bottom-color:var(--focus, var(--accent)); }
-  .rtabs button.on svg { color:var(--brand-ink, var(--accent)); }
-  @media (hover:hover) and (pointer:fine) { .rtabs button:not(.on):hover { color:var(--text); background:var(--soft); } }
-  /* the red numbers: fixed reds so the digits keep 6.5:1 (light) and 7:1 (dark) in every look */
-  .rtabs .count, :root[data-look] .nav .count.bad, :root[data-look] .nav button.on .count.bad { min-width:20px; padding:1px 7px; border-radius:99px; font-size:11px; font-weight:700; line-height:18px; text-align:center; background:#B91C1C; color:#fff; }
-  :root[data-theme='dark'] .rtabs .count, :root[data-look][data-theme='dark'] .nav .count.bad, :root[data-look][data-theme='dark'] .nav button.on .count.bad { background:#F87171; color:#0F172A; }
-  @media (max-width:600px) {
-    .rtabs { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; border-bottom:0; overflow:visible; }
-    .rtabs button { margin:0; border:1px solid var(--line); border-radius:10px; white-space:normal; text-align:left; line-height:1.25; }
-    .rtabs button.on { border-color:var(--focus, var(--accent)); background:var(--brand-soft, var(--accent-soft)); }
-    .rtabs button > span:not(.count) { flex:1; min-width:0; }
-  }
+  /* the red numbers on the menu (Gabimet, Gabimet e raportuara): fixed reds so the digits keep 6.5:1 (light) and 7:1 (dark) in every look */
+  :root[data-look] .nav .count.bad, :root[data-look] .nav button.on .count.bad { min-width:20px; padding:1px 7px; border-radius:99px; font-size:11px; font-weight:700; line-height:18px; text-align:center; background:#B91C1C; color:#fff; }
+  :root[data-look][data-theme='dark'] .nav .count.bad, :root[data-look][data-theme='dark'] .nav button.on .count.bad { background:#F87171; color:#0F172A; }
 
   /* 2.7.0 Kontrollo: the menu button of Kryesore and its items; an item that cannot run now keeps readable text (no fading) and says why */
   .gctl-btn > svg:last-child { width:14px; height:14px; opacity:.7; }
@@ -1481,6 +1466,127 @@
     :root[data-look="glass"] .gkpis .gk-s, :root[data-look="glass"] .gkpis .gbars, :root[data-look="glass"] .gkpis .gaxis, :root[data-look="glass"] .gkpis .glegend,
     :root[data-look="glass"] .gkpis .gsplit, :root[data-look="glass"] .gkpis .gio, :root[data-look="glass"] .gkpis .gbar { display:none; }
   }
+
+  /* =====================================================================================================
+     2.9.0 STRUCTURE, every look (the same colours and fonts; only order and spacing). (1) The side menu in groups with a small heading each.
+     (2) The collapsed rail on a computer: 76 px, centred icons, a thin line between groups, a name label beside each icon (.railtip), the open /
+     close row at the bottom. Before 2.9.0 the look's own width (264 px) won over the collapsed width, so the rail stayed wide with loose icons.
+     (3) Page rows: label and text on the left, buttons on the right that never break inside, under the text when the card is narrow.
+     (4) Vendndodhja as one row per folder. (5) The job card in the corner instead of a bar on top of the page.
+     ===================================================================================================== */
+  .navg { display:grid; gap:2px; min-width:0; }
+  :root[data-look="glass"] .side > * { flex-shrink:0; } /* the side menu scrolls; its parts never squeeze into each other (the drawer on a phone) */
+  .navg + .navg { margin-top:14px; }
+  .navh { margin:0 0 4px; padding:0 12px; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--side-muted); line-height:1.4; }
+  .nav button .lbl { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :root[data-look] .nav .count { margin-left:auto; flex:none; }
+  @media (min-width:981px) {
+    :root[data-look] .side { overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+    :root[data-look] .nav { gap:0; }
+    :root[data-look] .nav button { height:40px; min-height:40px; }
+    :root[data-look] .side .head { padding:0 4px 14px; }
+    :root[data-look] .side .gstatus { margin-top:auto; }
+    /* the open / close row: the last line of the side menu, with its words; in the rail an arrow only */
+    :root[data-look] .side .sidetoggle { display:flex; align-items:center; gap:12px; width:100%; height:40px; padding:0 12px; margin-top:6px; border:0; border-radius:var(--r-sm, 8px); background:transparent; color:var(--side-muted); font:500 13px var(--gfont, inherit); cursor:pointer; flex:none; }
+    :root[data-look] .side .sidetoggle svg { width:18px; height:18px; flex:none; }
+    @media (hover:hover) and (pointer:fine) { :root[data-look] .side .sidetoggle:hover { background:var(--side-2); color:var(--side-text); } }
+
+    @media (max-height:860px) { :root[data-look] .nav button { height:36px; min-height:36px; } :root[data-look] .navg + .navg { margin-top:8px; } :root[data-look] .side .head { padding-bottom:8px; } }
+    html.a11y-targets:root[data-look] .nav button, html.a11y-targets:root[data-look] .side .sidetoggle { height:44px; min-height:44px; }
+    :root[data-look] .app.collapsed { grid-template-columns:76px minmax(0,1fr); }
+    :root[data-look] .app.collapsed .side { padding:16px 10px 12px; align-items:stretch; gap:6px; }
+    :root[data-look] .app.collapsed .side .head { display:flex; justify-content:center; padding:0 0 10px; border:0; }
+    :root[data-look] .app.collapsed .side .brandrow { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; }
+    :root[data-look] .app.collapsed .side .brand { justify-content:center; padding:0; gap:0; }
+    :root[data-look] .app.collapsed .side .brand > div, :root[data-look] .app.collapsed .side .lbl, :root[data-look] .app.collapsed .navh,
+    :root[data-look] .app.collapsed .side .credit-side, :root[data-look] .app.collapsed .side .gcredit, :root[data-look] .app.collapsed .side .live { display:none; }
+    :root[data-look] .app.collapsed .inst { display:none; }
+    :root[data-look] .app.collapsed .navg { justify-items:center; }
+    :root[data-look] .app.collapsed .navg + .navg { margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
+    :root[data-look] .app.collapsed .nav button, :root[data-look] .app.collapsed .side .sidetoggle, :root[data-look] .app.collapsed .side .gside-open,
+    :root[data-look] .app.collapsed .side .foot > button { position:relative; width:44px; height:40px; min-height:40px; padding:0; margin:0 auto; justify-content:center; gap:0; }
+    :root[data-look] .app.collapsed .nav button.on::before { display:none; }
+    /* a number on an icon: a small red badge at its corner (the copies of Backup-et are left out in the rail) */
+    :root[data-look] .app.collapsed .nav .count { display:block; position:absolute; top:2px; right:0; margin:0; min-width:17px; height:17px; padding:0 4px; font-size:10px; line-height:17px; }
+    :root[data-look] .app.collapsed .nav .count:not(.bad) { display:none; }
+    :root[data-look] .app.collapsed .side .gstatus { margin-top:auto; padding:8px 0 0; gap:4px; justify-items:center; background:transparent; border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; }
+    :root[data-look] .app.collapsed .side .gstatus-h { justify-content:center; min-height:16px; }
+    :root[data-look] .app.collapsed .side .foot { flex-direction:column; align-items:center; gap:4px; padding:0; border:0; }
+    /* Rifresko and Hap aplikacionin look like the menu icons in the rail: no frame, the same hover */
+    :root[data-look] .app.collapsed .side .foot > button, :root[data-look] .app.collapsed .side .gside-open { display:grid; place-items:center; background:transparent; border:0; box-shadow:none; color:var(--side-muted); border-radius:var(--r-sm, 8px); }
+    @media (hover:hover) and (pointer:fine) { :root[data-look] .app.collapsed .side .foot > button:hover, :root[data-look] .app.collapsed .side .gside-open:not(:disabled):hover { background:var(--side-2); color:var(--side-text); } }
+    :root[data-look] .app.collapsed .side .sidetoggle { margin-top:4px; }
+    :root[data-look] .app.collapsed .side .sidetoggle svg { transform:rotate(180deg); }
+  }
+  .railtip { position:fixed; z-index:95; left:0; top:0; transform:translate(-4px, -50%); padding:6px 10px; border-radius:8px; background:#0F172A; color:#fff; font:600 12.5px/1.2 var(--gfont, inherit);
+    white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .12s ease, transform .12s cubic-bezier(.23,1,.32,1); box-shadow:0 8px 20px -8px rgba(15,23,42,.45); }
+  .railtip.on { opacity:1; transform:translate(0, -50%); }
+  :root[data-theme='dark'] .railtip { background:#E2E8F0; color:#0F172A; }
+  @media (prefers-reduced-motion: reduce) { .railtip { transition:none; } }
+  html.a11y-motion .railtip { transition:none; }
+  @media (forced-colors: active) { .railtip { border:1px solid CanvasText; } }
+  /* Premium and Klasike on a phone: the menu stays one scrolling row, without the group headings */
+  @media (max-width:980px) { :root:not([data-look="glass"]) .navg { display:contents; } :root:not([data-look="glass"]) .navh { display:none; } :root:not([data-look="glass"]) .navg + .navg { margin:0; } }
+  @media (max-width:980px) { :root[data-look="glass"] .navg + .navg { margin-top:16px; } }
+
+  /* page header: the title on the left, its buttons on the right at the title's foot; under it on a phone */
+  :root[data-look] .top { align-items:flex-end; row-gap:12px; }
+  :root[data-look] .top > div:first-child { flex:1 1 18em; min-width:0; }
+  @media (max-width:700px) { :root[data-look] .top { align-items:flex-start; } }
+  .card-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 12px; }
+  .card-h h2 { margin:0 !important; }
+  .card-h .sub { font-variant-numeric:tabular-nums; }
+  /* rows of a card: label and text take the room, the buttons keep their words on one line and go under the text when there is no room */
+  :root[data-look] .act .item { flex-wrap:wrap; align-items:center; row-gap:10px; }
+  :root[data-look] .act .item > div:first-child { flex:1 1 15em; min-width:0; }
+  :root[data-look] .act .item > .row { flex:0 1 auto; flex-wrap:wrap; justify-content:flex-end; margin-left:auto; gap:8px; }
+  :root[data-look] .act .item .btn, :root[data-look] ul.list .btn { white-space:nowrap; }
+  @media (max-width:520px) { :root[data-look] .act .item > .row { margin-left:0; justify-content:flex-start; } :root[data-look] .act .item .btn { white-space:normal; } }
+
+  /* Vendndodhja: one row per folder: icon, name, full path (wraps, never cut), state, Kopjo, Hap */
+  .flist { list-style:none; margin:0; padding:0; display:grid; }
+  .frow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 14px; padding:14px 0; border-top:1px solid var(--line); }
+  .frow:first-child { border-top:0; padding-top:2px; }
+  .frow:last-child { padding-bottom:0; }
+  .frow > .kic { width:36px; height:36px; border-radius:10px; }
+  .frow > .kic svg { width:18px; height:18px; }
+  .frow-t { display:grid; gap:4px; min-width:0; }
+  .frow-t b { font-size:14px; font-weight:600; line-height:1.35; }
+  .frow-p { display:block; font:12.5px/1.45 var(--mono); color:var(--muted); overflow-wrap:anywhere; background:none; border:0; padding:0; }
+  .frow-a { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .frow-a .btn { white-space:nowrap; }
+  .frow-a .btn svg { width:15px; height:15px; }
+  @media (max-width:760px) {
+    .frow { grid-template-columns:auto minmax(0,1fr); }
+    .frow-a { grid-column:2; justify-content:flex-start; }
+    .frow-s { flex:1 0 100%; } /* the state on its own line, Kopjo and Hap side by side under it */
+  }
+
+  /* the job card: bottom right (on a phone at the bottom), over the page and never in its flow */
+  .jobdock { position:fixed; right:20px; bottom:20px; z-index:75; display:grid; gap:8px; width:min(380px, calc(100vw - 24px)); pointer-events:none; }
+  .jobdock > * { pointer-events:auto; }
+  .jobt { display:flex; align-items:flex-start; gap:12px; padding:12px 10px 12px 14px; border-radius:12px; background:var(--card-solid, var(--card)); color:var(--text); border:1px solid var(--line);
+    box-shadow:0 18px 40px -14px rgba(15,23,42,.32), 0 1px 2px rgba(15,23,42,.06); font-family:var(--gfont, inherit); animation:jobin .24s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes jobin { from { opacity:0; transform:translateY(10px); } }
+  .jobt.leaving { opacity:0; transform:translateY(10px); transition:opacity .15s ease-in, transform .15s ease-in; }
+  .jobt-i { width:24px; height:24px; flex:none; display:grid; place-items:center; border-radius:50%; font:700 13px/1 var(--gfont, inherit); background:#047857; color:#fff; }
+  .jobt.bad .jobt-i { background:#B91C1C; }
+  :root[data-theme='dark'] .jobt-i { background:#34D399; color:#0F172A; } :root[data-theme='dark'] .jobt.bad .jobt-i { background:#F87171; }
+  .jobt-i.spin, :root[data-theme='dark'] .jobt-i.spin { width:20px; height:20px; margin:2px; background:none; border:2px solid var(--chart, var(--accent)); border-right-color:transparent; animation:spin .8s linear infinite; }
+  .jobt-t { flex:1; min-width:0; display:grid; gap:4px; }
+  .jobt-t b { font-size:13.5px; font-weight:600; line-height:1.35; overflow-wrap:break-word; }
+  .jobt-t small { font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .jobt-link { justify-self:start; min-height:24px; padding:0; border:0; background:none; color:var(--link, var(--accent)); font:600 12.5px var(--gfont, inherit); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+  .jobt.run { align-items:center; } .jobt.run > .jobt-link { flex:none; margin-right:4px; }
+  .jobt .progress { height:4px; margin:4px 0 0; }
+  .jobt-x { width:32px; height:32px; flex:none; display:grid; place-items:center; margin:-4px 0 0; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; }
+  .jobt-x svg { width:16px; height:16px; }
+  @media (hover:hover) and (pointer:fine) { .jobt-x:hover { background:var(--soft); color:var(--text); } }
+  body:has(#jobdock .jobt) .toast { bottom:118px; }
+  @media (max-width:640px) { .jobdock { left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); width:auto; } }
+  @media (prefers-reduced-motion: reduce) { .jobt { animation:none; } .jobt.leaving { transition:none; } }
+  html.a11y-motion .jobt { animation:none; }
+  @media (forced-colors: active) { .jobt { border:1px solid CanvasText; } }
 </style>
 </head>
 <body>
@@ -1571,6 +1677,7 @@ const TR_LIST = [
   ["Anulo","Cancel","Otkaži"], ["Vazhdo","Continue","Nastavi"], ["Ruaj","Save","Sačuvaj"], ["Vlera","Value","Vrednost"], ["Hap çinstalimin e HRSystem?","Open the HRSystem uninstall?","Otvoriti deinstalaciju HRSystem-a?"], ["Hapet dritarja e çinstalimit: aty zgjedh a ruhet databaza (një eksport në Desktop). Pastaj fshihet gjithçka tjetër; aplikacioni dhe dashboard-i ndalen vetë.","The uninstall window opens: there you choose whether the database is kept (an export on the Desktop). Then everything else is deleted; the application and the dashboard stop by themselves.","Otvara se prozor za deinstalaciju: tamo biraš da li se baza čuva (izvoz na Desktop). Zatim se briše sve ostalo; aplikacija i dashboard se zaustavljaju sami."],
   ["Po hapet dashboard-i...","Opening the dashboard...","Dashboard se otvara..."], ["Dashboard-i nuk përgjigjet.","The dashboard is not answering.","Dashboard ne odgovara."], ["Provo përsëri","Try again","Pokušaj ponovo"], ["Ka version të ri","A new version is available","Dostupna je nova verzija"],["Dashboard-i u përditësua","The dashboard was updated","Dashboard je ažuriran"], [" skedarë","files","datoteka"], ["Backup i vjetër","Old backup","Stari backup"],["Adresa u kthye","Address is back","Adresa je ponovo dostupna"], ["Adresa e paqëndrueshme","Address unstable","Adresa nestabilna"], ["Pa alarme të rreme gjatë ditës: kur aplikacioni është i zënë (shumë punëtorë njëkohësisht) dhe databaza përgjigjet ngadalë, kjo nuk quhet më rënie; njoftohet vetëm nëse zgjat më shumë se 2 minuta. Adresa kontrollohet pa e ngarkuar databazën, dhe mbrojtja kundër njoftimeve të përsëritura mbetet edhe kur dashboard-i rindizet.","No false alarms during the day: when the application is busy (many staff at once) and the database answers slowly, it no longer counts as down; it is reported only if it lasts more than 2 minutes. The address is checked without loading the database, and the protection against repeated notifications stays when the dashboard restarts.","Bez lažnih alarma tokom dana: kada je aplikacija zauzeta (mnogo radnika istovremeno) i baza odgovara sporo, to se više ne računa kao pad; prijavljuje se samo ako traje duže od 2 minuta. Adresa se proverava bez opterećenja baze, a zaštita od ponovljenih obaveštenja ostaje i kada se dashboard ponovo pokrene."],["Adresa u stabilizua","Address is stable again","Adresa je ponovo stabilna"], ["Aplikacioni i paqëndrueshëm","Application unstable","Aplikacija nestabilna"], ["Aplikacioni u stabilizua","Application is stable again","Aplikacija je ponovo stabilna"], [" (pa njoftim: e paqëndrueshme)"," (no notification: unstable)"," (bez obaveštenja: nestabilno)"], ["Më pak njoftime të kota: adresa njoftohet si e rënë vetëm kur nuk hapet për 30 sekonda. Kur aplikacioni ose adresa bie e kthehet shpesh, vjen një njoftim \"e paqëndrueshme\" në vend të çdo ndërprerjeje, pastaj një njoftim kur bie për më shumë se 2 minuta dhe një kur stabilizohet.","Fewer needless notifications: an address is reported down only when it has not opened for 30 seconds. When the application or the address keeps dropping and coming back, one \"unstable\" notification replaces one per drop, then one when it is down for more than 2 minutes and one when it is stable again.","Manje nepotrebnih obaveštenja: adresa se prijavljuje kao pala tek kada se ne otvara 30 sekundi. Kada aplikacija ili adresa često pada i vraća se, stiže jedno obaveštenje \"nestabilno\" umesto jednog za svaki prekid, zatim jedno kada je pala duže od 2 minuta i jedno kada se stabilizuje."],["Adresa nuk hapet","Address does not open","Adresa se ne otvara"], ["Aplikacioni nuk përgjigjet","The application is not responding","Aplikacija ne odgovara"], ["Aplikacioni u ndez vetë (kishte rënë)","The application restarted by itself (it had crashed)","Aplikacija se sama pokrenula (bila je pala)"], ["Kopja jashtë PC-së","Off-site copy","Kopija van računara"], ["Raporti i ditës u dërgua","The daily report was sent","Dnevni izveštaj je poslat"], ["Ky version nuk ndodhet në këtë PC.","This version is not on this PC.","Ova verzija nije na ovom računaru."], ["Backup-i nuk u gjet.","The backup was not found.","Backup nije pronađen."],
   ["Gabimet", "Errors", "Greške"],
+  ["Menaxhimi", "Management", "Upravljanje"], ["Ndihmë", "Help", "Pomoć"],
   ["Gabimet e raportuara", "Reported bugs", "Prijavljene greške"], ["Raportet që punonjësit dërgojnë nga aplikacioni (Profili → Rreth Aplikacionit).", "Reports that staff send from the app (Profile → About the app).", "Izveštaji koje osoblje šalje iz aplikacije (Profil → O aplikaciji)."],
   ["Të raportuara", "Reported", "Prijavljene"], ["Në përpunim", "In progress", "U obradi"], ["Të zgjidhura", "Solved", "Rešene"], ["Roadmap", "Roadmap", "Roadmap"],
   ["Merre në përpunim", "Take it on", "Preuzmi"], ["Kalo në roadmap", "Move to the roadmap", "Prebaci u roadmap"], ["U zgjidh", "Solved", "Rešeno"], ["Kthe te të raportuarat", "Back to reported", "Vrati u prijavljene"], ["Hape përsëri", "Reopen", "Otvori ponovo"],
@@ -2109,6 +2216,13 @@ const TR_LIST = [
   ["Njoftimet kritike vijnë menjëherë: aplikacioni ose databaza që bie (kontrollohet çdo 10 sekonda, 3 herë për siguri) dhe adresa që nuk hapet nga interneti (çdo 20 sekonda). Një njoftim kritik që nuk dërgohet provohet përsëri.", "Critical notifications arrive at once: the application or the database going down (checked every 10 seconds, 3 times to be sure) and an address that does not open from the internet (every 20 seconds). A critical notification that could not be sent is tried again.", "Kritična obaveštenja stižu odmah: aplikacija ili baza koja padne (proverava se na svakih 10 sekundi, 3 puta radi sigurnosti) i adresa koja se ne otvara sa interneta (na svakih 20 sekundi). Kritično obaveštenje koje nije poslato pokušava se ponovo."],
   ["(databaza)", "(database)", "(baza)"],
   ["Njoftimi nuk u dërgua: ", "The notification was not sent: ", "Obaveštenje nije poslato: "],
+  /* v2.9.0: the menu in groups, the collapsed rail, the four record pages, Vendndodhja, the job card */
+  ["Menuja në grupe: Pasqyra, Menaxhimi, Regjistrat dhe Ndihmë.", "The menu in groups: Overview, Management, Records and Help.", "Meni u grupama: Pregled, Upravljanje, Zapisi i Pomoć."],
+  ["Menuja e mbyllur u rregullua: një shirit i ngushtë me ikona, emri del kur kalon mbi ikonë; hapet dhe mbyllet nga rreshti i fundit i menusë.", "The collapsed menu is fixed: a narrow strip of icons, the name shows when you point at an icon; it opens and closes from the last row of the menu.", "Skupljeni meni je popravljen: uska traka sa ikonama, ime se pojavi kad pređeš preko ikone; otvara se i zatvara iz poslednjeg reda menija."],
+  ["Log-u, Gabimet, Gabimet e raportuara dhe Historiku janë secila faqe më vete te menuja, me numrat e kuq te vetë faqja.", "Log, Errors, Reported bugs and History are each their own page in the menu, with the red numbers on the page itself.", "Log, Greške, Prijavljene greške i Istorija su svaka svoja stranica u meniju, sa crvenim brojevima na samoj stranici."],
+  ["Vendndodhja u rregullua: një rresht për çdo folder, me rrugën e plotë, gjendjen dhe butonat Kopjo dhe Hap.", "Location is redone: one row per folder, with the full path, the state and the Copy and Open buttons.", "Lokacija je preuređena: jedan red po fascikli, sa punom putanjom, stanjem i dugmadima Kopiraj i Otvori."],
+  ["Rezultati i një veprimi (përditësim, tunel) del si kartë e vogël poshtë djathtas, jo më si shirit sipër faqes; mbetet te këmbana.", "The result of an action (update, tunnel) shows as a small card at the bottom right, no longer as a bar on top of the page; it stays in the bell.", "Rezultat radnje (ažuriranje, tunel) prikazuje se kao mala kartica dole desno, a ne više kao traka na vrhu stranice; ostaje u zvonu."],
+  ["Pamje më e rregullt në çdo faqe: titujt, kartat dhe butonat të rreshtuar njësoj.", "A tidier look on every page: titles, cards and buttons lined up the same way.", "Uredniji izgled na svakoj stranici: naslovi, kartice i dugmad poravnati na isti način."],
   /* v2.7.0: new logo and brand colours, the page Regjistrat, the Kontrollo menu */
   ["Node.js dhe cloudflared përditësohen vetë deri në fund: versioni i ri shkarkohet dhe instalohet automatikisht në orën e caktuar (mund ta fikësh te Programet e sistemit).","Node.js and cloudflared update themselves all the way: a new version is downloaded and installed automatically at the set hour (you can switch it off in System programs).","Node.js i cloudflared se ažuriraju sami do kraja: nova verzija se preuzima i instalira automatski u zadato vreme (možeš to isključiti u Sistemskim programima)."], ["Ngjyrat e paracaktuara janë ato të programit: blu e errët dhe e bardhë (pa portokalli), në temë të çelët dhe të errët; logo me të njëjtat ngjyra.", "The default colours are the program's: dark blue and white (no orange), in the light and the dark theme; the logo in the same colours.", "Podrazumevane boje su boje programa: tamnoplava i bela (bez narandžaste), u svetloj i tamnoj temi; logo u istim bojama."],
   ["Programi i zgjedhur gjatë instalimit mbetet i mbyllur: përditësimet merren gjithmonë nga i njëjti program, edhe kur tokeni GitHub arrin disa programe.", "The program chosen during installation stays locked: updates always come from the same program, even when the GitHub token reaches several programs.", "Program izabran tokom instalacije ostaje zaključan: ažuriranja uvek dolaze iz istog programa, čak i kada GitHub token dopire do više programa."],
@@ -2170,6 +2284,7 @@ const brandMark = () => el('span', { class: 'logo mark', 'aria-hidden': 'true' }
 // Small line icons (24x24).
 const ICONS = {
   chevL: 'M15 6l-6 6 6 6',
+  x: 'M6 6l12 12M18 6L6 18',
   chevD: 'M6 9l6 6 6-6',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   check: 'M5 12.5l4.5 4.5L19 7.5',
@@ -2322,7 +2437,7 @@ const HELP = {
   sq: {
     name: 'Shqip', nav: 'Si ta përdorësh', title: 'Si ta përdorësh dashboard-in', sub: 'Udhëzuesi i plotë: çdo faqe dhe çdo veçori.',
     sections: [
-      ['Çfarë është', ['Dashboard-i menaxhon instalimin e HRSystem në këtë kompjuter: ndjek gjendjen LIVE, bën backup, përditëson dhe rikthen programin, jep adresat dhe të dhënat, dhe të njofton në telefon.', 'Hapet me Dashboard.bat dhe punon vetëm në këtë PC (127.0.0.1). Nuk është i arritshëm nga interneti.', 'Ingranazhi lart djathtas hap Cilësimet. Pika LIVE në menu tregon që lidhja është e gjallë. Poshtë saj shkruan versionin e dashboard-it.', 'Menuja: Kryesore, Të dhënat, Veprime, Backup-et, Vendndodhja, Regjistrat dhe ky udhëzues. Regjistrat ka katër skeda: Log-u, Gabimet, Gabimet e raportuara dhe Historiku; numrat e kuq janë te skedat dhe shuma e tyre te menuja. Ctrl+K hap kërkimin e shpejtë të faqeve dhe veprimeve.']],
+      ['Çfarë është', ['Dashboard-i menaxhon instalimin e HRSystem në këtë kompjuter: ndjek gjendjen LIVE, bën backup, përditëson dhe rikthen programin, jep adresat dhe të dhënat, dhe të njofton në telefon.', 'Hapet me Dashboard.bat dhe punon vetëm në këtë PC (127.0.0.1). Nuk është i arritshëm nga interneti.', 'Ingranazhi lart djathtas hap Cilësimet. Pika LIVE në menu tregon që lidhja është e gjallë. Poshtë saj shkruan versionin e dashboard-it.', 'Menuja është në grupe: Pasqyra (Kryesore, Të dhënat), Menaxhimi (Veprime, Backup-et, Vendndodhja), Regjistrat (Log-u, Gabimet, Gabimet e raportuara, Historiku) dhe Ndihmë (ky udhëzues, Cilësimet). Numrat e kuq janë te Gabimet dhe Gabimet e raportuara. Poshtë menusë, "Mbyll menunë" e ngushton në një shirit me ikona (emri del kur kalon mbi ikonë); shigjeta e hap përsëri. Ctrl+K hap kërkimin e shpejtë të faqeve dhe veprimeve.', 'Kur mbaron një veprim (përditësim, rikthim, tunel), del një kartë e vogël poshtë djathtas me rezultatin dhe "Shiko log-un"; kur ka sukses ikën vetë pas pak sekondash, kur dështon mbetet derisa ta mbyllësh. Një veprim që po vazhdon tregon aty ecurinë. Rezultati mbetet te këmbana dhe te Historiku.']],
       ['Kryesore', ['Pamja Glass (e paracaktuar): sipër ke kërkimin (Ctrl K), temën (Drita, Errët, Sistemi), këmbanën e njoftimeve (numri i kuq = gjëra që presin) dhe llogarinë (Cilësimet, gjuha, dalja). Në telefon menuja hapet nga butoni lart majtas. Kryesore tregon statusin, performancën, hapësirën, rrjetin, databazën, versionin, adresat, veprimet e shpejta, gjendjen e sistemit dhe veprimet e fundit.', 'Aplikacioni: Online ose Fikur, me shpejtësinë në milisekonda. Kur është i fikur nuk matet vazhdimisht.', 'Databaza, Versioni (kur ka version të ri del njoftimi me "Përditëso") dhe Adresa publike.', 'Hapësira që zë HR: sa disk zë programi, databaza dhe backup-et, plus sa disk i lirë ka mbetur.', 'Sistemi HR: CPU dhe RAM vetëm të aplikacionit dhe databazës (jo të gjithë kompjuterit), dhe sa kohë punon aplikacioni.', 'Download / Upload (HR): sa të dhëna lexon dhe shkruan sistemi HR, me shpejtësinë tani, totalin e sotëm dhe totalin që nga ndezja.', 'Backup i fundit, me versionin e programit dhe shenjën OK ose Dëmtuar.', 'Butonat lart: Hap aplikacionin dhe Kontrollo. Kontrollo hap një menu me Hap /developer, Restart, Stop dhe Start; secili pyet si më parë. Stop është aktiv vetëm kur aplikacioni punon, Start vetëm kur është i fikur; një zgjedhje që nuk bëhet dot tani shkruan arsyen poshtë saj.', 'Veprime të shpejta (lart): Backup, Përditëso ose Kontrollo versionin, Log-u, Historiku, Gabimet dhe Kopjo adresën.', 'Veprimet e fundit: 8 veprimet e fundit me orën dhe rezultatin; "Shiko historikun" i hap të gjitha.']],
       ['Të dhënat', ['Adresat, instalimi (versioni, repo, folderët, databaza, portat) dhe cilësimet me sekretet (.env, token-at). Sekretet janë të fshehura: shtyp Shfaq ose Kopjo.', 'Komanda për t\'u lidhur me databazën nga terminali.']],
       ['Adresat dhe tuneli', ['Adresat janë një listë e vetme: domenet që i mëson vetë aplikacioni dhe adresa e përkohshme janë njësoj adresa. Secila tregon nëse hapet.', 'Asnjë adresë nuk hiqet vetë, as kur nuk hapet. Heqet vetëm kur shtyp Hiq.', 'Ndrysho: zgjedh adresë të përkohshme (pa domen, krijohet menjëherë, por ndryshon sa herë krijohet përsëri) ose lidh domenin tënd me tunel Cloudflare (token). Mund ta heqësh edhe tunelin e domenit.', 'Adresa e përkohshme mbijeton rindezjes dhe përditësimit të dashboard-it.']],
@@ -2337,8 +2452,8 @@ const HELP = {
       ['Veprime: lidhjet', ['Token GitHub (vetëm-lexim) për të marrë përditësime, ruhet i enkriptuar. Cloudflare Tunnel për adresën publike.']],
       ['Backup-et', ['Emri është Emri-Data-Ora.sql. Çdo backup tregon versionin e programit që punonte kur u bë dhe kontrollin OK ose Dëmtuar (skedar i plotë ose jo).', 'Shkarko, Testo, Rikthe, Hap (folderi), Fshi. Testo e ngarkon backup-in në një databazë të përkohshme, kontrollon tabelat dhe përdoruesit dhe e fshin; pa e prekur databazën tënde. Rikthe bën para një backup të gjendjes së tanishme, pastaj zëvendëson databazën me atë backup.', 'Backup-i ruan vetëm databazën. Programi (kodi, formularët) vjen nga GitHub dhe nga versionet në këtë PC.']],
       ['Regjistrat: Gabimet e raportuara', ['Punonjësit dërgojnë raporte nga aplikacioni (Profili → Rreth Aplikacionit → Raporto një gabim). Këtu i sheh me emrin, rolin, pikën, faqen, telefonin dhe versionin.', 'Katër skeda: Të raportuara, Në përpunim, Të zgjidhura, Roadmap. Çdo raport kalon nga njëra te tjetra me butonat; "Kalo në roadmap" e vë mënjanë për ta bërë më vonë.', 'Njoftimi në telefon për raport të ri ndiqet me çelësin "Raportet e gabimeve" te Njoftimet. Zgjedhjet e tua ruhen vetëm këtu, jo në databazën e aplikacionit.']],
-      ['Vendndodhja', ['Folderët e instalimit (aplikacioni, të dhënat, backup-et, skriptet): çdo rresht tregon rrugën e plotë dhe nëse aksesohet; Hap e hap folderin, ikona Kopjo e kopjon rrugën.', 'Këtu është edhe karta "Kopje jashtë PC-së": folderi, gjendja dhe veprimet Ndrysho, Shkëput, Rilidh dhe Hiq.']],
-      ['Regjistrat: Gabimet', ['Gabimet e vetë dashboard-it dhe regjistrat e aplikacionit. Katër skeda: Dashboard-i, Aplikacioni, Përditësimi dhe Dashboard (dalja); fusha Filtro kërkon brenda tyre.', 'Numri i kuq te skeda Gabimet është numri i gabimeve të 24 orëve të fundit.']],
+      ['Vendndodhja', ['Folderët e instalimit (aplikacioni, të dhënat, backup-et, skriptet): çdo rresht tregon rrugën e plotë dhe nëse aksesohet; Hap e hap folderin, Kopjo e kopjon rrugën.', 'Këtu është edhe karta "Kopje jashtë PC-së": folderi, gjendja dhe veprimet Ndrysho, Shkëput, Rilidh dhe Hiq.']],
+      ['Regjistrat: Gabimet', ['Gabimet e vetë dashboard-it dhe regjistrat e aplikacionit. Katër skeda: Dashboard-i, Aplikacioni, Përditësimi dhe Dashboard (dalja); fusha Filtro kërkon brenda tyre.', 'Numri i kuq te Gabimet në menu është numri i gabimeve të 24 orëve të fundit.']],
       ['Regjistrat: Historiku dhe Log-u', ['Historiku: 200 veprimet e fundit (backup, përditësime, rikthime, ndalime, probleme, kopje jashtë PC-së).', 'Log-u: rezultati i veprimit të fundit. Shkarko diagnostikën jep një skedar .txt me gjendjen dhe fundin e log-eve (sekretet janë të fshehura), për t\'ia dërguar dikujt kur ka problem.']],
       ['Cilësimet (ingranazhi)', ['Gjuha e gjithë dashboard-it: Shqip, English ose Srpski. Tema: Sistemi, Drita ose Errët. Madhësia e shkrimit, kontrast i lartë, pa animacione, shkrim i lexueshëm, lidhje me nënvizim.', 'Fjalëkalimi i dashboard-it është opsional: vendose nëse kompjuteri përdoret nga disa persona. Harrove? Fshi skedarin manager\\dashboard.key.']],
       ['Dashboard-i përditësohet vetë', ['Çdo minutë kontrollon repo-n e dashboard-it dhe merr ndryshimet; pas përditësimit faqja rifreskohet një herë. Kur dashboard-i rindizet, faqja e hapur rifreskohet vetë (nuk del "forbidden").']],
@@ -2348,7 +2463,7 @@ const HELP = {
   en: {
     name: 'English', nav: 'How to use', title: 'How to use the dashboard', sub: 'The complete guide: every page and every feature.',
     sections: [
-      ['What it is', ['The dashboard manages the HRSystem installation on this computer: it follows the LIVE status, makes backups, updates and rolls back the program, gives you the addresses and data, and notifies your phone.', 'It opens with Dashboard.bat and works only on this PC (127.0.0.1). It is not reachable from the internet.', 'The gear at the top right opens Settings. The LIVE dot in the menu shows that the connection is alive. Under it is the version of the dashboard.', 'The menu: Home, Data, Actions, Backups, Location, Records and this guide. Records has four tabs: Log, Errors, Reported bugs and History; the red numbers are on the tabs and their sum on the menu item. Ctrl+K opens the quick search of pages and actions.']],
+      ['What it is', ['The dashboard manages the HRSystem installation on this computer: it follows the LIVE status, makes backups, updates and rolls back the program, gives you the addresses and data, and notifies your phone.', 'It opens with Dashboard.bat and works only on this PC (127.0.0.1). It is not reachable from the internet.', 'The gear at the top right opens Settings. The LIVE dot in the menu shows that the connection is alive. Under it is the version of the dashboard.', 'The menu is in groups: Overview (Home, Data), Management (Actions, Backups, Location), Records (Log, Errors, Reported bugs, History) and Help (this guide, Settings). The red numbers are on Errors and Reported bugs. Below the menu, "Collapse the menu" narrows it to a strip of icons (the name shows when you point at an icon); the arrow opens it again. Ctrl+K opens the quick search of pages and actions.', 'When an action ends (update, rollback, tunnel), a small card at the bottom right shows the result and "See the log"; a success goes away by itself after a few seconds, a failure stays until you close it. An action that is still running shows its progress there. The result stays in the bell and in History.']],
       ['Home', ['The Glass look (the default): at the top you have search (Ctrl K), the theme (Light, Dark, System), the notification bell (a red number = things waiting) and the account (Settings, language, sign out). On a phone the menu opens from the button at the top left. Home shows status, performance, space, network, database, version, addresses, quick actions, system health and recent activity.', 'Application: Online or Off, with the answer time in milliseconds. While it is off it is not measured continuously.', 'Database, Version (a "Update" notice appears when a new version exists) and the public Address.', 'Space used by HR: how much disk the program, the database and the backups use, plus the free disk left.', 'HR system: CPU and RAM of the application and its database only (not of the whole computer), and how long the application has been running.', 'Download / Upload (HR): how much data the HR system reads and writes, with the speed now, today\'s total and the total since it started.', 'Latest backup, with the program version and the OK or Damaged mark.', 'Buttons at the top: Open the app and Control. Control opens a menu with Open /developer, Restart, Stop and Start; each one asks as before. Stop is active only while the application runs, Start only while it is off; a choice that cannot run now says why under it.', 'Quick actions (at the top): Backup, Update or Check the version, Log, History, Errors and Copy the address.', 'Latest actions: the last 8 actions with the time and the result; "See the history" opens all of them.', 'After the dashboard has updated, the page shows what is new once.']],
       ['Data', ['The addresses, the installation (version, repo, folders, database, ports) and the settings with the secrets (.env, tokens). Secrets are hidden: press Show or Copy.', 'The command to connect to the database from the terminal.']],
       ['Addresses and the tunnel', ['The addresses are one list: the domains that the application learns by itself and the temporary address are all just addresses. Each one shows whether it opens.', 'No address is removed by itself, not even when it does not open. It is removed only when you press Remove.', 'Change: choose a temporary address (no domain, created at once, but it changes each time it is created again) or connect your own domain with a Cloudflare tunnel (token). You can also remove the domain tunnel.', 'The temporary address survives the restart and the update of the dashboard.']],
@@ -2363,8 +2478,8 @@ const HELP = {
       ['Actions: connections', ['GitHub token (read-only) to receive updates, stored encrypted. Cloudflare Tunnel for the public address.']],
       ['Backups', ['The name is Name-Date-Time.sql. Each backup shows the program version that was running when it was made and the OK or Damaged check (a complete file or not).', 'Download, Test, Restore, Open (folder), Delete. Test loads the backup into a temporary database, checks the tables and users and deletes it; your own database is not touched. Restore first makes a backup of the current state, then replaces the database with that backup.', 'A backup holds only the database. The program (code, forms) comes from GitHub and from the versions on this PC.']],
       ['Records: Reported bugs', ['Staff send reports from the app (Profile → About the app → Report a bug). Here you see them with the name, role, store, page, phone and version.', 'Four tabs: Reported, In progress, Solved, Roadmap. Every report moves between them with the buttons; "Move to the roadmap" sets it aside to do later.', 'The phone message for a new report is controlled by the "Bug reports" switch under Notifications. Your choices are kept only here, not in the app\'s database.']],
-      ['Location', ['The installation folders (application, data, backups, scripts): each row shows the full path and whether it is reachable; Open opens the folder, the Copy icon copies the path.', 'The "Copy outside this PC" card is here too: the folder, its state and the actions Change, Disconnect, Reconnect and Remove.']],
-      ['Records: Errors', ['The dashboard\'s own errors and the application\'s logs. Four tabs: Dashboard, Application, Update and Dashboard (output); the Filter field searches inside them.', 'The red number on the Errors tab is the number of errors in the last 24 hours.']],
+      ['Location', ['The installation folders (application, data, backups, scripts): each row shows the full path and whether it is reachable; Open opens the folder, Copy copies the path.', 'The "Copy outside this PC" card is here too: the folder, its state and the actions Change, Disconnect, Reconnect and Remove.']],
+      ['Records: Errors', ['The dashboard\'s own errors and the application\'s logs. Four tabs: Dashboard, Application, Update and Dashboard (output); the Filter field searches inside them.', 'The red number on Errors in the menu is the number of errors in the last 24 hours.']],
       ['Records: History and Log', ['History: the last 200 actions (backups, updates, rollbacks, stops, problems, copies outside this PC).', 'Log: the result of the last action. Download diagnostics gives a .txt file with the state and the end of the logs (secrets hidden), to send to someone when there is a problem.']],
       ['Settings (the gear)', ['The language of the whole dashboard: Shqip, English or Srpski. Theme: System, Light or Dark. Text size, high contrast, no animations, readable font, underlined links.', 'The dashboard password is optional: set it if several people use the computer. Forgot it? Delete the file manager\\dashboard.key.']],
       ['The dashboard updates itself', ['Every minute it checks the dashboard repo and takes the changes; after an update the page reloads once. When the dashboard restarts, an open page reloads by itself (no "forbidden").']],
@@ -2374,7 +2489,7 @@ const HELP = {
   sr: {
     name: 'Srpski', nav: 'Kako koristiti', title: 'Kako koristiti dashboard', sub: 'Potpuno uputstvo: svaka stranica i svaka funkcija.',
     sections: [
-      ['Šta je ovo', ['Dashboard upravlja HRSystem instalacijom na ovom računaru: prati LIVE stanje, pravi backup, ažurira i vraća program, daje adrese i podatke, i šalje obaveštenja na telefon.', 'Otvara se pomoću Dashboard.bat i radi samo na ovom računaru (127.0.0.1). Nije dostupan sa interneta.', 'Zupčanik gore desno otvara Podešavanja. LIVE tačka u meniju pokazuje da je veza živa. Ispod nje piše verzija dashboard-a.', 'Meni: Početna, Podaci, Akcije, Backup-i, Lokacija, Zapisi i ovo uputstvo. Zapisi imaju četiri kartice: Log, Greške, Prijavljene greške i Istorija; crveni brojevi su na karticama, a njihov zbir na stavci menija. Ctrl+K otvara brzu pretragu stranica i akcija.']],
+      ['Šta je ovo', ['Dashboard upravlja HRSystem instalacijom na ovom računaru: prati LIVE stanje, pravi backup, ažurira i vraća program, daje adrese i podatke, i šalje obaveštenja na telefon.', 'Otvara se pomoću Dashboard.bat i radi samo na ovom računaru (127.0.0.1). Nije dostupan sa interneta.', 'Zupčanik gore desno otvara Podešavanja. LIVE tačka u meniju pokazuje da je veza živa. Ispod nje piše verzija dashboard-a.', 'Meni je u grupama: Pregled (Početna, Podaci), Upravljanje (Akcije, Backup-i, Lokacija), Zapisi (Log, Greške, Prijavljene greške, Istorija) i Pomoć (ovo uputstvo, Podešavanja). Crveni brojevi su na Greškama i Prijavljenim greškama. Ispod menija, "Skupi meni" ga sužava u traku sa ikonama (ime se pojavi kad pređeš preko ikone); strelica ga ponovo otvara. Ctrl+K otvara brzu pretragu stranica i akcija.', 'Kada se radnja završi (ažuriranje, vraćanje, tunel), mala kartica dole desno pokazuje rezultat i "Vidi log"; uspeh nestaje sam posle nekoliko sekundi, neuspeh ostaje dok ga ne zatvoriš. Radnja koja još traje tu pokazuje napredak. Rezultat ostaje u zvonu i u Istoriji.']],
       ['Početna', ['Izgled Glass (podrazumevani): gore su pretraga (Ctrl K), tema (Svetla, Tamna, Sistem), zvono obaveštenja (crveni broj = stvari koje čekaju) i nalog (Podešavanja, jezik, odjava). Na telefonu se meni otvara dugmetom gore levo. Početna prikazuje status, performanse, prostor, mrežu, bazu, verziju, adrese, brze radnje, stanje sistema i poslednje radnje.', 'Aplikacija: Online ili Isključeno, sa vremenom odgovora u milisekundama. Dok je isključena ne meri se stalno.', 'Baza, Verzija (kada postoji nova verzija pojavljuje se obaveštenje "Ažuriraj") i javna Adresa.', 'Prostor koji zauzima HR: koliko diska zauzimaju program, baza i backup-i, plus koliko je slobodnog diska ostalo.', 'HR sistem: CPU i RAM samo aplikacije i njene baze (ne celog računara), i koliko dugo aplikacija radi.', 'Download / Upload (HR): koliko podataka HR sistem čita i piše, sa brzinom sada, današnjim ukupnim iznosom i ukupnim od pokretanja.', 'Poslednji backup, sa verzijom programa i oznakom OK ili Oštećen.', 'Dugmad gore: Otvori aplikaciju i Kontrola. Kontrola otvara meni sa Otvori /developer, Restart, Stop i Start; svaki pita kao i ranije. Stop je aktivan samo dok aplikacija radi, Start samo dok je isključena; izbor koji sada ne može da se izvrši ispod sebe kaže zašto.', 'Brze akcije (gore): Backup, Ažuriraj ili Proveri verziju, Log, Istorija, Greške i Kopiraj adresu.', 'Poslednje akcije: poslednjih 8 akcija sa vremenom i rezultatom; „Vidi istoriju" otvara sve.', 'Posle ažuriranja dashboard-a stranica jednom pokaže šta je novo.']],
       ['Podaci', ['Adrese, instalacija (verzija, repozitorijum, fascikle, baza, portovi) i podešavanja sa tajnama (.env, tokeni). Tajne su skrivene: pritisni Prikaži ili Kopiraj.', 'Komanda za povezivanje sa bazom iz terminala.']],
       ['Adrese i tunel', ['Adrese su jedna lista: domeni koje aplikacija sama otkrije i privremena adresa su sve samo adrese. Svaka pokazuje da li se otvara.', 'Nijedna adresa se ne uklanja sama, čak ni kada se ne otvara. Uklanja se samo kada pritisneš Ukloni.', 'Promeni: izaberi privremenu adresu (bez domena, pravi se odmah, ali se menja svaki put kada se ponovo napravi) ili poveži svoj domen sa Cloudflare tunelom (token). Možeš ukloniti i tunel domena.', 'Privremena adresa preživljava restart i ažuriranje dashboard-a.']],
@@ -2389,8 +2504,8 @@ const HELP = {
       ['Akcije: veze', ['GitHub token (samo čitanje) za primanje ažuriranja, čuva se šifrovano. Cloudflare Tunnel za javnu adresu.']],
       ['Backup-i', ['Naziv je Ime-Datum-Vreme.sql. Svaki backup pokazuje verziju programa koja je radila kada je napravljen i proveru OK ili Oštećen (potpuna datoteka ili ne).', 'Preuzmi, Testiraj, Vrati, Otvori (fascikla), Obriši. Testiraj učitava backup u privremenu bazu, proverava tabele i korisnike i briše je; tvoja baza se ne dira. Vrati prvo pravi backup trenutnog stanja, zatim zamenjuje bazu tim backup-om.', 'Backup čuva samo bazu. Program (kod, obrasci) dolazi sa GitHub-a i iz verzija na ovom računaru.']],
       ['Zapisi: Prijavljene greške', ['Osoblje šalje izveštaje iz aplikacije (Profil → O aplikaciji → Prijavi grešku). Ovde ih vidiš sa imenom, ulogom, objektom, stranicom, telefonom i verzijom.', 'Četiri kartice: Prijavljene, U obradi, Rešene, Roadmap. Svaki izveštaj se prebacuje dugmadima; „Prebaci u roadmap" ga ostavlja za kasnije.', 'Poruka na telefon za novi izveštaj kontroliše se prekidačem „Prijave grešaka" u Obaveštenjima. Tvoji izbori se čuvaju samo ovde, ne u bazi aplikacije.']],
-      ['Lokacija', ['Fascikle instalacije (aplikacija, podaci, backup-i, skripte): svaki red pokazuje punu putanju i da li je dostupna; Otvori otvara fasciklu, ikona Kopiraj kopira putanju.', 'Ovde je i kartica „Kopija van ovog računara": fascikla, stanje i radnje Promeni, Isključi, Ponovo poveži i Ukloni.']],
-      ['Zapisi: Greške', ['Greške samog dashboard-a i log-ovi aplikacije. Četiri kartice: Dashboard, Aplikacija, Ažuriranje i Dashboard (izlaz); polje Filtriraj traži unutar njih.', 'Crveni broj na kartici Greške je broj grešaka u poslednja 24 sata.']],
+      ['Lokacija', ['Fascikle instalacije (aplikacija, podaci, backup-i, skripte): svaki red pokazuje punu putanju i da li je dostupna; Otvori otvara fasciklu, Kopiraj kopira putanju.', 'Ovde je i kartica „Kopija van ovog računara": fascikla, stanje i radnje Promeni, Isključi, Ponovo poveži i Ukloni.']],
+      ['Zapisi: Greške', ['Greške samog dashboard-a i log-ovi aplikacije. Četiri kartice: Dashboard, Aplikacija, Ažuriranje i Dashboard (izlaz); polje Filtriraj traži unutar njih.', 'Crveni broj na Greškama u meniju je broj grešaka u poslednja 24 sata.']],
       ['Zapisi: Istorija i Log', ['Istorija: poslednjih 200 akcija (backup-i, ažuriranja, vraćanja, zaustavljanja, problemi, kopije van računara).', 'Log: rezultat poslednje akcije. Preuzmi dijagnostiku daje .txt datoteku sa stanjem i krajem log-ova (tajne su skrivene), da je pošalješ nekome kada ima problema.']],
       ['Podešavanja (zupčanik)', ['Jezik celog dashboard-a: Shqip, English ili Srpski. Tema: Sistem, Svetla ili Tamna. Veličina teksta, visok kontrast, bez animacija, čitljiv font, podvučeni linkovi.', 'Lozinka dashboard-a je opciona: postavi je ako računar koristi više osoba. Zaboravljena? Obriši datoteku manager\\dashboard.key.']],
       ['Dashboard se ažurira sam', ['Svakog minuta proverava repozitorijum dashboard-a i preuzima izmene; posle ažuriranja stranica se osveži jednom. Kada se dashboard restartuje, otvorena stranica se sama osveži (ne pojavljuje se "forbidden").']],
@@ -2506,35 +2621,24 @@ function settingsBody() {
 }
 applyPrefs();
 
-const SECTIONS = [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'key'], ['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder'], ['records', 'Regjistrat', 'list'], ['help', 'Si ta përdorësh', 'help']];
-// 2.7.0 (owner, 2026-12-05): Log-u, Gabimet, Gabimet e raportuara and Historiku are the four tabs of one page "Regjistrat". Each tab keeps its old key as the
-// section, so every go('log') / go('errors') / go('bugs') / go('history') (buttons, the bell, Ctrl+K, a stored section) still opens the right tab;
-// the menu item "records" opens the tab seen last.
-const RECORD_TABS = [['log', 'Log-u', 'term'], ['errors', 'Gabimet', 'alert'], ['bugs', 'Gabimet e raportuara', 'bug'], ['history', 'Historiku', 'clock']];
+// 2.9.0: the menu in groups. Every page keeps its key; the four record pages (Log-u, Gabimet, Gabimet e raportuara, Historiku) are menu items of
+// their own under "Regjistrat" (until 2.8 they were the tabs of one page). The old key "records" (a stored section, an old link) opens the one seen last.
+const NAV_GROUPS = [
+  ['Pasqyra', [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'key']]],
+  ['Menaxhimi', [['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder']]],
+  ['Regjistrat', [['log', 'Log-u', 'term'], ['errors', 'Gabimet', 'alert'], ['bugs', 'Gabimet e raportuara', 'bug'], ['history', 'Historiku', 'clock']]],
+  ['Ndihmë', [['help', 'Si ta përdorësh', 'help'], ['settings', 'Cilësimet', 'gear']]],
+];
+const NAV_ITEMS = NAV_GROUPS.flatMap(([g, list]) => list.map(([key, label, ic]) => [key, label, ic, g]));
+const RECORD_TABS = NAV_GROUPS[2][1];
+// the help and settings pages carry the name of their own guide / panel in the chosen language
+const navLabel = (key, label) => (key === 'help' ? HELP[helpLang()].nav : key === 'settings' ? A11Y[helpLang()].open : label);
 const isRecord = (key) => RECORD_TABS.some((x) => x[0] === key);
 const recordTab = () => { const k = store.get('recTab', 'log'); return isRecord(k) ? k : 'log'; };
 const startSection = (() => { const k = store.get('section', 'home'); return k === 'access' ? 'data' : k === 'records' ? recordTab() : k; })();
 const state = { cur: store.get('cur', ''), section: startSection, data: null, secrets: {}, shown: {}, jobStates: {}, dismissed: 0 };
-// The red numbers of the record tabs (errors of the last 24 hours, new bug reports); the menu item shows their sum.
+// The red numbers of the record pages (errors of the last 24 hours, new bug reports), shown on their menu items.
 const recordCounts = (s) => { const j = state.data || {}; return { errors: (j.errors && j.errors.day) || 0, bugs: (s && s.bugsNew) || 0 }; };
-function recordTabs(s) {
-  const n = recordCounts(s);
-  const list = el('div', { class: 'rtabs', role: 'tablist', 'aria-label': 'Regjistrat' }, ...RECORD_TABS.map(([k, l, ic]) => {
-    const on = state.section === k;
-    const b = el('button', { type: 'button', role: 'tab', id: 'rtab-' + k, 'aria-selected': String(on), tabindex: on ? '0' : '-1', class: on ? 'on' : '' }, icon(ic), el('span', {}, l),
-      n[k] ? el('span', { class: 'count', title: k === 'errors' ? 'Gabime në 24 orët e fundit' : 'Raporte të reja gabimi' }, String(n[k])) : '');
-    b.onclick = () => go(k);
-    return b;
-  }));
-  // arrow keys, Home and End move between the tabs (the usual tab-list keys)
-  list.onkeydown = (e) => {
-    const i = RECORD_TABS.findIndex((x) => x[0] === state.section), last = RECORD_TABS.length - 1;
-    const to = e.key === 'ArrowRight' ? (i === last ? 0 : i + 1) : e.key === 'ArrowLeft' ? (i <= 0 ? last : i - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1;
-    if (to < 0) return;
-    e.preventDefault(); go(RECORD_TABS[to][0]); // render() puts the focus on the new selected tab
-  };
-  return list;
-}
 const running = () => (state.data ? state.data.instances.filter((i) => i.job && i.job.state === 'running').map((i) => i.id) : []);
 
 // ---------------------------------------------------------------- one installation
@@ -2670,8 +2774,8 @@ function view(s) {
   const controls = el('div', { class: 'row' }, openBtn, controlMenu());
   const searchBtn = () => { const b = el('button', { type: 'button', class: 'hsearch', 'aria-label': t('Kërko...') + ' (Ctrl K)' }, icon('search'), el('span', {}, 'Kërko...'), el('kbd', {}, 'Ctrl K')); b.onclick = openPalette; return b; };
   const header = (title, sub, extra) => el('div', { class: 'top' }, el('div', {}, el('h1', {}, title), el('p', {}, sub)), el('div', { class: 'tr' }, searchBtn(), extra || ''));
-  // one of the four tabs of Regjistrat: the page title, the tab's own line and buttons, the tab row, then the tab's content
-  const recPage = (sub, extra, ...body) => el('div', {}, header('Regjistrat', sub, extra), recordTabs(s), el('div', { class: 'rpanel', role: 'tabpanel', 'aria-labelledby': 'rtab-' + state.section }, ...body));
+  // one of the four record pages (2.9.0: each its own menu item): its title, its line and buttons, then its content
+  const recPage = (sub, extra, ...body) => el('div', {}, header((RECORD_TABS.find((x) => x[0] === state.section) || ['', 'Regjistrat'])[1], sub, extra), ...body);
 
   const [importBtn, importInput] = fileButton('Importo databazën...', '.sql', async (f) => {
     const text = ['IMPORT I PLOTË në "' + s.name + '":', '- bëhet backup automatik;', '- FSHIHEN të gjitha tabelat që ekzistojnë tani;', '- ngarkohet "' + f.name + '" (' + fmtSize(f.size) + ');', '- ekzekutohen migrimet që mungojnë.', '', 'Vazhdoj?'].join(NL);
@@ -3361,16 +3465,23 @@ function view(s) {
       return el('li', {}, el('div', { class: 'p' }, el('b', {}, fmtTime(b.time) + ' · ' + fmtSize(b.size) + (b.version ? ' · versioni ' + b.version : '')), el('span', {}, b.name)), el('div', { class: 'row' }, b.check ? pill('ok', 'OK') : pill('bad', 'Dëmtuar'), b.tested ? (b.tested.ok ? pill('ok', 'I provuar') : pill('bad', 'Testi dështoi')) : '', dl, test, restore, show, del));
     }) : [el('li', {}, el('span', { class: 'empty' }, 'Nuk ka backup ende.'))]))));
 
+  // 2.9.0: one row per folder: an icon, the name with its full path under it (wraps, never cut), the state, then Kopjo and Hap; on a phone the
+  // state and the buttons go under the path. The folders come first (what the page is for), the off-PC copy after them.
   pages.files = () => el('div', {}, header('Vendndodhja', 'Rrugët e instalimit dhe folderi i kopjeve', ''),
     el('div', { class: 'stack' },
-      offsiteCard(),
-      el('div', { class: 'card' }, el('h2', {}, 'Folderët e instalimit'), s.paths.length ? el('ul', { class: 'list' }, ...s.paths.map((e) => {
-        const b = el('button', { type: 'button', class: 'btn ghost sm' }, icon('folder'), 'Hap');
-        b.disabled = !e.exists;
-        b.onclick = () => call('open', '&what=' + encodeURIComponent(e.key));
-        const cp = el('button', { type: 'button', class: 'iconbtn', title: 'Kopjo rrugën', 'aria-label': 'Kopjo rrugën' }, icon('copy')); cp.onclick = () => copyText(e.path);
-        return el('li', { class: e.exists ? '' : 'missing' }, el('div', { class: 'p' }, el('b', {}, e.label), el('span', {}, e.path)), el('div', { class: 'row' }, pill(e.exists ? 'ok' : 'bad', e.exists ? 'Aksesohet' : 'Nuk ekziston'), cp, b));
-      })) : el('div', { class: 'empty' }, 'Nuk ka folderë për t\'u shfaqur.'))));
+      el('div', { class: 'card' }, el('div', { class: 'card-h' }, el('h2', {}, 'Folderët e instalimit'), s.paths.length ? el('span', { class: 'sub' }, s.paths.filter((e) => e.exists).length + ' / ' + s.paths.length) : ''),
+        s.paths.length ? el('ul', { class: 'flist' }, ...s.paths.map((e) => {
+          const b = el('button', { type: 'button', class: 'btn ghost sm' }, icon('folder'), el('span', {}, 'Hap'));
+          b.disabled = !e.exists;
+          if (!e.exists) b.title = 'Nuk ekziston';
+          b.onclick = () => call('open', '&what=' + encodeURIComponent(e.key));
+          const cp = el('button', { type: 'button', class: 'btn ghost sm', title: 'Kopjo rrugën', 'aria-label': 'Kopjo rrugën' }, icon('copy'), el('span', {}, 'Kopjo')); cp.onclick = () => copyText(e.path);
+          return el('li', { class: 'frow' + (e.exists ? '' : ' missing') },
+            el('span', { class: 'kic ' + (e.exists ? 'ok' : 'off') }, icon('folder')),
+            el('div', { class: 'frow-t' }, el('b', {}, e.label), el('code', { class: 'frow-p' }, e.path)),
+            el('div', { class: 'frow-a' }, el('span', { class: 'frow-s' }, pill(e.exists ? 'ok' : 'bad', e.exists ? 'Aksesohet' : 'Nuk ekziston')), cp, b));
+        })) : el('div', { class: 'empty' }, 'Nuk ka folderë për t\'u shfaqur.')),
+      offsiteCard()));
 
   pages.help = () => {
     const lang = helpLang(), t = HELP[lang];
@@ -3489,10 +3600,7 @@ const normText = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
 function paletteItems() {
   const items = [];
   const j = state.data;
-  for (const [key, label, ic] of SECTIONS) items.push({ group: 'Faqe', label: key === 'help' ? HELP[helpLang()].nav : label, icon: ic, run: () => go(key) });
-  // the four tabs of Regjistrat keep their own entries (the old page names), each opens its tab
-  for (const [key, label, ic] of RECORD_TABS) items.push({ group: 'Faqe', label, icon: ic, hint: t('Regjistrat'), run: () => go(key) });
-  items.push({ group: 'Faqe', label: 'Cilësimet', icon: 'gear', run: () => go('settings') });
+  for (const [key, label, ic, g] of NAV_ITEMS) items.push({ group: 'Faqe', label: navLabel(key, label), icon: ic, hint: t(g), run: () => go(key) });
   for (const i of (j && j.instances) || []) if ((j.instances || []).length > 1) items.push({ group: 'Instalime', label: i.name, icon: 'server', run: () => { state.cur = i.id; store.set('cur', i.id); render(); } });
   for (const a of state.palette || []) items.push({ group: 'Veprime', label: a.label, icon: a.icon, hint: a.hint, run: a.run });
   return items;
@@ -3550,6 +3658,24 @@ document.addEventListener('keydown', (e) => {
 function sideCollapsed() { const v = store.get('sidecol', ''); return v === '1' || (v !== '0' && window.innerWidth < 1180); }
 function applySideState() { const app = document.querySelector('.app'); if (app) app.classList.toggle('collapsed', sideCollapsed()); }
 window.addEventListener('resize', applySideState);
+// 2.9.0: in the collapsed rail every icon says its name in a small label beside it, on mouse hover and on keyboard focus (one element on the
+// body, so the rail can scroll without cutting it off). The buttons keep their own aria-label; the label is only for the eye.
+let railTip = null;
+const tipOn = (n) => !!(n && n.closest('#side') && document.querySelector('.app.collapsed') && window.innerWidth > 980);
+function tipShow(n) {
+  const text = n.getAttribute('data-tip'); if (!text || !tipOn(n)) return;
+  if (!railTip) { railTip = el('div', { class: 'railtip', 'aria-hidden': 'true' }); document.body.append(railTip); }
+  railTip.textContent = text;
+  const r = n.getBoundingClientRect();
+  railTip.style.left = Math.round(r.right + 10) + 'px'; railTip.style.top = Math.round(r.top + r.height / 2) + 'px';
+  railTip.classList.add('on');
+}
+function tipHide() { if (railTip) railTip.classList.remove('on'); }
+document.addEventListener('pointerover', (e) => { const n = e.target.closest && e.target.closest('[data-tip]'); if (n) tipShow(n); else tipHide(); });
+document.addEventListener('focusin', (e) => { const n = e.target.closest && e.target.closest('[data-tip]'); if (n && n.matches(':focus-visible')) tipShow(n); else tipHide(); });
+document.addEventListener('focusout', tipHide);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipHide(); });
+window.addEventListener('scroll', tipHide, true);
 // Log lines are coloured by level (error red, warning amber, the rest plain) and carry a word as well, so colour is never the only cue.
 const LV_ERR = /\b(error|gabim|exception|fail|failed|fatal|ERR)\b|deshtoi|dështoi/i, LV_WARN = /\b(warn|warning|kujdes|deprecated)\b/i;
 function fillLog(pre, lines) {
@@ -3561,7 +3687,7 @@ function fillLog(pre, lines) {
 // home layout. Premium (2.0) and Klasike keep their own markup; everything here runs only when <html data-look="glass">.
 const isGlass = () => document.documentElement.getAttribute('data-look') === 'glass';
 const brandName = (name) => String(name || '').trim() || 'HRSystem';
-const sectionLabel = (key) => (key === 'settings' ? A11Y[helpLang()].open : key === 'help' ? HELP[helpLang()].nav : isRecord(key) ? 'Regjistrat' : ((SECTIONS.find((x) => x[0] === key) || [])[1] || 'Kryesore'));
+const sectionLabel = (key) => { const x = NAV_ITEMS.find((n) => n[0] === key); return x ? navLabel(x[0], x[1]) : 'Kryesore'; };
 const SVGNS = 'http://www.w3.org/2000/svg';
 // One small menu open at a time, under its button; it closes on a choice, a click elsewhere or Escape (focus goes back to the button).
 let popClose = null;
@@ -3673,12 +3799,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.dr
 function go(section) {
   if (section === 'records') section = recordTab();
   if (isRecord(section)) store.set('recTab', section);
-  // moving between two tabs of Regjistrat is not a new page: no page-enter motion
-  const changed = state.section !== section && !(isRecord(state.section) && isRecord(section)); state.section = section; store.set('section', section); state.drawer = false; render(); applyDrawer(); if (changed && state.booted) pageIn('enter'); }
+  const changed = state.section !== section; state.section = section; store.set('section', section); state.drawer = false; render(); applyDrawer(); if (changed && state.booted) pageIn('enter'); }
 function render() {
   const j = state.data;
   if (!j) return;
   const side = $('side'), page = $('page');
+  const af = document.activeElement, sideFocus = af && af.closest && af.closest('#side') && af.matches('button') ? (af.classList.contains('sidetoggle') ? '.sidetoggle' : af.getAttribute('data-tip')) : null;
   if (!j.instances.length) {
     side.replaceChildren(el('div', { class: 'brand' }, brandMark(), el('div', {}, el('b', {}, 'HRSystem'), el('span', {}, 'Dashboard'))));
     page.replaceChildren(el('div', { class: 'card' }, el('b', {}, 'Asnjë instalim nuk u gjet në këtë kompjuter.'), el('div', { style: 'color:var(--muted)' }, 'Hap Install.bat për të instaluar HRSystem.')));
@@ -3692,36 +3818,42 @@ function render() {
   const select = el('select', { 'aria-label': 'Instalimi' }, ...j.instances.map((i) => { const o = el('option', { value: i.id }, i.name); if (i.id === s.id) o.selected = true; return o; }));
   select.onchange = () => { state.cur = select.value; store.set('cur', state.cur); render(); };
   const glass = isGlass();
-  // In the Glass look Settings is the last menu item (no separate gear button at the top).
-  const navList = glass ? [...SECTIONS, ['settings', A11Y[helpLang()].open, 'gear']] : SECTIONS;
-  const nav = el('nav', { class: 'nav' }, ...navList.map(([key, label, ic]) => {
-    const lab = key === 'help' ? HELP[helpLang()].nav : label;
-    const cur = state.section === key || (key === 'records' && isRecord(state.section));
-    const rc = key === 'records' ? recordCounts(s) : null, rn = rc ? rc.errors + rc.bugs : 0;
-    const b = el('button', { type: 'button', class: cur ? 'on' : '', title: lab, 'aria-label': lab + (rn ? ' (' + rn + ')' : ''), ...(cur ? { 'aria-current': 'page' } : {}) }, icon(ic), el('span', { class: 'lbl' }, lab), key === 'backup' ? el('span', { class: 'count' }, String(s.backups.length)) : rn ? el('span', { class: 'count bad', title: 'Gabime në 24 orët e fundit dhe raporte të reja gabimi' }, String(rn)) : '');
-    b.onclick = () => go(key);
-    return b;
-  }));
-  const refresh = el('button', { type: 'button', title: 'Rifresko', 'aria-label': 'Rifresko' }, icon('refresh'), el('span', { class: 'lbl' }, 'Rifresko')); refresh.onclick = load;
+  // 2.9.0: the menu in groups (a heading per group; a thin line between groups in the collapsed rail). Each item carries its name for the
+  // rail's tooltip (data-tip); Backup-et shows how many copies there are, Gabimet and Gabimet e raportuara their red numbers.
+  const col = sideCollapsed(), rc = recordCounts(s);
+  const navCount = { backup: [s.backups.length, ''], errors: [rc.errors, 'bad', 'Gabime në 24 orët e fundit'], bugs: [rc.bugs, 'bad', 'Raporte të reja gabimi'] };
+  const nav = el('nav', { class: 'nav', 'aria-label': 'Menuja' }, ...NAV_GROUPS.map(([g, list], gi) => el('div', { class: 'navg', role: 'group', 'aria-labelledby': 'navh-' + gi },
+    el('p', { class: 'navh', id: 'navh-' + gi }, g),
+    ...list.map(([key, label, ic]) => {
+      const lab = navLabel(key, label), cur = state.section === key, c = navCount[key];
+      const n = c ? c[0] : 0, bad = !!(c && c[1]);
+      const b = el('button', { type: 'button', class: cur ? 'on' : '', 'data-tip': t(lab), 'aria-label': lab + (bad && n ? ' (' + n + ')' : ''), ...(cur ? { 'aria-current': 'page' } : {}) },
+        icon(ic), el('span', { class: 'lbl' }, lab), c && (n || !bad) ? el('span', { class: 'count' + (bad ? ' bad' : ''), 'aria-hidden': 'true', ...(c[2] ? { title: c[2] } : {}) }, String(n)) : '');
+      b.onclick = () => go(key);
+      return b;
+    }))));
+  const refresh = el('button', { type: 'button', 'data-tip': t('Rifresko'), 'aria-label': 'Rifresko' }, icon('refresh'), el('span', { class: 'lbl' }, 'Rifresko')); refresh.onclick = load;
+  // open / close the menu (desktop and tablet): the last row of the side menu, an arrow only in the rail
+  const tog = el('button', { type: 'button', class: 'sidetoggle', 'data-tip': t(col ? 'Zgjero menunë' : 'Mbyll menunë'), 'aria-label': col ? 'Zgjero menunë' : 'Mbyll menunë', 'aria-expanded': String(!col) }, icon('chevL'), el('span', { class: 'lbl' }, 'Mbyll menunë'));
+  tog.onclick = () => { tipHide(); store.set('sidecol', sideCollapsed() ? '0' : '1'); render(); };
   applySideState();
   const liveEl = () => el('span', { class: 'live' + (liveOn ? '' : ' off'), id: 'livebadge' }, el('i'), el('b', { id: 'livetext', style: 'font-weight:600' }, paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE'),
     j.dashboardVersion ? el('span', { class: 'live-ver', title: 'Versioni i dashboard-it' }, ' • v' + j.dashboardVersion) : '');
   if (glass) {
-    const col = sideCollapsed(), tog = el('button', { type: 'button', class: 'sidetoggle', title: col ? 'Zgjero menunë' : 'Mbyll menunë', 'aria-label': col ? 'Zgjero menunë' : 'Mbyll menunë', 'aria-expanded': String(!col) }, icon('chevL'));
-    tog.onclick = () => { store.set('sidecol', sideCollapsed() ? '0' : '1'); render(); };
     const appOk = !!(s.health && s.health.ok), url = (s.access && (s.access.domain || s.access.local)) || '';
-    const openApp = el('button', { type: 'button', class: 'gside-open', title: 'Hap aplikacionin' }, icon('ext'), el('span', { class: 'lbl' }, 'Hap aplikacionin'));
+    const openApp = el('button', { type: 'button', class: 'gside-open', 'data-tip': t('Hap aplikacionin'), 'aria-label': 'Hap aplikacionin' }, icon('ext'), el('span', { class: 'lbl' }, 'Hap aplikacionin'));
     openApp.disabled = !url; openApp.onclick = () => window.open(url, '_blank');
     side.replaceChildren(
-      el('div', { class: 'head' }, el('div', { class: 'brandrow' }, el('div', { class: 'brand' }, brandMark(), el('div', {}, el('b', {}, brandName(s.name)), el('span', {}, 'Dashboard'))), tog)),
+      el('div', { class: 'head' }, el('div', { class: 'brandrow' }, el('div', { class: 'brand', 'data-tip': brandName(s.name) }, brandMark(), el('div', {}, el('b', {}, brandName(s.name)), el('span', {}, 'Dashboard'))))),
       j.instances.length > 1 ? el('div', { class: 'inst' }, select) : '',
       nav,
       el('div', { class: 'gstatus' + (appOk ? '' : ' down') },
         // owner 2026-10-30: no "Sistemi online" title; the credit sits here (a warning only while the application does not answer)
         appOk ? el('div', { class: 'gstatus-h gcredit' }, el('span', { class: 'lbl' }, 'Krijuar nga'), el('b', { class: 'lbl' }, 'Rogest Network'))
-          : el('div', { class: 'gstatus-h' }, el('i', { class: 'gsd off' }), el('b', { class: 'lbl' }, 'Aplikacioni nuk përgjigjet')),
+          : el('div', { class: 'gstatus-h', 'data-tip': t('Aplikacioni nuk përgjigjet') }, el('i', { class: 'gsd off' }), el('b', { class: 'lbl' }, 'Aplikacioni nuk përgjigjet')),
         el('div', { class: 'foot' }, liveEl(), refresh),
-        openApp));
+        openApp),
+      tog);
     // The toolbar is built again with the data, except while one of its menus is open (it would close under the owner's eyes).
     if (!popClose) { const bar = glassBar(s, j), old = $('gtop'); if (old) old.replaceWith(bar); else $('main').prepend(bar); }
   } else {
@@ -3729,16 +3861,17 @@ function render() {
     state.drawer = false;
   }
   applyDrawer();
+  // Premium and Klasike: the same grouped menu (Cilësimet is its last item since 2.9.0), the toggle at the bottom as in the default look
   if (!glass) side.replaceChildren(
-    (() => { const lab = A11Y[helpLang()].open; const gear = el('button', { type: 'button', class: 'gearbtn wide' + (state.section === 'settings' ? ' on' : ''), id: 'gear', 'aria-label': lab, title: lab }, icon('gear'), el('span', { class: 'lbl' }, lab)); gear.onclick = () => go('settings');
-      const col = sideCollapsed(), tog = el('button', { type: 'button', class: 'sidetoggle', title: col ? 'Zgjero menunë' : 'Mbyll menunë', 'aria-label': col ? 'Zgjero menunë' : 'Mbyll menunë', 'aria-expanded': String(!col) }, icon('chevL')); tog.onclick = () => { store.set('sidecol', sideCollapsed() ? '0' : '1'); render(); };
-      return el('div', { class: 'head' }, el('div', { class: 'brandrow' }, el('div', { class: 'brand' }, brandMark(), el('div', {}, el('b', {}, s.name), el('span', {}, 'Dashboard'))), tog), gear); })(),
+    el('div', { class: 'head' }, el('div', { class: 'brandrow' }, el('div', { class: 'brand', 'data-tip': s.name }, brandMark(), el('div', {}, el('b', {}, s.name), el('span', {}, 'Dashboard'))))),
     j.instances.length > 1 ? el('div', { class: 'inst' }, select) : '', // the list is only for several installations on one PC
     nav,
     el('div', { class: 'credit-side' }, el('span', {}, 'Krijuar nga'), ' ', el('b', {}, 'Rogest Network')),
     el('div', { class: 'foot' }, el('span', { class: 'live' + (liveOn ? '' : ' off'), id: 'livebadge' }, el('i'), el('b', { id: 'livetext', style: 'font-weight:600' }, paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE'),
       // "LIVE • v2.0.0" in one line (owner, 2026-10-30): the version sits next to the live state, not on its own row.
-      j.dashboardVersion ? el('span', { class: 'live-ver', title: 'Versioni i dashboard-it' }, ' • v' + j.dashboardVersion) : ''), refresh));
+      j.dashboardVersion ? el('span', { class: 'live-ver', title: 'Versioni i dashboard-it' }, ' • v' + j.dashboardVersion) : ''), refresh), tog);
+  // a redraw rebuilds the side menu: the focus stays on the same item (a menu choice, the toggle, Rifresko)
+  if (sideFocus) { const f = sideFocus === '.sidetoggle' ? side.querySelector('.sidetoggle') : [...side.querySelectorAll('button[data-tip]')].find((x) => x.getAttribute('data-tip') === sideFocus); if (f) f.focus({ preventScroll: true }); }
   // The result of the last job stays on top for 15 minutes (until it is closed), so a finished update is never missed.
   const job = s.job;
   let done = '';
@@ -3746,22 +3879,29 @@ function render() {
   const jobKey = job && job.ended ? 'job:' + state.cur + ':' + job.ended : '';
   if (job && job.state !== 'running' && job.ended && Date.now() - job.ended < (job.state === 'ok' ? 900000 : 86400000) && !dismissals.has(jobKey)) {
     const ok = job.state === 'ok';
-    const close = el('button', { type: 'button', class: 'iconbtn' }, 'Mbyll'); close.onclick = () => { dismissals.add(jobKey); leave(close.closest('.banner'), render, true); };
-    const see = el('button', { type: 'button', class: 'iconbtn' }, 'Shiko log-un'); see.onclick = () => go('log');
-    done = el('div', { class: 'banner ' + (ok ? 'ok' : 'bad'), role: ok ? 'status' : 'alert' },
-      el('p', {}, el('b', {}, jobName(job.title) + (ok ? ' u krye' : ' dështoi') + (byOf(job) ? ' ' + byOf(job) : '')), ' · ' + fmtTime(job.ended, true) + (ok && s.installed && s.installed.name ? ' · versioni ' + s.installed.name : '')),
-      el('div', { class: 'row' }, see, close));
+    // 2.9.0: a small card in the corner (bottom right; on a phone at the bottom), outside the page, so it never pushes the page down.
+    // A success leaves by itself after a few seconds; a failure stays until it is closed. Both stay readable later in the bell (Historiku).
+    const close = el('button', { type: 'button', class: 'jobt-x', 'aria-label': 'Mbyll', 'data-tip': t('Mbyll') }, icon('x')); close.onclick = () => { dismissals.add(jobKey); leave(close.closest('.jobt'), render); };
+    const see = el('button', { type: 'button', class: 'jobt-link' }, 'Shiko log-un'); see.onclick = () => go('log');
+    done = el('div', { class: 'jobt ' + (ok ? 'ok' : 'bad'), role: ok ? 'status' : 'alert' },
+      el('span', { class: 'jobt-i', 'aria-hidden': 'true' }, ok ? '✓' : '!'),
+      el('div', { class: 'jobt-t' }, el('b', {}, jobName(job.title) + (ok ? ' u krye' : ' dështoi') + (byOf(job) ? ' ' + byOf(job) : '')),
+        el('small', {}, fmtTime(job.ended, true) + (ok && s.installed && s.installed.name ? ' · versioni ' + s.installed.name : '')), see),
+      close);
     if (ok && !autoHide(done, jobKey)) done = '';
   }
   if (job && job.state === 'running') {
     const pr = progressOf(job);
-    done = el('div', { class: 'banner run', id: 'jobbar' }, el('p', {}, el('b', { class: 'bartext' }, jobName(job.title) + ' · ' + pr.label + (pr.pct === null ? '' : ' · ' + pr.pct + '%'))), el('div', { class: 'progress' + (pr.pct === null ? ' indet' : ''), role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Progres' }, el('i', { style: 'width:' + (pr.pct === null ? 35 : pr.pct) + '%' })));
+    done = el('div', { class: 'jobt run', id: 'jobbar' }, el('span', { class: 'jobt-i spin', 'aria-hidden': 'true' }),
+      el('div', { class: 'jobt-t' }, el('b', { class: 'bartext' }, jobName(job.title) + ' · ' + pr.label + (pr.pct === null ? '' : ' · ' + pr.pct + '%')),
+        el('div', { class: 'progress' + (pr.pct === null ? ' indet' : ''), role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Progres' }, el('i', { style: 'width:' + (pr.pct === null ? 35 : pr.pct) + '%' }))),
+      (() => { const b = el('button', { type: 'button', class: 'jobt-link' }, 'Shiko log-un'); b.onclick = () => go('log'); return b; })());
   }
   if (!state.booted) pageIn('first');
-  // 2.7.0: a redraw while the focus is on a tab of Regjistrat (a click, an arrow key, the bug list arriving) puts the focus back on the selected tab
-  const onTab = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.rtabs'));
-  page.replaceChildren(...(done ? [done] : []), v.html);
-  if (onTab) { const f = page.querySelector('.rtabs [aria-selected="true"]'); if (f) f.focus({ preventScroll: true }); }
+  page.replaceChildren(v.html);
+  let dock = $('jobdock');
+  if (!dock) { dock = el('div', { id: 'jobdock', class: 'jobdock' }); document.body.append(dock); }
+  dock.replaceChildren(...(done ? [done] : []));
   if (!state.booted) { state.booted = true; hideBoot(); }
 }
 

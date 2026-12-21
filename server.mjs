@@ -127,13 +127,16 @@ function instances() {
   // The list file is optional: an installation needs none (C:\HRSystem is found by itself); a missing or broken file means an empty list.
   let configured = [];
   try { configured = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).instances || []; } catch { /* no list file */ }
-  const listed = configured.filter((i) => i.root && fs.existsSync(path.join(i.root, 'current.txt')));
+  // A listed folder without its own repo / channel / name in the list takes them from its update.json, like the standard install.
+  const listed = configured.filter((i) => i.root && fs.existsSync(path.join(i.root, 'current.txt'))).map((i) => {
+    const upd = readUpdateJson(i.root);
+    return { ...i, repo: i.repo || upd.repo, channel: i.channel || upd.channel || 'stable', name: i.name || installName(upd) };
+  });
   // The installation this dashboard belongs to is the folder above manager/ (C:\HRSystem by default; its data folder is <that folder>Data).
   const std = path.dirname(HERE);
   if (fs.existsSync(path.join(std, 'current.txt')) && !listed.some((i) => i.root.toLowerCase() === std.toLowerCase())) {
-    const upd = (() => { try { return JSON.parse(fs.readFileSync(path.join(std, 'update.json'), 'utf8')); } catch { return {}; } })();
-    // The name shown (page, menu, phone messages) is the company's repository name without the "HRSystem-" prefix (HRSystem-Kompania -> Kompania), never "HRSystem (ky PC)".
-    listed.unshift({ id: 'hrsystem', name: upd.repo ? String(upd.repo).split('/').pop().replace(/^HRSystem-/i, '') || 'HRSystem' : 'HRSystem', root: std, data: std + 'Data', repo: upd.repo, channel: upd.channel || 'stable', task: 'HRSystem' });
+    const upd = readUpdateJson(std);
+    listed.unshift({ id: 'hrsystem', name: installName(upd), root: std, data: std + 'Data', repo: upd.repo, channel: upd.channel || 'stable', task: 'HRSystem' });
   }
   return listed.map((i) => {
     let env = {};
@@ -142,6 +145,17 @@ function instances() {
   });
 }
 const find = (id) => instances().find((i) => i.id === id);
+// update.json of an install folder ({} when missing or unreadable; a BOM written by PowerShell is ignored).
+function readUpdateJson(root) {
+  try { return JSON.parse(fs.readFileSync(path.join(root, 'update.json'), 'utf8').replace(/^\uFEFF/, '')) || {}; } catch { return {}; }
+}
+// The name shown (page, menu, phone messages): the company name of update.json when set (the setup writes it; a move to the program
+// repository keeps the old repository's name there), else the repository name without the "HRSystem-" prefix, else "HRSystem".
+function installName(upd) {
+  const company = String(upd.company || '').trim();
+  if (company) return company.slice(0, 80);
+  return upd.repo ? String(upd.repo).split('/').pop().replace(/^HRSystem-/i, '') || 'HRSystem' : 'HRSystem';
+}
 
 function readEnv(file) {
   const out = {};
@@ -205,6 +219,7 @@ async function latest(inst) {
   if (!inst.repo) {
     try { const tk = await token(inst); const out = tk ? await followTokenRepo(inst, tk) : null; if (out && out.repo) inst.repo = out.repo; else return null; } catch { return null; }
   }
+  await moveToProductRepo(inst).catch((e) => logError('repo-move', e));
   const t = await token(inst);
   const res = await fetch(`https://api.github.com/repos/${inst.repo}/releases?per_page=30`, {
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'hrsystem-manager', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
@@ -230,18 +245,66 @@ async function latest(inst) {
     prerelease: pick.prerelease,
     published: pick.published_at,
     build: asset ? `${asset.id}:${asset.updated_at}` : null,
+    asset: asset ? { url: asset.url, name: asset.name, size: asset.size } : null, // for an install on an old number (runUpdate)
     notes,
   };
 }
 
+// ---- One program repository for every company ----
+// The program's Releases live in ONE repository. An installation that still follows an older company repository (or the old base
+// repository) is moved to it, but only once that repository answers with this PC's key and has a version Release; otherwise nothing changes.
+// HR_PRODUCT_REPO is for tests only.
+const PRODUCT_REPO = process.env.HR_PRODUCT_REPO || 'rogest-network/HRSystem-APP';
+const OLD_PROGRAM_REPO = /^[^/]+\/HRSystem(-(ReginaCenter|AuroraCenter|Template))?$/i; // also the short-lived name "HRSystem"
+const moveTried = new Map(); // inst.id -> when a failed check was last made (asked again after 10 minutes)
+async function moveToProductRepo(inst) {
+  if (!inst.root || !inst.repo || !OLD_PROGRAM_REPO.test(String(inst.repo)) || String(inst.repo).toLowerCase() === PRODUCT_REPO.toLowerCase()) return false;
+  if (Date.now() - (moveTried.get(inst.id) || 0) < 10 * 60000) return false;
+  const file = path.join(inst.root, 'update.json');
+  const upd = readUpdateJson(inst.root);
+  if (String(upd.repo || '') !== String(inst.repo)) return false; // the repo came from the list file, not from update.json: not ours to rewrite
+  moveTried.set(inst.id, Date.now());
+  const t = await token(inst);
+  const res = await fetch(`https://api.github.com/repos/${PRODUCT_REPO}/releases?per_page=5`, {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'hrsystem-manager', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    signal: AbortSignal.timeout(15000),
+  }).catch(() => null);
+  if (!res || res.status !== 200) return false;
+  const list = await res.json().catch(() => null);
+  if (!Array.isArray(list) || !list.some((r) => r && !r.draft && /^v\d+\.\d+\.\d+$/.test(String(r.tag_name || '')))) return false;
+  const old = String(upd.repo);
+  const next = { ...upd, repo: PRODUCT_REPO, locked: true, company: String(upd.company || '').trim() || old.split('/').pop().replace(/^HRSystem-/i, ''), movedFrom: old };
+  const tmp = file + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(next, null, 4));
+  fs.renameSync(tmp, file);
+  moveTried.delete(inst.id);
+  inst.repo = PRODUCT_REPO;
+  latestCache.delete(inst.id);
+  addHistory(inst, { title: 'Kaloi te repoja e programit HRSystem', ok: true, detail: old + ' → ' + PRODUCT_REPO });
+  return true;
+}
+
+// Installs made before the renumbering of 2.0.x carry the old numbers in current.txt (2.1.1, 2.3.0 ... 2.3.5). They count as the new
+// numbers, so the next version (2.1.0 and later) is seen as newer. 2.1.0 itself is old only when its build marker is one of the two
+// old 2.1.0 assets; a 2.1.0 installed from the new Release keeps its number.
+const OLD_NUMBERS = { '2.1.1': '2.0.3', '2.3.0': '2.0.4', '2.3.1': '2.0.5', '2.3.2': '2.0.6', '2.3.3': '2.0.7', '2.3.4': '2.0.8', '2.3.5': '2.0.9' };
+const OLD_210_ASSETS = ['915985793:', '915988811:'];
+function mappedVersion(raw, build) {
+  if (OLD_NUMBERS[raw]) return OLD_NUMBERS[raw];
+  if (raw === '2.1.0' && build && OLD_210_ASSETS.some((p) => String(build).startsWith(p))) return '2.0.2';
+  return raw;
+}
+
 // A local installation keeps the active release in current.txt and the build it came from in releases/<name>/.asset.
+// `name` = the folder name as written (2.3.5-b2), `raw` = its number, `version` = the number it counts as (see mappedVersion).
 function installed(inst) {
   if (!inst.root) return null;
   try {
     const name = fs.readFileSync(path.join(inst.root, 'current.txt'), 'utf8').trim();
     let build = null;
     try { build = fs.readFileSync(path.join(inst.root, 'releases', name, '.asset'), 'utf8').trim(); } catch { /* none */ }
-    return { name, version: name.replace(/-b\d+$/, ''), build };
+    const raw = name.replace(/-b\d+$/, '');
+    return { name, version: mappedVersion(raw, build), raw, build };
   } catch {
     return { error: 'current.txt nuk u gjet' };
   }
@@ -261,7 +324,7 @@ function listBackups(inst) {
   const dir = backupDir(inst);
   if (!dir || !fs.existsSync(dir)) return [];
   return fs.readdirSync(dir)
-    .filter((f) => f.endsWith('.sql'))
+    .filter((f) => f.endsWith('.sql') && !/\.tmp\.sql$/i.test(f)) // *.tmp.sql = a file of a SQL run; *.part = a dump in progress (not .sql)
     .map((f) => { const st = fs.statSync(path.join(dir, f)); return { name: f, size: st.size, time: st.mtime.toISOString() }; })
     .sort((a, b) => b.time.localeCompare(a.time));
 }
@@ -277,8 +340,17 @@ function mysqldumpPath() {
   return 'mysqldump';
 }
 
+// A backup outside a job (the button, the night backup): refused while a job (update, import, SQL ...) or another backup runs.
+async function backupAlone(inst) {
+  const j = runningJob(inst);
+  if (j) throw new Error('Nje veprim po ekzekutohet: "' + j.title + '". Prit te mbaroje.');
+  return backup(inst);
+}
 async function backup(inst) {
+  if (backupBusy.has(inst.id)) throw new Error(BACKUP_BUSY);
+  backupBusy.add(inst.id);
   try { return await backupRaw(inst); } catch (e) { addHistory(inst, { title: 'Backup', ok: false, detail: String(e.message).slice(0, 160) }); notify(inst, 'Backup-i dështoi', String(e.message).slice(0, 160), 'error'); throw e; }
+  finally { backupBusy.delete(inst.id); }
 }
 async function backupRaw(inst) {
   if (!inst.root || !inst.data) throw new Error('Ky instalim nuk ndodhet ne kete kompjuter: backup-in e bën nga paneli i hostit.');
@@ -289,11 +361,16 @@ async function backupRaw(inst) {
   const p = (n) => String(n).padStart(2, '0');
   const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; // local time, like the updater's backups
   const file = path.join(dir, `${/^[A-Za-z][A-Za-z0-9_]*$/.test(cfg.DB_NAME || '') ? cfg.DB_NAME : 'hrsystem'}-${stamp}.sql`); // <database name>-<date>-<time>.sql
-  await run(
-    mysqldumpPath(),
-    [`--user=${cfg.DB_USER}`, '--protocol=TCP', `--host=${cfg.DB_HOST}`, `--port=${cfg.DB_PORT}`, '--single-transaction', '--no-tablespaces', '--hex-blob', '--default-character-set=utf8mb4', `--result-file=${file}`, cfg.DB_NAME],
-    { MYSQL_PWD: cfg.DB_PASSWORD },
-  );
+  // Dumped to <name>.part and renamed only when mysqldump ended well: a half file never carries a backup name (lists, off-PC copies, restore).
+  const part = file + '.part';
+  try {
+    await run(
+      mysqldumpPath(),
+      [`--user=${cfg.DB_USER}`, '--protocol=TCP', `--host=${cfg.DB_HOST}`, `--port=${cfg.DB_PORT}`, '--single-transaction', '--no-tablespaces', '--hex-blob', '--default-character-set=utf8mb4', `--result-file=${part}`, cfg.DB_NAME],
+      { MYSQL_PWD: cfg.DB_PASSWORD },
+    );
+    fs.renameSync(part, file);
+  } catch (e) { try { fs.rmSync(part, { force: true }); } catch { /* in use */ } throw e; }
   noteBackupVersion(inst, path.basename(file));
   addHistory(inst, { title: 'Backup', ok: true, detail: path.basename(file) });
   syncOffsite(inst).catch(() => {});
@@ -328,15 +405,31 @@ function withVersions(inst, list) {
   });
 }
 setInterval(() => { for (const inst of instances()) { if (inst.root) { try { recordVersion(inst); } catch { /* next time */ } } } }, 60000).unref();
-setInterval(() => { for (const inst of instances()) if (inst.root) procStats(inst).catch(() => {}); }, 20000).unref(); // keeps the totals of the day even when no page is open
+// Keeps the totals of the day even when no page is open: every 20 s while a page is connected (live), otherwise at most once a minute
+// (each round runs netstat and PowerShell).
+let procBgAt = 0;
+setInterval(() => {
+  if (!liveClients.size && Date.now() - procBgAt < 60000) return;
+  procBgAt = Date.now();
+  for (const inst of instances()) if (inst.root) procStats(inst).catch(() => {});
+}, 20000).unref();
+setTimeout(() => { for (const inst of instances()) if (inst.root) fixHrCommon(inst); }, 5000).unref();
 
 // ---- Jobs (update, SQL): run in the background, the page polls their output ----
 const jobs = new Map(); // instance id -> { title, state: 'running' | 'ok' | 'error', lines, started }
 const clean = (t) => t.replace(/\x1b\[[0-9;]*m/g, '').replace(/\r/g, '');
 
+// A backup made outside a job (the button, the night backup) holds this lock, and a job may not start meanwhile: two mysqldumps, or a dump
+// next to an import / SQL / update, would fight over the database. A job's own backup runs inside the job (one job at a time).
+const backupBusy = new Set(); // instance ids
+const BACKUP_BUSY = 'Një backup po bëhet tani. Prit të mbarojë.';
+function runningJob(inst) { const j = jobs.get(inst.id); return j && j.state === 'running' ? j : null; }
+const anyBusy = () => [...jobs.values()].some((j) => j.state === 'running') || backupBusy.size > 0;
+
 function startJob(inst, title, launch, by = 'manual') {
   const old = jobs.get(inst.id);
   if (old && old.state === 'running') throw new Error('Nje veprim po ekzekutohet: "' + old.title + '". Prit te mbaroje.');
+  if (backupBusy.has(inst.id)) throw new Error(BACKUP_BUSY);
   const job = { title, state: 'running', lines: [], started: Date.now(), by };   // by: 'manual' (a button) or 'auto' (the night job)
   jobs.set(inst.id, job);
   const add = (t) => { for (const l of clean(String(t)).split('\n')) if (l.trim()) job.lines.push(l); job.lines = job.lines.slice(-200); };
@@ -351,10 +444,31 @@ function needLocal(inst) {
   if (!inst.root || !inst.data) throw new Error('Ky instalim nuk ndodhet ne kete kompjuter.');
 }
 
+// An install made before the Setup fix keeps an hr-common.ps1 whose Restart-HrApp ends every node.exe whose command line holds the install
+// folder and server.mjs, unless it contains "\manager\". A dashboard started as <root>\nodejs\node.exe server.mjs matches it, so an update or a
+// rollback ended the dashboard too. That one line is replaced with the Setup's current match (only the app: <root>\releases\*server.mjs*);
+// nothing else in the file is touched (read and written as latin1 = the same bytes, BOM and line endings kept). At start and before every
+// update, rollback or CSS check.
+const HR_COMMON_OLD = `if ($_.CommandLine -and $_.CommandLine -like "*$($script:Root)*server.mjs*" -and $_.CommandLine -notlike '*\\manager\\*') {`;
+const HR_COMMON_NEW = `if ($_.CommandLine -and $_.CommandLine -like "*$($script:Root)\\releases\\*server.mjs*") {`;
+function fixHrCommon(inst) {
+  if (!inst || !inst.root) return false;
+  const file = path.join(inst.root, 'hr-common.ps1');
+  try {
+    const text = fs.readFileSync(file, 'latin1');
+    if (!text.includes(HR_COMMON_OLD)) return false;
+    const tmp = file + '.' + process.pid + '.tmp';
+    fs.writeFileSync(tmp, text.split(HR_COMMON_OLD).join(HR_COMMON_NEW), 'latin1');
+    fs.renameSync(tmp, file);
+    return true;
+  } catch (e) { try { fs.rmSync(file + '.' + process.pid + '.tmp', { force: true }); } catch { /* none */ } logError('hr-common-fix', e); return false; }
+}
+
 // The update is the installation's own updater.ps1 (backup, build, migrations, health check, automatic return).
 function spawnUpdater(inst, add, zip) {
   const script = path.join(inst.root, 'updater.ps1');
   if (!fs.existsSync(script)) throw new Error('updater.ps1 nuk u gjet te ' + inst.root);
+  fixHrCommon(inst); // the updater dot-sources it: an old Restart-HrApp would end this dashboard too
   return new Promise((resolve) => {
     // npm_config_loglevel: a new npm prints "npm warn ..." on stderr and the installed (older) updater.ps1 treats any such text as an error; only real errors are printed.
     // npm_config_update_notifier: npm's "New major version of npm available" notice is printed even at loglevel error (forced), so it is switched off
@@ -373,9 +487,41 @@ function runUpdate(inst, by = 'manual') {
   if (!fs.existsSync(path.join(inst.root, 'updater.ps1'))) throw new Error('updater.ps1 nuk u gjet te ' + inst.root);
   const before = installed(inst);
   return startJob(inst, 'Perditesim', async (add) => {
-    const ok = await spawnUpdater(inst, add);
-    return ok ? guardBuiltCss(inst, before && !before.error ? before.name : null, add) : ok;
+    // An install on an old number (2.3.5 counts as 2.0.9): GitHub's version is newer than the number it counts as, but not newer than the
+    // number written in current.txt, so the installed updater.ps1 would say "nothing new". The dashboard downloads the Release itself and
+    // gives the zip to the updater, as "Rikthim i versionit" does.
+    const z = before && !before.error && before.raw !== before.version ? await zipForOldNumber(inst, before, add) : null;
+    if (z && z.error) { add(z.error); return false; }
+    try {
+      const ok = await spawnUpdater(inst, add, z ? z.zip : undefined);
+      if (ok && z) {
+        const now = installed(inst);
+        if (!now || now.error || now.name === before.name) { add('Versioni ' + z.version + ' nuk u instalua: ky PC e pa si të instaluar.'); return false; }
+        // updater.ps1 -Zip writes no build marker; without it the same build would be offered again
+        const mark = path.join(inst.root, 'releases', now.name, '.asset');
+        if (z.build && !fs.existsSync(mark)) { try { fs.writeFileSync(mark, z.build); } catch { /* offered once more */ } }
+        latestCache.delete(inst.id);
+      }
+      return ok ? guardBuiltCss(inst, before && !before.error ? before.name : null, add) : ok;
+    } finally { if (z && z.zip) fs.rmSync(z.zip, { force: true }); }
   }, by);
+}
+// The Release zip for an install on an old number, or null when the normal update applies (GitHub's version is newer than the raw number,
+// or there is nothing newer). { error } when the download fails.
+async function zipForOldNumber(inst, before, add) {
+  const l = await latest(inst).catch((e) => ({ error: e.message }));
+  if (!l || l.error || !l.asset) return null;
+  if (cmp(l.version, before.raw) > 0) return null; // newer than the raw number too: the updater takes it itself
+  if (!updateKind(before, l)) return null;
+  const t = await token(inst);
+  add('Po shkarkohet ' + l.asset.name + ' (' + Math.round(l.asset.size / 1048576) + ' MB)...');
+  const r = await fetch(l.asset.url, { headers: { Accept: 'application/octet-stream', 'User-Agent': 'hrsystem-manager', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, redirect: 'follow' }).catch(() => null);
+  if (!r || !r.ok) return { error: 'Shkarkimi dështoi (GitHub ' + (r ? r.status : '-') + ').' };
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length !== l.asset.size) return { error: 'Shkarkimi nuk u plotësua (madhësia nuk përputhet).' };
+  const zip = path.join(os.tmpdir(), 'update-' + Date.now() + '-' + l.asset.name);
+  fs.writeFileSync(zip, buf);
+  return { zip, version: l.version, build: l.build };
 }
 
 // The CSS a build wrote (releases\<name>\dist\assets\*.css). Tailwind writes the screen classes as ".sm\:hidden" (one backslash); on
@@ -400,6 +546,7 @@ async function guardBuiltCss(inst, previous, add) {
   if (!problem) return true;
   add('Kontrolli pas përditësimit: CSS-ja e versionit të ri është e prishur. Po kthehet versioni i mëparshëm...');
   if (!localVersions(inst).includes(previous)) { add('Versioni i mëparshëm nuk ndodhet më në këtë PC: aplikacioni mbeti me versionin e ri.'); return false; }
+  fixHrCommon(inst);
   const common = path.join(inst.root, 'hr-common.ps1');
   const script = `. ${q(common)}; $ErrorActionPreference = 'Stop'; $cfg = Use-HrEnv; $port = [int]$cfg['PORT']; if (-not $port) { $port = 3000 }; ` +
     `Set-Content -Path $script:CurrentFile -Value ${q(previous)} -NoNewline; Restart-HrApp; ` +
@@ -427,7 +574,7 @@ function updateKindPinned(inst, i, l) {
   const pin = pinOf(inst);
   if (pin && i && !i.error) {
     if (i.name !== pin.name) savePin(inst, null); // another version was installed since (by hand): the pin is over
-    else if (l && !l.error && cmp(l.version, pin.seen) > 0) savePin(inst, null); // GitHub has a newer version than the one the owner went back from
+    else if (l && !l.error && cmp(l.version, pinSeen(pin)) > 0) savePin(inst, null); // GitHub has a newer version than the one the owner went back from
     else return null;
   }
   return updateKind(i, l);
@@ -436,7 +583,14 @@ async function pinNow(inst) {
   const i = installed(inst);
   if (!i || i.error) return;
   const l = await latestCached(inst).catch(() => null);
-  savePin(inst, { name: i.name, version: i.version, seen: l && !l.error ? l.version : i.version, at: new Date().toISOString() });
+  savePin(inst, { name: i.name, version: i.version, seen: l && !l.error ? l.version : i.version, at: new Date().toISOString(), numbers: 2 });
+}
+// The GitHub version seen when a pin was made, in today's numbers. A pin made before the renumbering (no `numbers: 2`) holds an old
+// number: 2.3.x and 2.1.1 are mapped, and its 2.1.0 was the old 2.1.0 (= 2.0.2).
+function pinSeen(pin) {
+  const seen = String(pin.seen || '0.0.0');
+  if (pin.numbers === 2) return seen;
+  return seen === '2.1.0' ? '2.0.2' : mappedVersion(seen, null);
 }
 function localVersions(inst) {
   const dir = path.join(inst.root, 'releases');
@@ -465,6 +619,7 @@ function rollbackLocal(inst, name, withBackup) {
   if (!localVersions(inst).includes(name)) throw new Error('Ky version nuk ndodhet në këtë PC.');
   const cur = installed(inst);
   if (cur && cur.name === name) throw new Error('Ky version është tashmë aktiv.');
+  fixHrCommon(inst);
   const common = path.join(inst.root, 'hr-common.ps1');
   return startJob(inst, 'Rikthim i versionit', async (add) => {
     add('Po kalohet te versioni ' + name + ' (pa build: kodi është tashmë në këtë PC)...');
@@ -569,10 +724,11 @@ function runSql(inst, name, text) {
   needLocal(inst);
   const cfg = readEnv(path.join(inst.root, '.env'));
   const tmp = path.join(inst.data, 'Backups', 'sql-' + Date.now() + '.tmp.sql');
-  fs.mkdirSync(path.dirname(tmp), { recursive: true });
-  fs.writeFileSync(tmp, text);
+  // written inside the job: a refused job (another one runs) leaves no file behind; the finally below always deletes it
   return startJob(inst, 'SQL: ' + name, async (add) => {
     try {
+      fs.mkdirSync(path.dirname(tmp), { recursive: true });
+      fs.writeFileSync(tmp, text);
       add('Backup i databazes para SQL...');
       const b = await backup(inst);
       add('Backup: ' + b.name);
@@ -736,7 +892,8 @@ function appScripts(inst) {
     `if (-not $running) { $s = New-CimInstance -ClassName Win32_ProcessStartup -Namespace root/cimv2 -ClientOnly -Property @{ ShowWindow = [uint16]0 }; Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ${q('powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + launcher + '"')}; CurrentDirectory = ${q(root)}; ProcessStartupInformation = [CimInstance]$s } | Out-Null } }`;
   return { stop, start };
 }
-async function systemAction(inst, action) {
+// opts.quiet: no phone message and no history line (a step of another action: self-heal, a Node.js / cloudflared installation).
+async function systemAction(inst, action, opts = {}) {
   needLocal(inst);
   const { stop, start } = appScripts(inst);
   const command = action === 'stop' ? stop : action === 'start' ? start : action === 'restart' ? `${stop}; Start-Sleep -Seconds 2; ${start}` : null;
@@ -752,7 +909,7 @@ async function systemAction(inst, action) {
   { const cur = readSettings(inst); if (action === 'stop') cur.manualStop = Date.now(); else delete cur.manualStop; settingsWrite(inst, cur); }
   // The phone is told what was done and by whom (owner, 2026-10-22), and the history keeps it.
   { const what = { stop: ['Aplikacioni u ndal manualisht', 'Është ndalur me butonin Stop nga dashboard-i.'], start: ['Aplikacioni u ndez manualisht', 'Është ndezur me butonin Start nga dashboard-i.'], restart: ['Aplikacioni u rindez manualisht', 'Është rindezur me butonin Restart nga dashboard-i.'] }[action];
-    if (what && !systemAction.quiet) { notify(inst, what[0], what[1], 'info'); addHistory(inst, { title: what[0], ok: true, detail: '' }); } }
+    if (what && !opts.quiet) { notify(inst, what[0], what[1], 'info'); addHistory(inst, { title: what[0], ok: true, detail: '' }); } }
   return { ok: true };
 }
 
@@ -882,6 +1039,9 @@ const plannedOf = (inst, what) => { const p = toolPlans(inst)[what]; return p &&
 const planView = (p) => (p ? { version: p.version, at: p.at || 0, downloadedAt: p.downloadedAt || 0 } : null);
 function checkTool(what) { if (what !== 'node' && what !== 'cloudflared') throw new Error('Mjet i panjohur.'); }
 const toolsDry = () => process.env.HR_TOOLS_DRY === '1';
+// The Setup puts Node.js from its ZIP into <install folder>\nodejs: the app and this dashboard run on that one. The automatic MSI step (download
+// and night installation) would add a second, system-wide Node.js next to it, so it is skipped for such installs; a button press still works.
+const zipNode = (inst) => !!(inst && inst.root && fs.existsSync(path.join(inst.root, 'nodejs', 'node.exe')));
 function nextNight(hour) { const d = new Date(); d.setHours(hour, 0, 0, 0); if (d.getTime() < Date.now() + 10 * 60000) d.setDate(d.getDate() + 1); return d.getTime(); }
 const toolAutoLast = new Map(); // inst:what -> when a download was last started on its own (a failed one is not repeated before 6 hours)
 
@@ -942,7 +1102,8 @@ async function stageTool(inst, what, add) {
   const plan = { version: t.latest, from: t.installed, file, sha: r.sha, downloadedAt: Date.now() };
   // "Instalo vetë" is on: the installation is set for the next time the owner's hour comes (02:00 unless he chose another).
   const ta = readSettings(inst).toolAuto || {};
-  if (ta.install !== false) { plan.at = nextNight(toolHour(inst)); add('Instalimi u caktua automatikisht për ' + new Date(plan.at).toLocaleString('sq-AL') + '.'); }
+  if (what === 'node' && zipNode(inst)) add('Instalimi automatik nuk caktohet: Node.js i këtij instalimi është brenda folderit të tij (nga Setup-i).');
+  else if (ta.install !== false) { plan.at = nextNight(toolHour(inst)); add('Instalimi u caktua automatikisht për ' + new Date(plan.at).toLocaleString('sq-AL') + '.'); }
   saveToolPlan(inst, what, plan);
   return true;
 }
@@ -961,7 +1122,7 @@ function nodeCleanup(inst) { for (const f of [nodeResultFile(inst), nodePendingF
 // or after it came back (nodeResultTick).
 async function nodeInstallDetached(inst, plan, add, by) {
   add('Aplikacioni ndalet për pak çaste ...');
-  systemAction.quiet = true; try { await systemAction(inst, 'stop'); } finally { systemAction.quiet = false; }
+  await systemAction(inst, 'stop', { quiet: true });
   nodeCleanup(inst);
   fs.writeFileSync(nodePendingFile(inst), JSON.stringify({ by, version: plan.version, file: plan.file }));
   const port = (server.address() || {}).port || 0;
@@ -1071,7 +1232,7 @@ function toolInstall(inst, what, by = 'manual') {
         p.on('close', (code) => resolve(code === 0));
       });
     } finally {
-      if (stopped) { add('Aplikacioni ndizet përsëri ...'); systemAction.quiet = true; try { await systemAction(inst, 'start'); } catch (e) { add('GABIM: aplikacioni nuk u ndez: ' + e.message); ok = false; } finally { systemAction.quiet = false; } }
+      if (stopped) { add('Aplikacioni ndizet përsëri ...'); try { await systemAction(inst, 'start', { quiet: true }); } catch (e) { add('GABIM: aplikacioni nuk u ndez: ' + e.message); ok = false; } }
       toolsCache.at = 0;
     }
     if (ok) {
@@ -1095,7 +1256,7 @@ function toolSchedule(inst, what, at) {
   if (at === null) { delete plan.at; saveToolPlan(inst, what, plan); return { ok: true, at: 0 }; }
   const ms = Number(at);
   if (!Number.isFinite(ms) || ms < Date.now() + 60000 || ms > Date.now() + 14 * 86400000) throw new Error('Koha duhet të jetë nga 1 minutë deri në 14 ditë përpara.');
-  plan.at = ms; saveToolPlan(inst, what, plan);
+  plan.at = ms; plan.byHand = true; saveToolPlan(inst, what, plan);
   addHistory(inst, { title: 'Instalimi i ' + TOOL_NAMES[what] + ' u caktua', ok: true, detail: new Date(ms).toLocaleString('sq-AL') });
   return { ok: true, at: ms };
 }
@@ -1109,6 +1270,7 @@ async function toolScheduleTick() {
         try {
           const info = await toolsInfo();
           for (const what of ['node', 'cloudflared']) {
+            if (what === 'node' && zipNode(inst)) continue; // Node.js of the Setup's ZIP: no automatic MSI
             const key = inst.id + ':' + what;
             if (!info[what].update || plannedOf(inst, what) || Date.now() - (toolAutoLast.get(key) || 0) < 6 * 3600000) continue;
             if (((readSettings(inst).toolStuck || {})[what]) === info[what].latest) continue; // installed once without effect: only by hand
@@ -1122,6 +1284,9 @@ async function toolScheduleTick() {
     const plans = toolPlans(inst);
     for (const what of Object.keys(plans)) {
       const p = plans[what];
+      // Node.js of the Setup's ZIP: an installation time set automatically (by an older dashboard) is dropped; only a time the owner set runs.
+      if (what === 'node' && p && p.at && !p.byHand && zipNode(inst)) { delete p.at; p.autoSet = true; saveToolPlan(inst, what, p); continue; }
+      if (what === 'node' && zipNode(inst) && !(p && p.byHand)) continue;
       // A version downloaded earlier without an installation time gets one when the automatic installation is on (the default since 2.8.2).
       if (p && p.file && !p.at && (readSettings(inst).toolAuto || {}).install !== false && !p.autoSet) { p.at = nextNight(toolHour(inst)); p.autoSet = true; saveToolPlan(inst, what, p); }
       if (!p || !p.at || p.at > Date.now()) continue;
@@ -1910,6 +2075,7 @@ function startGuard() {
 // last good check, or every 10 minutes when the commit cannot be read (the old rhythm).
 let dashCheckedHead = null, dashFullAt = 0;
 async function autoUpdateDashboard() {
+  if (anyBusy()) return; // an update, import, SQL run or backup is running: a new server.mjs would restart the dashboard under it; next minute
   try {
     const head = await dashboardHead().catch(() => null);
     // Nothing new since the last good check; a failed check is tried again after 5 minutes, without a readable commit every 10.
@@ -1972,6 +2138,9 @@ function updateKind(i, l) {
     if (cmp(l.version, i.version) > 0) return 'version';
     // Same number (1.0.0 is re-released while it is stabilised): the build marker tells. An installation without a marker (installed by hand)
     // cannot tell, so it is offered the update once; the updater writes the marker.
+    // An installation on an old number (2.3.5 counted as 2.0.9) already has that code: its Release now carries another build of the
+    // same version, so a "new build" there would only reinstall it (and fail every night). Only a higher version moves it on.
+    if (i.raw && i.raw !== i.version) return null;
     if (cmp(l.version, i.version) === 0 && l.build && (!i.build || l.build !== i.build)) return 'build';
   }
   return null;
@@ -2020,7 +2189,7 @@ async function autoBackupTick() {
     // e.g. after its own self-update). The result of the day's run stays in Veprime > Automatik.
     if ((!auto.on && !auto.updateToo) || now.getHours() !== auto.hour || doneToday) continue;
     const running = jobs.get(inst.id);
-    if (running && running.state === 'running') continue;
+    if ((running && running.state === 'running') || backupBusy.has(inst.id)) continue; // busy: tried again the next minute
     const record = { date: today, hour: auto.hour, at: new Date().toISOString() };
     const kind = auto.updateToo ? updateKindPinned(inst, installed(inst), await latestCached(inst).catch(() => null)) : null;
     if (kind) {
@@ -2042,7 +2211,7 @@ async function autoBackupTick() {
     if (!auto.on) { saveAutoResult(inst, record, 'nothing'); continue; } // backup is off and there is no update
     saveAutoResult(inst, record, 'started');
     try {
-      const made = await backup(inst);
+      const made = await backupAlone(inst);
       saveAutoResult(inst, record, 'ok', made.name);
       rememberAndPrune(inst, [made.name], auto.keep);
     } catch (e) { saveAutoResult(inst, record, 'error: ' + String(e.message).slice(0, 120)); }
@@ -2065,8 +2234,14 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.0.1';
+const DASH_VERSION = '3.0.2';
 const DASH_NOTES = [
+  { version: '3.0.2', date: '2026-12-21', notes: [
+    'Programi vjen tani nga një repo e vetme, HRSystem: një instalim që ndiqte një repo të vjetër kalon vetë te ajo, me emrin e kompanisë së vet.',
+    'Versionet e vjetra 2.1.1 deri 2.3.5 numërohen tani si 2.0.3 deri 2.0.9, që versioni i ri 2.1.0 të instalohet normalisht.',
+    'Një backup dhe një veprim tjetër (përditësim, import, SQL) nuk nisen më njëkohësisht; një backup i papërfunduar nuk shfaqet si backup.',
+    'Kontrolli i shpeshtë i aplikacionit nuk e ngarkon më databazën.',
+  ] },
   { version: '3.0.1', date: '2026-12-21', notes: [
     'Ndalja dhe përditësimi i aplikacionit nuk e mbyllin më edhe Dashboard-in (kur Node.js ishte brenda folderit të instalimit).',
   ] },
@@ -2510,6 +2685,8 @@ const DOWN_TEXT = {
   migrations: ['Aplikacioni pret përditësimin e databazës', 'Databaza ka nevojë për migrimet e versionit të ri; aplikacioni nuk jep të dhëna derisa të ekzekutohen.'],
 };
 const watch = new Map();
+const appAnswerBad = new Map(); // inst.id -> 'database' | 'migrations' | 'app' while node answers /api/health with an error, else null
+const SELF_OK_MS = 3 * 60000; // a self-heal start counts as the fix only when the app answers within 3 minutes of it
 let appTickBusy = false;
 async function appWatchTick() {
   if (appTickBusy) return; // a round with confirmations can last longer than 10 s
@@ -2525,12 +2702,16 @@ async function appWatchOne(inst) {
     let res = await appProbe(inst);
     if (!res.ok && !w.down && !running()) res = await confirmed(() => appProbe(inst), res);
     const ok = res.ok;
+    appAnswerBad.set(inst.id, !ok && res.answered ? (res.why || 'app') : null); // read by the 3 s pulse, which asks only /api/ping
     // A job runs (update, download ...) while the app does not answer: no alarm, but an outage already announced stays announced, so it
     // gets its "u kthye" and is not announced a second time when the job ends (v2.6.2; a background download reset it silently).
     if (!ok && running()) { if (!w.told) { w.down = 0; w.quiet = false; } return; }
     if (ok) {
       if (ok) { const st = readSettings(inst); if (st.manualStop && Date.now() - st.manualStop > 20000) { delete st.manualStop; settingsWrite(inst, st); } }
-      if (ok && w.told && !w.selfStarted) { notify(inst, 'Aplikacioni u kthye', 'Punon përsëri.', 'ok'); addHistory(inst, { title: 'Aplikacioni u kthye online', ok: true, detail: '' }); }
+      // A self-heal that brought it back (within SELF_OK_MS of its start) already said so ("u ndez vetë"); one that did not (a failed start,
+      // or the app came back much later) leaves the critical alarm open, so "u kthye" still goes out.
+      const healed = w.selfStarted && Date.now() - (w.lastStart || 0) < SELF_OK_MS;
+      if (ok && w.told && !healed) { notify(inst, 'Aplikacioni u kthye', 'Punon përsëri.', 'ok'); addHistory(inst, { title: 'Aplikacioni u kthye online', ok: true, detail: '' }); }
       if (ok) flapGood(inst, 'app:' + inst.id, APP_FLAP);
       w.down = 0; w.told = false; w.selfStarted = false; w.quiet = false;
     } else if (settling(inst)) {
@@ -2544,8 +2725,9 @@ async function appWatchOne(inst) {
         try {
           const app = (await autostartState(inst).catch(() => [])).find((x) => x.key === 'app');
           if (app && app.on) {
-            w.lastStart = Date.now(); w.selfStarted = true;
-            systemAction.quiet = true; try { await systemAction(inst, 'start'); } finally { systemAction.quiet = false; }
+            w.lastStart = Date.now(); w.selfStarted = false;
+            await systemAction(inst, 'start', { quiet: true });
+            w.selfStarted = true; // only a start that went through counts; a failed one throws to the catch below
             addHistory(inst, { title: 'Aplikacioni u ndez vetë (kishte rënë)', ok: true, detail: '' });
             notify(inst, 'Aplikacioni u ndez vetë', 'Ishte mbyllur vetë; dashboard-i e ndezi përsëri (ndezja automatike është e ndezur).', 'warn');
           }
@@ -2697,7 +2879,7 @@ async function syncOffsite(inst, force) {
   try {
     checkOffsitePath(o.path);
     for (const b of listBackups(inst)) {
-      if (/\.tmp\.sql$/i.test(b.name)) continue;
+      if (/\.tmp\.sql$/i.test(b.name) || !checkBackup(inst, b)) continue; // only complete backups ("Dump completed"), as the RN mode
       const to = path.join(o.path, b.name);
       let same = false; try { same = fs.statSync(to).size === b.size; } catch { /* not there */ }
       if (same) continue;
@@ -3283,6 +3465,7 @@ const liveClients = new Set();
 const liveLast = new Map(); // inst.id -> signature
 let liveTimer = null;
 const downSeen = new Map(); // inst.id -> when the application was last found off (an off application is checked every 15 s, not every 3 s)
+const pulsePath = new Map(); // inst.id -> '/api/health' for an app without /api/ping
 async function pulseOnce() {
   return Promise.all(instances().map(async (inst) => {
     const t0 = performance.now();
@@ -3291,11 +3474,18 @@ async function pulseOnce() {
     if (was && Date.now() - was < 15000) { /* off: not asked again for 15 s */ }
     else {
       // One slow answer (a busy moment of the application or of the PC) is asked once more with a longer wait before the lamp turns red; a refused connection is down at once.
+      // Asked with /api/ping (no database) like the watcher does, so the pulse every 3 s never queues on the app's MySQL pool; the database lamp
+      // comes from the full status (every 30 s). An older app without /api/ping (404) is asked with /api/health as before.
+      let probe = pulsePath.get(inst.id) || '/api/ping';
       for (const wait of [2500, 8000]) {
         try {
-          const r = await fetch(inst.local + '/api/health', { signal: AbortSignal.timeout(wait), cache: 'no-store' });
+          let r = await fetch(inst.local + probe, { signal: AbortSignal.timeout(wait), cache: 'no-store' });
+          if (r.status === 404 && probe === '/api/ping') { probe = '/api/health'; pulsePath.set(inst.id, probe); r = await fetch(inst.local + probe, { signal: AbortSignal.timeout(wait), cache: 'no-store' }); }
           const j = await r.json().catch(() => null);
           ok = r.status === 200 && !!j && j.ok === true; ms = Math.max(1, Math.round(performance.now() - t0)); database = (j && j.database) || null;
+          // node answers the ping, but the watcher (every 10 s, /api/health) saw the database or the migrations missing: still not OK
+          const bad = probe === '/api/ping' && ok ? appAnswerBad.get(inst.id) : null;
+          if (bad) { ok = false; database = bad === 'database' ? 'unavailable' : bad === 'migrations' ? 'update-required' : null; }
           break;
         } catch (e) { ok = false; if (!(e && (e.name === 'TimeoutError' || e.name === 'AbortError'))) break; }
       }
@@ -3408,7 +3598,7 @@ const server = http.createServer(async (req, res) => {
       if (req.headers['x-manager-key'] !== SESSION_KEY) return send(res, 403, { error: 'forbidden' });
       const inst = find(url.searchParams.get('id'));
       if (!inst) return send(res, 404, { error: 'Instalimi nuk u gjet.' });
-      return send(res, 200, await backup(inst));
+      return send(res, 200, await backupAlone(inst));
     }
     if (req.method === 'GET' && url.pathname === '/api/job') {
       return send(res, 200, jobs.get(url.searchParams.get('id')) || null);
@@ -3577,21 +3767,6 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/autostart') { needLocal(inst); return send(res, 200, { items: await setAutostart(inst, String(url.searchParams.get('item') || 'all'), url.searchParams.get('on') !== '0') }); }
       if (url.pathname === '/api/auto-backup') { needLocal(inst); const q = url.searchParams; return send(res, 200, setAutoBackup(inst, (q.get('backup') ?? q.get('on')) !== '0', q.has('hour') ? Number(q.get('hour')) : undefined, q.has('keep') ? Number(q.get('keep')) : undefined, q.has('update') ? q.get('update') !== '0' : undefined)); }
       if (url.pathname === '/api/dashboard-update') return send(res, 200, await updateDashboard());
-      if (url.pathname === '/api/github-token') {
-        // The read-only GitHub token for updates, typed on this computer (never sent anywhere but stored encrypted by the installation's own tool).
-        needLocal(inst);
-        let body = '';
-        for await (const c of req) { body += c; if (body.length > 2000) break; }
-        let given = '';
-        try { given = String(JSON.parse(body).token || '').trim(); } catch { /* wrong body */ }
-        if (!/^[A-Za-z0-9_]{20,}$/.test(given)) return send(res, 400, { error: 'Tokeni nuk duket i sakte (ngjite sic e jep GitHub).' });
-        const common = path.join(inst.root, 'hr-common.ps1');
-        if (!fs.existsSync(common)) return send(res, 400, { error: 'hr-common.ps1 nuk u gjet te ' + inst.root });
-        await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `. ${q(common)}; Save-GitHubToken $env:HR_NEW_TOKEN`], { HR_NEW_TOKEN: given, HRSYSTEM_ROOT: inst.root, HRSYSTEM_DATA: inst.data });
-        tokens.delete(inst.root || '');
-        const followed = await followTokenRepo(inst, given);
-        return send(res, 200, { ok: true, repo: followed && followed.repo, changed: !!(followed && followed.changed), choices: (followed && followed.choices) || [] });
-      }
       if (url.pathname === '/api/tunnel-remove') return send(res, 200, removeTunnel(inst));
       if (url.pathname === '/api/tool-download') return send(res, 200, toolDownload(inst, String(url.searchParams.get('what') || '')));
       if (url.pathname === '/api/tool-install' || url.pathname === '/api/tool-update') return send(res, 200, toolInstall(inst, String(url.searchParams.get('what') || '')));
@@ -3736,6 +3911,7 @@ setInterval(() => {
   let now = 0;
   try { now = fs.statSync(SELF).mtimeMs; } catch { return; }
   if (!selfStamp || now === selfStamp) return;
+  if (anyBusy()) return; // never restart under a running job or backup: looked at again every 5 s, the relaunch follows when it ended
   selfStamp = now;
   const relaunch = () => { startGuard(); try { spawn(process.execPath, [SELF], { cwd: HERE, detached: true, stdio: 'ignore', windowsHide: true }).unref(); } catch { /* stays as it is */ } process.exit(0); };
   const timer = setTimeout(relaunch, 3000);

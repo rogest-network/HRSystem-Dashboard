@@ -2416,6 +2416,26 @@ const TR_LIST = [
   ["Nëse interneti mungon, backup-et e padërguara dërgohen vetë sapo kthehet interneti.", "Without internet, the unsent backups go out by themselves as soon as it is back.", "Bez interneta, neposlati backup-i se šalju sami čim se internet vrati."],
   ["Mënyra me folder mbetet si më parë.", "The folder mode stays as before.", "Način sa fasciklom ostaje kao ranije."],
   ["Ndalja dhe përditësimi i aplikacionit nuk e mbyllin më edhe Dashboard-in (kur Node.js ishte brenda folderit të instalimit).", "Stopping and updating the application no longer closes the Dashboard too (when Node.js was inside the installation folder).", "Zaustavljanje i ažuriranje aplikacije više ne zatvaraju i Dashboard (kada je Node.js bio u folderu instalacije)."],
+  ["Programi vjen tani nga një repo e vetme, HRSystem: një instalim që ndiqte një repo të vjetër kalon vetë te ajo, me emrin e kompanisë së vet.", "The program now comes from one repository, HRSystem: an installation that followed an older repository moves to it by itself, keeping its company name.", "Program sada dolazi iz jednog repozitorijuma, HRSystem: instalacija koja je pratila stari repozitorijum prelazi na njega sama, sa imenom svoje kompanije."],
+  ["Versionet e vjetra 2.1.1 deri 2.3.5 numërohen tani si 2.0.3 deri 2.0.9, që versioni i ri 2.1.0 të instalohet normalisht.", "The old versions 2.1.1 to 2.3.5 now count as 2.0.3 to 2.0.9, so the new version 2.1.0 installs normally.", "Stare verzije 2.1.1 do 2.3.5 sada se računaju kao 2.0.3 do 2.0.9, da bi se nova verzija 2.1.0 normalno instalirala."],
+  ["Një backup dhe një veprim tjetër (përditësim, import, SQL) nuk nisen më njëkohësisht; një backup i papërfunduar nuk shfaqet si backup.", "A backup and another action (update, import, SQL) no longer start at the same time; an unfinished backup is not shown as a backup.", "Backup i druga radnja (ažuriranje, uvoz, SQL) više ne počinju istovremeno; nedovršen backup se ne prikazuje kao backup."],
+  ["Kontrolli i shpeshtë i aplikacionit nuk e ngarkon më databazën.", "The frequent check of the application no longer loads the database.", "Česta provera aplikacije više ne opterećuje bazu."],
+  ["Kaloi te repoja e programit HRSystem", "Moved to the program repository HRSystem", "Prešao na repozitorijum programa HRSystem"],
+  ["nuk u instalua: ky PC e pa si të instaluar.", "was not installed: this PC saw it as already installed.", "nije instalirana: ovaj računar ju je video kao već instaliranu."],
+  ["Ndalon tunelin e përhershëm në këtë PC (adresat mbeten të listuara derisa t'i heqësh ti).", "Stops the permanent tunnel on this PC (the addresses stay listed until you remove them).", "Zaustavlja stalni tunel na ovom računaru (adrese ostaju na listi dok ih ne ukloniš)."],
+  ["Po përgatitet eksporti...", "Preparing the export...", "Izvoz se priprema..."],
+  ["Eksporti u shkarkua:", "The export was downloaded:", "Izvoz je preuzet:"],
+  ["Disk i jashtëm, disk rrjeti, folder rrjeti ose folder cloud.", "External disk, network drive, network folder or cloud folder.", "Spoljni disk, mrežni disk, mrežna fascikla ili cloud fascikla."],
+  ["Po lexohen të dhënat...", "Reading the data...", "Podaci se čitaju..."],
+  ["Të dhënat nuk u lexuan.", "The data could not be read.", "Podaci nisu pročitani."],
+  ["Shtyp \"Rifresko\" për të provuar përsëri.", "Press \"Refresh\" to try again.", "Pritisni \"Osveži\" da pokušaš ponovo."],
+  ["NË PAUZË", "PAUSED", "PAUZIRANO"],
+  ["Shkarko diagnostikën", "Download the diagnostics", "Preuzmi dijagnostiku"],
+  ["Po hiqet tuneli...", "Removing the tunnel...", "Tunel se uklanja..."],
+  ["Një backup po bëhet tani. Prit të mbarojë.", "A backup is being made right now. Wait for it to finish.", "Backup se upravo pravi. Sačekaj da se završi."],
+  ["Nje veprim po ekzekutohet:", "An action is running:", "Radnja je u toku:"],
+  ["Prit te mbaroje.", "Wait for it to finish.", "Sačekaj da se završi."],
+  ["Instalimi automatik nuk caktohet: Node.js i këtij instalimi është brenda folderit të tij (nga Setup-i).", "No automatic installation is set: the Node.js of this installation is inside its own folder (from the Setup).", "Automatska instalacija se ne zakazuje: Node.js ove instalacije je u njenom folderu (iz Setup-a)."],
 ];
 const TR_EXACT = {}, TR_FRAG = { en: [], sr: [] };
 for (const [sq, en, sr] of TR_LIST) { TR_EXACT[sq] = { en, sr }; if (sq.length >= 5) { TR_FRAG.en.push([sq, en]); TR_FRAG.sr.push([sq, sr]); } }
@@ -3409,13 +3429,6 @@ function view(s) {
   const [sqlBtn, sqlInput] = fileButton('Ekzekuto SQL...', '.sql', async (f) => {
     if (await confirmAsync('Ekzekutoj "' + f.name + '" (' + fmtSize(f.size) + ') në databazën e "' + s.name + '"?' + NL + 'Fillimisht bëhet backup automatik. Ndalet te gabimi i parë.')) await sendFile('sql', f, 'SQL filloi...');
   });
-  const tokBtn = el('button', { type: 'button', class: 'btn ghost' }, s.tokenSet ? 'Ndrysho tokenin GitHub...' : 'Vendos tokenin GitHub...');
-  tokBtn.onclick = async () => {
-    const t = await promptAsync('Token GitHub vetëm-lexim (Contents: read), ruhet i enkriptuar:');
-    if (!t) return;
-    try { const r = await postJson('github-token', { token: t.trim() }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Tokeni nuk u ruajt'); delete state.secrets[s.id]; toast(j.changed ? 'Tokeni u ruajt. Repo i ri i programit: ' + j.repo : j.choices && j.choices.length ? 'Tokeni u ruajt. Ai sheh disa repo (' + j.choices.join(', ') + '): mbetet ' + (s.repo || '-') + '.' : 'Tokeni u ruajt.'); load(); }
-    catch (e) { toast('GABIM: ' + e.message, true); }
-  };
   const tunBtn = el('button', { type: 'button', class: 'btn ghost sm' }, a.tunnel ? 'Ndrysho tunelin' : 'Shto tunel');
   const rmTunBtn = el('button', { type: 'button', class: 'btn danger sm' }, 'Hiq');
   rmTunBtn.onclick = async () => {
@@ -4233,10 +4246,10 @@ function setPause(on) {
   else { startLive(); load(); }
 }
 function liveBadge() {
-  const b = document.getElementById('livebadge'), t = document.getElementById('livetext');
-  if (!b || !t) return;
+  const b = document.getElementById('livebadge'), txt = document.getElementById('livetext');
+  if (!b || !txt) return;
   b.className = 'live' + (liveOn || paused() ? '' : ' off');
-  t.textContent = paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE';
+  txt.textContent = t(paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE');
 }
 function applyPulse(d) {
   // The dashboard updated itself (new files): reload ONCE so the changes show (a guard stops any loop).

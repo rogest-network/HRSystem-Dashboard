@@ -2071,7 +2071,8 @@ const DASH_NOTES = [
     'Vendndodhja u rregullua: një rresht për çdo folder, me rrugën e plotë, gjendjen dhe butonat Kopjo dhe Hap.',
     'Rezultati i një veprimi (përditësim, tunel) del si kartë e vogël poshtë djathtas, jo më si shirit sipër faqes; mbetet te këmbana.',
     'Pamje më e rregullt në çdo faqe: titujt, kartat dhe butonat të rreshtuar njësoj.',
-    'Pamje e re, më e pastër dhe moderne: Veprime si lista në grupe me ikona me ngjyrë, butona më të qetë, zona e rrezikut veçmas; katër shifrat te Kryesore si pllaka të vogla në një rresht.',
+    'Pamje e re, më e pastër dhe moderne: Veprime si lista në grupe, butona më të qetë, zona e rrezikut veçmas; katër shifrat te Kryesore si pllaka të vogla në një rresht.',
+    'Më pak tekst: vetëm titujt, vlerat dhe butonat.',
   ] },
   { version: '2.8.2', date: '2026-12-21', notes: [
     'Node.js dhe cloudflared përditësohen vetë deri në fund: versioni i ri shkarkohet dhe instalohet automatikisht në orën e caktuar (mund ta fikësh te Programet e sistemit).',

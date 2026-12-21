@@ -1684,6 +1684,21 @@
   :root[data-look="glass"] .gcards3 .gver { font-size:26px; }
   :root[data-look="glass"] .gcards3 .gact { margin-top:12px; }
   :root[data-look="glass"] .main .banner { border-radius:14px; }
+  /* fewer icons and colours: rows, cards and lists show their titles only; icons stay in the side menu, the top buttons, icon-only buttons and status dots */
+  .main .sico, .main .gtile, .main .kic { display:none !important; }
+  /* status colours only where they mean something: "new version / waiting" reads as amber, plain information as neutral grey */
+  :root[data-look="glass"] .pill.pend { background:var(--warnbg) !important; color:var(--warn) !important; }
+  :root[data-look="glass"] .pill.info, :root[data-look="glass"] .pill.maint { background:var(--soft) !important; color:var(--muted) !important; }
+  :root[data-look="glass"] .glrow small:empty { display:none; }
+  .frow { grid-template-columns:minmax(0,1fr) auto; }
+  @media (max-width:760px) { .frow { grid-template-columns:minmax(0,1fr); } .frow-a { grid-column:1; } }
+  .srow { gap:12px; min-height:52px; }
+  .srow + .srow::before { left:16px; }
+  .srow-sw { padding-left:16px; }
+  @media (max-width:640px) { .srow + .srow::before { left:14px; } .srow-sw { padding-left:14px; }
+    /* a short row keeps its control on the right; a long one puts it under the title */
+    .srow-t, .srow:has(> .srow-c > .swc:only-child) > .srow-t { flex:1 1 9em; }
+    .srow-c { flex:0 1 auto; margin-left:auto; justify-content:flex-end; } }
   @media (max-width:900px) { :root[data-look="glass"] .gkpis { grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:10px; } }
   @media (max-width:640px) {
     :root[data-look="glass"] .gkpis .glegend, :root[data-look="glass"] .gkpis .gio, :root[data-look="glass"] .gkpis .gbars, :root[data-look="glass"] .gkpis .gbar { display:none !important; }
@@ -1824,9 +1839,6 @@ const TR_LIST = [
   ["Çelësat e aplikacionit", "Application keys", "Ključevi aplikacije"], ["Tokenët", "Tokens", "Tokeni"], ["Lidhja me databazën", "Database connection", "Veza sa bazom"],
   ["Cilësime të tjera (.env)", "Other settings (.env)", "Ostala podešavanja (.env)"], ["GitHub (vetëm-lexim, për përditësime)", "GitHub (read-only, for updates)", "GitHub (samo čitanje, za ažuriranja)"],
   ["nuk ka tunel të përhershëm", "no permanent tunnel", "nema stalnog tunela"],
-  ["Gjithçka për këtë instalim: adresat, folderët, databaza, cilësimet dhe sekretet (.env, të fshehura si parazgjedhje).", "Everything about this installation: addresses, folders, database, settings and secrets (.env, hidden by default).", "Sve o ovoj instalaciji: adrese, fascikle, baza, podešavanja i tajne (.env, podrazumevano skrivene)."],
-  ["Domenet zbulohen vetë kur aplikacioni merr kërkesë nga interneti dhe mbeten në listë derisa të shtypësh Hiq. Adresa e përkohshme është një tunel i shpejtë Cloudflare (trycloudflare.com): ndryshon sa herë krijohet dhe punon sa punon procesi.", "Domains are found automatically when the app receives a request from the internet and stay in the list until you press Remove. The temporary address is a quick Cloudflare tunnel (trycloudflare.com): it changes each time it is created and works as long as the process runs.", "Domeni se otkrivaju sami kada aplikacija primi zahtev sa interneta i ostaju na listi dok ne pritisneš Ukloni. Privremena adresa je brzi Cloudflare tunel (trycloudflare.com): menja se svaki put kada se napravi i radi dok proces radi."],
-  ["Komanda për t'u lidhur me databazën nga terminali (fjalëkalimi kërkohet pasi ta ekzekutosh):", "Command to connect to the database from the terminal (the password is asked after you run it):", "Komanda za povezivanje sa bazom iz terminala (lozinka se traži nakon pokretanja):"],
   ["Përditëso", "Update", "Ažuriraj"], ["Përditësuar", "Up to date", "Ažurirano"], ["Përditësim, databazë, lidhje", "Update, database, connections", "Ažuriranje, baza, veze"], ["Përditësimi", "Update", "Ažuriranje"],
   ["Përditëso aplikacionin", "Update the application", "Ažuriraj aplikaciju"], ["Paneli /developer", "/developer panel", "/developer panel"], ["Branding, module, databazë. Hapet pa token.", "Branding, modules, database. Opens without a token.", "Branding, moduli, baza. Otvara se bez tokena."],
   ["Ndalo, nise, rinis", "Stop, start, restart", "Zaustavi, pokreni, restartuj"], ["Kontrollon aplikacionin në këtë kompjuter.", "The application task on this PC.", "Zadatak aplikacije na ovom računaru."],
@@ -1889,7 +1901,6 @@ const TR_LIST = [
   ["Fikur", "Off", "Isključeno"], ["Cilësimet", "Settings", "Podešavanja"], ["Ndrysho tani", "Change now", "Promeni sada"], ["Ndrysho adresën", "Change the address", "Promeni adresu"], ["Adresë e përkohshme", "Temporary address", "Privremena adresa"], ["përkohshme", "temporary", "privremena"], ["pa adresë publike", "no public address", "nema javne adrese"], ["Adresa", "Address", "Adresa"],
   ["Pa domen dhe pa llogari: krijohet menjëherë (një adresë trycloudflare.com). Ndryshon sa herë krijohet përsëri.", "No domain and no account: created at once (a trycloudflare.com address). It changes each time it is created again.", "Bez domena i bez naloga: pravi se odmah (trycloudflare.com adresa). Menja se svaki put kada se ponovo napravi."], ["Domeni im (tunel Cloudflare)", "My domain (Cloudflare tunnel)", "Moj domen (Cloudflare tunel)"], ["Lidh domenin tënd me tokenin e tunelit nga Cloudflare. Adresa mbetet e njëjtë.", "Connect your domain with the tunnel token from Cloudflare. The address stays the same.", "Poveži svoj domen tokenom tunela sa Cloudflare-a. Adresa ostaje ista."], ["Hiq tunelin e domenit", "Remove the domain tunnel", "Ukloni tunel domena"],
   ["Heq adresën ", "Remove the address ", "Ukloniti adresu "], [" nga lista?", " from the list?", " sa liste?"], ["Nuk hiqet vetë kurrë: vetëm kur e heq ti.", "It is never removed by itself: only when you remove it.", "Nikada se ne uklanja samo: samo kada ti ukloniš."], ["Adresa u hoq.", "The address was removed.", "Adresa je uklonjena."], ["Adresë e pavlefshme.", "Invalid address.", "Neispravna adresa."], ["Download / Upload (HR)", "Download / Upload (HR)", "Download / Upload (HR)"], [" sot", " today", " danas"], ["që nga ndezja: ", "since it started: ", "od pokretanja: "], [" · ndezur ", " · running ", " · radi "], ["Aplikacioni është tashmë i fikur.", "The application is already off.", "Aplikacija je već isključena."], ["Aplikacioni punon tashmë.", "The application is already running.", "Aplikacija već radi."], ["Hapësira që zë HR", "Space used by HR", "Prostor koji zauzima HR"], ["po llogaritet...", "calculating...", "izračunava se..."], ["programi ", "program ", "program "], [" · databaza ", " · database ", " · baza "], [" · backup-et ", " · backups ", " · backup-i "], ["disku ", "disk ", "disk "], [" i lirë", " free", " slobodno"], ["Sistemi HR (CPU dhe RAM)", "HR system (CPU and RAM)", "HR sistem (CPU i RAM)"], ["aplikacioni ", "application ", "aplikacija "], [" MB · databaza ", " MB · database ", " MB · baza "], ["Disku", "Disk", "Disk"], [" të lira", " free", " slobodno"], ["nga ", "of ", "od "], ["Aplikacioni ndezur prej", "Application running for", "Aplikacija radi"], ["Kompjuteri ndezur prej ", "Computer on for ", "Računar uključen "], ["Backup i fundit", "Latest backup", "Poslednji backup"], ["asnjë", "none", "nijedan"], ["Dëmtuar", "Damaged", "Oštećen"], ["Historiku", "History", "Istorija"], ["Ende pa veprime.", "No actions yet.", "Još nema akcija."], ["Gabim", "Error", "Greška"],
-  ["Veprimet e fundit: backup-e, përditësime, rikthime dhe probleme.", "Latest actions: backups, updates, rollbacks and problems.", "Poslednje akcije: backup-i, ažuriranja, vraćanja i problemi."], ["Shkarko diagnostikën", "Download diagnostics", "Preuzmi dijagnostiku"],
   ["Kopje jashtë PC-së", "Copy outside this PC", "Kopija van ovog računara"], ["Folderi", "Folder", "Fascikla"], ["Zgjidh folderin...", "Choose the folder...", "Izaberi fasciklu..."], ["Ndrysho folderin...", "Change the folder...", "Promeni fasciklu..."], ["Kopjo tani", "Copy now", "Kopiraj sada"], ["Kopjo çdo backup automatikisht", "Copy every backup automatically", "Automatski kopiraj svaki backup"],
   ["Zgjidh një disk të jashtëm, një folder rrjeti ose një folder cloud (OneDrive, Google Drive): nëse prishet ky PC, backup-et mbeten.", "Choose an external disk, a network folder or a cloud folder (OneDrive, Google Drive): if this PC breaks, the backups remain.", "Izaberi spoljni disk, mrežnu ili cloud fasciklu (OneDrive, Google Drive): ako se ovaj računar pokvari, backup-i ostaju."],
   ["Kopjon çdo backup që mungon te ai folder.", "Copies every backup that is missing in that folder.", "Kopira svaki backup koji nedostaje u toj fascikli."], ["Pa folder: backup-et mbeten vetëm në këtë PC.", "No folder: the backups stay only on this PC.", "Nema fascikle: backup-i ostaju samo na ovom računaru."], ["Ende pa kopje.", "No copy yet.", "Još nema kopije."], ["Kopja e fundit:", "Last copy:", "Poslednja kopija:"], ["të reja", "new", "novih"], ["gjithçka ishte e kopjuar", "everything was already copied", "sve je već kopirano"], ["Po kopjohet...", "Copying...", "Kopira se..."], ["Kopja u kryer.", "The copy is done.", "Kopiranje je završeno."],
@@ -1903,15 +1914,9 @@ const TR_LIST = [
   ["Veprimi dështoi", "The action failed", "Akcija nije uspela"],
   ["Backup", "Backup", "Backup"], ["Instalimi i vjetër", "Old installation", "Stara instalacija"],
   ["Dërgo raportin", "Send the report", "Pošalji izveštaj"], ["Kopjo automatikisht", "Copy automatically", "Kopiraj automatski"], ["Eksporto SQL", "Export SQL", "Izvezi SQL"],
-  ["Shkarkon një dump të databazës (.sql).", "Downloads a dump of the database (.sql).", "Preuzima dump baze podataka (.sql)."], ["Po përgatitet eksporti...", "Preparing the export...", "Priprema izvoza..."], ["Eksporti u shkarkua:", "Export downloaded:", "Izvoz preuzet:"],
   ["Çfarë njoftohet", "What is notified", "Šta se šalje"], ["Zgjidh llojet e mesazheve.", "Choose the kinds of messages.", "Izaberi vrste poruka."], ["Ndiz njoftimet për të zgjedhur.", "Turn on notifications to choose.", "Uključi obaveštenja da bi birao."],
   ["Përditësimet", "Updates", "Ažuriranja"], ["Provë", "Test", "Proba"], ["Dërgon një mesazh prove.", "Sends a test message.", "Šalje probnu poruku."], ["Dërgon raportin e gjendjes.", "Sends the status report.", "Šalje izveštaj o stanju."],
-  ["Instalo ntfy në telefon dhe abonohu te një temë.", "Install ntfy on your phone and subscribe to a topic.", "Instaliraj ntfy na telefon i pretplati se na temu."],
-  ["Kthehu te një version më i vjetër (nga ky PC ose GitHub).", "Go back to an older version (from this PC or GitHub).", "Vrati se na stariju verziju (sa ovog računara ili GitHub-a)."],
   ["Branding, module, databazë.", "Branding, modules, database.", "Brending, moduli, baza podataka."], ["Ndalon, ndez ose rinis aplikacionin.", "Stops, starts or restarts the application.", "Zaustavlja, pokreće ili restartuje aplikaciju."],
-  ["Një orar për backup-in dhe përditësimin. Databaza ruhet vetëm një herë.", "One schedule for the backup and the update. The database is saved only once.", "Jedan raspored za backup i ažuriranje. Baza se čuva samo jednom."],
-  ["Çfarë niset kur ndizet kompjuteri.", "What starts when the computer turns on.", "Šta se pokreće kada se računar uključi."],
-  ["Ekzekuton një skedar .sql, me backup para.", "Runs a .sql file, with a backup first.", "Izvršava .sql fajl, uz prethodni backup."], ["Zëvendëson databazën me një dump, me backup para.", "Replaces the database with a dump, with a backup first.", "Zamenjuje bazu dump-om, uz prethodni backup."],
   ["I vendosur.", "Set.", "Postavljen."], ["Mungon: pa të nuk merren përditësime.", "Missing: without it no updates are received.", "Nedostaje: bez njega se ne primaju ažuriranja."],
   ["Disk i jashtëm, folder rrjeti ose cloud. Nëse prishet PC-ja, backup-et mbeten.", "External disk, network folder or cloud. If the PC breaks, the backups remain.", "Spoljni disk, mrežna ili cloud fascikla. Ako se računar pokvari, backup-i ostaju."],
   ["Kopjon backup-et që mungojnë.", "Copies the backups that are missing.", "Kopira backup-e koji nedostaju."], ["Bëj backup për \"", "Back up \"", "Backup za \""],
@@ -1941,7 +1946,6 @@ const TR_LIST = [
   ["Sistemi online", "System online", "Sistem je onlajn"],
   ["Aplikacioni nuk përgjigjet", "The application does not answer", "Aplikacija ne odgovara"],
   ["Mirë se vini në", "Welcome to", "Dobro došli u"],
-  ["Monitoro, menaxho dhe kontrollo aplikacionin në kohë reale.", "Monitor, manage and control the application in real time.", "Prati, upravljaj i kontroliši aplikaciju u realnom vremenu."],
   ["Statusi", "Status", "Status"],
   ["nuk përgjigjet", "not answering", "ne odgovara"],
   ["Shpejtësia e përgjigjeve të fundit (ms)", "Speed of the latest answers (ms)", "Brzina poslednjih odgovora (ms)"],
@@ -1994,7 +1998,6 @@ const TR_LIST = [
   ["Pa folder", "No folder", "Bez fascikle"], ["I shkëputur", "Disconnected", "Isključeno"], ["Në pritje", "Waiting", "Na čekanju"], ["I lidhur", "Connected", "Povezano"], ["Nuk arrihet", "Not reachable", "Nedostupno"],
   ["Aksesohet", "Accessible", "Dostupno"], ["Nuk ekziston", "Does not exist", "Ne postoji"], ["Menaxho", "Manage", "Upravljaj"],
   ["Asnjë folder i zgjedhur.", "No folder selected.", "Nijedna fascikla nije izabrana."],
-  ["Disk i jashtëm, disk rrjeti, folder rrjeti ose folder cloud.", "External drive, network drive, network folder or cloud folder.", "Spoljni disk, mrežni disk, mrežna fascikla ili cloud fascikla."],
   ["Rruga e plotë", "Full path", "Puna putanja"], ["Kopjo rrugën", "Copy the path", "Kopiraj putanju"], ["Ndrysho folderin", "Change folder", "Promeni fasciklu"], ["Zgjidh folderin", "Select folder", "Izaberi fasciklu"],
   ["Shkëput", "Disconnect", "Isključi"], ["Rilidh", "Reconnect", "Ponovo poveži"], ["Hiq folderin", "Remove folder", "Ukloni fasciklu"],
   ["Shkruaj rrugën e plotë të folderit ku kopjohen backup-et (disk i jashtëm, disk rrjeti ose folder cloud), p.sh. E:\\HRBackup ose \\\\server\\share:", "Type the full path of the folder where backups are copied (external drive, network drive or cloud folder), e.g. E:\\HRBackup or \\\\server\\share:", "Unesi punu putanju fascikle u koju se kopiraju backup-ovi (spoljni disk, mrežni disk ili cloud fascikla), npr. E:\\HRBackup ili \\\\server\\share:"],
@@ -2009,7 +2012,6 @@ const TR_LIST = [
   ["Kopjimi automatik është i fikur. Folderi ruhet; shtyp \"Rilidh\" për ta ndezur.", "Automatic copying is off. The folder is kept; press \"Reconnect\" to turn it on.", "Automatsko kopiranje je isključeno. Fascikla se čuva; pritisni \"Ponovo poveži\" da ga uključiš."],
   ["Ende pa kopje. Shtyp \"Kopjo\" për të provuar lidhjen.", "No copy yet. Press \"Copy\" to test the connection.", "Još nema kopije. Pritisni \"Kopiraj\" da proveriš vezu."],
   ["Kopja e fundit: ", "Last copy: ", "Poslednja kopija: "], [" të reja)", " new)", " novih)"], [" (gjithçka ishte e kopjuar)", " (everything was already copied)", " (sve je već kopirano)"],
-  ["Dashboard-i nuk shfleton disqet: ti ngjit rrugën e plotë dhe ai e provon duke shkruar një skedar të vogël aty.", "The dashboard does not browse disks: you paste the full path and it tests it by writing a small file there.", "Dashboard ne pretražuje diskove: ti nalepiš punu putanju, a on je proverava upisom male datoteke."],
   ["Folderi u kontrollua dhe u ruajt.", "The folder was checked and saved.", "Fascikla je proverena i sačuvana."], ["Kopjimi automatik u fik. Folderi ruhet.", "Automatic copying is off. The folder is kept.", "Automatsko kopiranje je isključeno. Fascikla se čuva."],
   ["Kopjimi automatik u ndez.", "Automatic copying is on.", "Automatsko kopiranje je uključeno."], ["Folderi u hoq.", "The folder was removed.", "Fascikla je uklonjena."],
   ["Folderët e instalimit", "Installation folders", "Fascikle instalacije"], ["Rrugët e instalimit dhe folderi i kopjeve", "Installation paths and the copy folder", "Putanje instalacije i fascikla za kopije"],
@@ -2059,7 +2061,6 @@ const TR_LIST = [
   ["Instalo vetë pas shkarkimit, në orën","Install by itself after the download, at","Samostalno instaliraj posle preuzimanja, u"],
   ["Ora e instalimit automatik","Hour of the automatic installation","Sat automatske instalacije"],
   ["Shkarkimi vetë nuk ndryshon asgjë në kompjuter. Instalimi vetë bëhet vetëm kur e ndez këtu; ora është ajo që zgjedh ti (02:00 si parazgjedhje).","Downloading by itself changes nothing on the computer. Installing by itself happens only when you switch it on here; the hour is the one you choose (02:00 by default).","Samostalno preuzimanje ne menja ništa na računaru. Samostalna instalacija se dešava samo kada je ovde uključiš; sat je onaj koji ti izabereš (podrazumevano 02:00)."],
-  ["Node.js ndez aplikacionin; cloudflared ndez tunelin. Shkarkimi dhe instalimi janë dy hapa: shkarkon tani dhe e instalon kur të duash (një kohë që e cakton ti, p.sh. natën).","Node.js runs the application; cloudflared runs the tunnel. Downloading and installing are two steps: download now and install when you want (a time you set, e.g. at night).","Node.js pokreće aplikaciju; cloudflared pokreće tunel. Preuzimanje i instalacija su dva koraka: preuzmi sada i instaliraj kada želiš (vreme koje ti odrediš, npr. noću)."],
   ["Shkarko","Download","Preuzmi"],
   ["Përditëso tani","Update now","Ažuriraj sada"],
   ["Instalo tani","Install now","Instaliraj sada"],
@@ -2256,7 +2257,6 @@ const TR_LIST = [
   ["Uninstall.bat nuk u gjet.", "Uninstall.bat was not found.", "Uninstall.bat nije pronađen."],
   ["Nuk ka asnjë backup", "There is no backup", "Nema nijednog backup-a"],
   ["Hap databazën", "Open the database", "Otvori bazu"],
-  ["Shkarkimi vetë nuk ndryshon asgjë në kompjuter. Instalimi vetë bëhet vetëm kur e ndez këtu.", "Downloading by itself changes nothing on the computer. Installing by itself happens only when you turn it on here.", "Samo preuzimanje ne menja ništa na računaru. Samostalna instalacija se dešava samo kada je ovde uključiš."],
   ["Aplikacioni u ndal manualisht", "The application was stopped by hand", "Aplikacija je ručno zaustavljena"],
   ["Aplikacioni u ndez manualisht", "The application was started by hand", "Aplikacija je ručno pokrenuta"],
   ["Aplikacioni u ndez vetë (kishte rënë)", "The application started by itself (it had gone down)", "Aplikacija se sama pokrenula (bila je pala)"],
@@ -2327,7 +2327,8 @@ const TR_LIST = [
   ["Vendndodhja u rregullua: një rresht për çdo folder, me rrugën e plotë, gjendjen dhe butonat Kopjo dhe Hap.", "Location is redone: one row per folder, with the full path, the state and the Copy and Open buttons.", "Lokacija je preuređena: jedan red po fascikli, sa punom putanjom, stanjem i dugmadima Kopiraj i Otvori."],
   ["Rezultati i një veprimi (përditësim, tunel) del si kartë e vogël poshtë djathtas, jo më si shirit sipër faqes; mbetet te këmbana.", "The result of an action (update, tunnel) shows as a small card at the bottom right, no longer as a bar on top of the page; it stays in the bell.", "Rezultat radnje (ažuriranje, tunel) prikazuje se kao mala kartica dole desno, a ne više kao traka na vrhu stranice; ostaje u zvonu."],
   ["Pamje më e rregullt në çdo faqe: titujt, kartat dhe butonat të rreshtuar njësoj.", "A tidier look on every page: titles, cards and buttons lined up the same way.", "Uredniji izgled na svakoj stranici: naslovi, kartice i dugmad poravnati na isti način."],
-  ["Pamje e re, më e pastër dhe moderne: Veprime si lista në grupe me ikona me ngjyrë, butona më të qetë, zona e rrezikut veçmas; katër shifrat te Kryesore si pllaka të vogla në një rresht.", "A new, cleaner and modern look: Actions as grouped lists with coloured icons, quieter buttons and the danger zone apart; the four figures on Home as small tiles in one row.", "Novi, čistiji i moderniji izgled: Akcije kao grupisane liste sa ikonama u boji, mirnija dugmad i opasna zona posebno; četiri broja na Početnoj kao male pločice u jednom redu."],
+  ["Pamje e re, më e pastër dhe moderne: Veprime si lista në grupe, butona më të qetë, zona e rrezikut veçmas; katër shifrat te Kryesore si pllaka të vogla në një rresht.", "A new, cleaner and modern look: Actions as grouped lists, quieter buttons and the danger zone apart; the four figures on Home as small tiles in one row.", "Novi, čistiji i moderniji izgled: Akcije kao grupisane liste, mirnija dugmad i opasna zona posebno; četiri broja na Početnoj kao male pločice u jednom redu."],
+  ["Më pak tekst: vetëm titujt, vlerat dhe butonat.", "Less text: only titles, values and buttons.", "Manje teksta: samo naslovi, vrednosti i dugmad."],
   /* v2.7.0: new logo and brand colours, the page Regjistrat, the Kontrollo menu */
   ["Node.js dhe cloudflared përditësohen vetë deri në fund: versioni i ri shkarkohet dhe instalohet automatikisht në orën e caktuar (mund ta fikësh te Programet e sistemit).","Node.js and cloudflared update themselves all the way: a new version is downloaded and installed automatically at the set hour (you can switch it off in System programs).","Node.js i cloudflared se ažuriraju sami do kraja: nova verzija se preuzima i instalira automatski u zadato vreme (možeš to isključiti u Sistemskim programima)."], ["Ngjyrat e paracaktuara janë ato të programit: blu e errët dhe e bardhë (pa portokalli), në temë të çelët dhe të errët; logo me të njëjtat ngjyra.", "The default colours are the program's: dark blue and white (no orange), in the light and the dark theme; the logo in the same colours.", "Podrazumevane boje su boje programa: tamnoplava i bela (bez narandžaste), u svetloj i tamnoj temi; logo u istim bojama."],
   ["Programi i zgjedhur gjatë instalimit mbetet i mbyllur: përditësimet merren gjithmonë nga i njëjti program, edhe kur tokeni GitHub arrin disa programe.", "The program chosen during installation stays locked: updates always come from the same program, even when the GitHub token reaches several programs.", "Program izabran tokom instalacije ostaje zaključan: ažuriranja uvek dolaze iz istog programa, čak i kada GitHub token dopire do više programa."],
@@ -2375,7 +2376,10 @@ function fragRegexes(lang) {
 function el(tag, props = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k.startsWith('on')) n[k] = v; else n.setAttribute(k, k === 'title' || k === 'aria-label' || k === 'placeholder' ? t(v) : v); }
-  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) n.append(typeof kid === 'string' ? t(kid) : kid); // lists are flattened (a list used to show as [object HTMLButtonElement])
+  const list = kids.flat(Infinity).filter((kid) => kid !== null && kid !== undefined && kid !== false); // lists are flattened (a list used to show as [object HTMLButtonElement])
+  // 2.9.0: a button that has words shows only the words; an icon stays only on a button without text (fewer icons).
+  const worded = tag === 'button' && /(^|\s)btn(\s|$)/.test(props.class || '') && list.some((kid) => typeof kid === 'string' && kid.trim());
+  for (const kid of list) { if (worded && kid instanceof SVGElement) continue; n.append(typeof kid === 'string' ? t(kid) : kid); }
   return n;
 }
 const pill = (cls, text) => el('span', { class: 'pill ' + cls }, text);
@@ -2718,7 +2722,7 @@ function settingsBody() {
   })();
   // Contact the administrator (Rogest Network): WhatsApp and email, as links.
   const contactLink = (icn, label, value, href) => el('a', { class: 'tile', href, target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, el('span', { class: 'kic ok' }, icon(icn)), el('span', { class: 'tt' }, el('b', {}, label), el('span', {}, value)));
-  const contactCard = card('Kontakto Administratorin', el('p', { class: 'desc', style: 'margin:0 0 10px' }, 'Për ndihmë ose probleme.'),
+  const contactCard = card('Kontakto Administratorin',
     el('div', { class: 'tiles' }, contactLink('phone', 'WhatsApp', '+383 44 508 769', 'https://wa.me/38344508769'), contactLink('mail', 'Email', 'rogestnetwork@gmail.com', 'mailto:rogestnetwork@gmail.com')));
   const reset = el('button', { type: 'button', class: 'btn ghost' }, L.reset);
   reset.onclick = () => { for (const k of ['theme', 'textsize', 'contrast', 'motion', 'font', 'links', 'spacing', 'targets', 'cb', 'focus', 'toastStay']) store.set(k, k === 'theme' ? 'system' : '0'); store.set('look', 'premium'); if (store.get('pause', '0') === '1') setPause(false); applyPrefs(); render(); };
@@ -2856,15 +2860,11 @@ function view(s) {
     appCacheBtn.disabled = true;
     if (await call('app-cache-clear', '', 'Cache-i i aplikacionit u pastrua.')) load(); else appCacheBtn.disabled = false;
   };
-  const appCacheOld = (() => { const m = /^(\d+)\.(\d+)\.(\d+)/.exec((inst && !inst.error && (inst.version || inst.name)) || ''); if (!m) return false; const v = [+m[1], +m[2], +m[3]], need = [1, 0, 19]; for (let i = 0; i < 3; i++) if (v[i] !== need[i]) return v[i] < need[i]; return false; })();
-  const appCacheHint = ['Telefonat dhe shfletuesit e marrin aplikacionin të freskët herën tjetër që e hapin. Askush nuk del nga llogaria.',
-    ...(s.appCacheAt ? [' · ', 'Pastruar së fundi: ', fmtTime(s.appCacheAt)] : []),
-    ...(appCacheOld ? [' · ', 'Vlen nga versioni 1.0.19 i programit.'] : [])];
   // 2.7.0 (owner, 2026-12-05): on Kryesore "Hap aplikacionin" stays the main button; /developer, Restart, Stop and Start are one menu "Kontrollo".
   // Each item keeps its confirmation; an item that cannot run now is greyed out with the reason under it.
-  const controlMenu = () => { const ctlBtn = el('button', { type: 'button', class: 'btn ghost gctl-btn' }, icon('gear'), el('span', {}, 'Kontrollo'), icon('chevD')); return popover(ctlBtn, (close) => {
+  const controlMenu = () => { const ctlBtn = el('button', { type: 'button', class: 'btn ghost gctl-btn' }, el('span', {}, 'Kontrollo'), icon('chevD')); return popover(ctlBtn, (close) => {
     const item = (ic, label, why, fn) => {
-      const b = el('button', { type: 'button', role: 'menuitem' }, icon(ic), el('span', { class: 'gnote-t' }, el('b', {}, label), why ? el('small', {}, why) : ''));
+      const b = el('button', { type: 'button', role: 'menuitem' },el('span', { class: 'gnote-t' }, el('b', {}, label), why ? el('small', {}, why) : ''));
       b.disabled = !!why;
       // focus goes back to "Kontrollo" before the confirmation opens, so cancelling it (Escape, Anulo) returns there and not to the page
       b.onclick = () => { close(); ctlBtn.focus({ preventScroll: true }); fn(); };
@@ -2878,7 +2878,7 @@ function view(s) {
   }, 'gpop-ctl'); };
   const controls = el('div', { class: 'row' }, openBtn, controlMenu());
   const searchBtn = () => { const b = el('button', { type: 'button', class: 'hsearch', 'aria-label': t('Kërko...') + ' (Ctrl K)' }, icon('search'), el('span', {}, 'Kërko...'), el('kbd', {}, 'Ctrl K')); b.onclick = openPalette; return b; };
-  const header = (title, sub, extra) => el('div', { class: 'top' }, el('div', {}, el('h1', {}, title), el('p', {}, sub)), el('div', { class: 'tr' }, searchBtn(), extra || ''));
+  const header = (title, sub, extra) => el('div', { class: 'top' }, el('div', {}, el('h1', {}, title), sub ? el('p', {}, sub) : ''), el('div', { class: 'tr' }, searchBtn(), extra || ''));
   // one of the four record pages (2.9.0: each its own menu item): its title, its line and buttons, then its content
   const recPage = (sub, extra, ...body) => el('div', {}, header((RECORD_TABS.find((x) => x[0] === state.section) || ['', 'Regjistrat'])[1], sub, extra), ...body);
 
@@ -3049,9 +3049,9 @@ function view(s) {
     return el('div', { class: 'card' }, el('div', { class: 'kh' }, el('span', { class: 'kic info' }, icon('bolt')), el('h2', {}, 'Veprime të shpejta')),
       el('div', { class: 'tiles' },
         tile('box', 'ok', 'Backup', s.backups[0] ? 'e fundit ' + fmtTime(s.backups[0].time) : 'asnjë backup ende', () => backupBtn.click(), busy),
-        s.update ? tile('refresh', 'pend', 'Përditëso në ' + newV, 'ka version të ri', () => updBtn.click(), busy) : tile('refresh', 'ok', 'Kontrollo versionin', 'instaluar ' + verText, () => load()),
-        tile('term', 'info', 'Log-u', 'veprimet e fundit të aplikacionit', () => go('log')),
-        tile('clock', 'off', 'Historiku', 'veprimet e fundit', () => go('history')),
+        s.update ? tile('refresh', 'pend', 'Përditëso në ' + newV, '', () => updBtn.click(), busy) : tile('refresh', 'ok', 'Kontrollo versionin', 'instaluar ' + verText, () => load()),
+        tile('term', 'info', 'Log-u', '', () => go('log')),
+        tile('clock', 'off', 'Historiku', '', () => go('history')),
         tile('alert', errs ? 'warn' : 'ok', 'Gabimet', errs + ' në 24 orë', () => go('errors')),
         tile('plug', 'info', 'Kopjo adresën', mainUrl.replace(/^https?:[/][/]/, ''), () => copyText(mainUrl))));
   };
@@ -3089,7 +3089,6 @@ function view(s) {
     sys = sys || {}; const cpu = sys.cpu || 0, tone = cpu > 60 ? 'bad' : cpu > 30 ? 'warn' : 'ok';
     return el('div', { class: 'card gk', id: 'kpi-sys' }, gHead('bolt', 'Performanca'),
       el('div', { class: 'gk-v' }, 'CPU ' + cpu + '%', pill(tone, 'RAM ' + Math.round((sys.ram || 0) / 1048576) + ' MB')),
-      el('div', { class: 'gk-s' }, 'Sistemi HR (CPU dhe RAM)'),
       gBar(cpu, tone, 'CPU'),
       el('div', { class: 'glegend' }, el('span', {}, el('i', { class: 'gsd on' }), 'aplikacioni ' + Math.round((sys.appRam || 0) / 1048576) + ' MB'), el('span', {}, el('i', { class: 'gsd info' }), 'databaza ' + Math.round((sys.dbRam || 0) / 1048576) + ' MB')));
   };
@@ -3145,9 +3144,9 @@ function view(s) {
     const errs = (state.data && state.data.errors && state.data.errors.day) || 0, b0 = s.backups[0];
     return el('div', { class: 'card gc' }, gHead('bolt', 'Veprime të shpejta'), el('div', { class: 'glist' },
       gListRow('box', 'ok', 'Backup', b0 ? 'i fundit ' + fmtTime(b0.time) + (b0.check ? '' : ' · i dëmtuar') : 'asnjë backup ende', () => backupBtn.click(), busy),
-      s.update ? gListRow('refresh', 'pend', 'Përditëso në ' + newV, 'ka version të ri', () => updBtn.click(), busy) : gListRow('tag', 'info', 'Versionet', 'instaluar ' + verText, () => versionsBtn.click(), busy),
-      gListRow('term', 'info', 'Log-u', 'veprimet e fundit të aplikacionit', () => go('log')),
-      gListRow('clock', 'off', 'Historiku', 'veprimet e fundit', () => go('history')),
+      s.update ? gListRow('refresh', 'pend', 'Përditëso në ' + newV, '', () => updBtn.click(), busy) : gListRow('tag', 'info', 'Versionet', 'instaluar ' + verText, () => versionsBtn.click(), busy),
+      gListRow('term', 'info', 'Log-u', '', () => go('log')),
+      gListRow('clock', 'off', 'Historiku', '', () => go('history')),
       gListRow('alert', errs ? 'warn' : 'ok', 'Gabimet', errs + ' në 24 orë', () => go('errors'))));
   };
   // Node.js comes from the "programs of the system" read (/api/tools, kept 10 minutes by the server); the card shows "po lexohet..." until it arrives.
@@ -3177,12 +3176,11 @@ function view(s) {
       items.length ? el('div', { class: 'grecent' }, ...items.map((x) => { const b = el('button', { type: 'button', class: 'grec' }, gDot(x.ok), el('time', {}, fmtTime(x.at, true)), el('span', {}, jobName(x.title) + (byOf(x) ? ' · ' + byOf(x) : '')), icon('chevR')); if (x.detail) b.title = String(x.detail); b.onclick = () => go('history'); return b; }))
         : el('div', { class: 'empty' }, 'Ende pa veprime.'));
   };
-  const gIcon = (b, ic) => { b.prepend(icon(ic)); return b; };
   const homeGlass = () => {
     const name = brandName(s.name);
-    const gControls = el('div', { class: 'row gctl' }, gIcon(openBtn, 'ext'), controlMenu());
+    const gControls = el('div', { class: 'row gctl' }, openBtn, controlMenu());
     return el('div', { class: 'ghome' },
-      el('div', { class: 'top ghero' }, el('div', { class: 'ghero-t' }, el('h1', {}, 'Mirë se vini në ' + name), el('p', {}, 'Monitoro, menaxho dhe kontrollo aplikacionin në kohë reale.'), name === s.name ? '' : el('span', { class: 'ginst' }, icon('server'), s.name)), gControls),
+      el('div', { class: 'top ghero' }, el('div', { class: 'ghero-t' }, el('h1', {}, 'Mirë se vini në ' + name),name === s.name ? '' : el('span', { class: 'ginst' }, icon('server'), s.name)), gControls),
       dashJustUpdated(), updateNotice(), pinBanner(), s.ownerMissing ? ownerBanner() : '',
       el('div', { class: 'gkpis' }, gAppKpi(), gSysKpi(s.system), gDiskKpi(), gIoKpi(s.system)),
       el('div', { class: 'gcards3' }, gDbCard(), gVerCard(), gAccessCard()),
@@ -3254,14 +3252,14 @@ function view(s) {
     refresh.onclick = () => { delete state.secrets[s.id]; render(); };
     const showAll = el('button', { type: 'button', class: 'btn ghost' }, 'Shfaq të gjitha');
     showAll.onclick = () => { const all = sec ? [...sec.env.filter((e) => SECRET.test(e.key)).map((e) => e.key), '#github', '#tunnel'] : []; const on = !all.every((x) => state.shown[s.id + ':' + x]); for (const x of all) state.shown[s.id + ':' + x] = on; render(); };
-    const top = header('Të dhënat', 'Gjithçka për këtë instalim: adresat, folderët, databaza, cilësimet dhe sekretet (.env, të fshehura si parazgjedhje).', el('div', { class: 'row' }, showAll, refresh));
+    const top = header('Të dhënat', '',el('div', { class: 'row' }, showAll, refresh));
     if (!sec) {
       if (sec === undefined) {
         state.secrets[s.id] = null;
         post('secrets').then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error === 'not_found' ? 'Dashboard-i u rinis: rifresko faqen.' : (j.error || 'Gabim')); state.secrets[s.id] = j; render(); })).catch((e) => { state.secrets[s.id] = false; state.secretsError = e.message; toast('GABIM: ' + e.message, true); render(); });
       }
       return el('div', {}, top,
-      el('div', { class: 'card' }, el('h2', {}, 'Adresat'), addressTable(), el('div', { class: 'desc', style: 'margin:10px 0 0' }, 'Domenet zbulohen vetë kur aplikacioni merr kërkesë nga interneti dhe mbeten në listë derisa të shtypësh Hiq. Adresa e përkohshme është një tunel i shpejtë Cloudflare (trycloudflare.com): ndryshon sa herë krijohet dhe punon sa punon procesi.')), installCard(), el('div', { class: 'card' }, el('div', { class: 'empty' }, sec === false ? (state.secretsError || 'Të dhënat nuk u lexuan.') + ' Shtyp "Rifresko" për të provuar përsëri.' : 'Po lexohen të dhënat...')));
+      el('div', { class: 'card' }, el('h2', {}, 'Adresat'), addressTable()), installCard(), el('div', { class: 'card' }, el('div', { class: 'empty' }, sec === false ? (state.secretsError || 'Të dhënat nuk u lexuan.') + ' Shtyp "Rifresko" për të provuar përsëri.' : 'Po lexohen të dhënat...')));
     }
     const envMap = Object.fromEntries(sec.env.map((e) => [e.key, e.value]));
     const group = (title, keys) => {
@@ -3282,7 +3280,7 @@ function view(s) {
         el('div', { class: 'card' }, el('h2', {}, 'Tokenët'), el('table', { class: 'kv' },
           sec.github ? secretRow('#github', 'GitHub (vetëm-lexim, për përditësime)', sec.github, true) : el('tr', {}, el('td', { class: 'k' }, 'GitHub'), el('td', {}, pill('warn', 'mungon')), el('td', { class: 'a' })),
           sec.tunnel ? secretRow('#tunnel', 'Cloudflare Tunnel', sec.tunnel, true) : el('tr', {}, el('td', { class: 'k' }, 'Cloudflare Tunnel'), el('td', {}, pill('mute', 'nuk ka tunel të përhershëm')), el('td', { class: 'a' }))))),
-      conn ? el('div', { class: 'card' }, el('h2', {}, 'Lidhja me databazën'), el('div', { class: 'desc' }, 'Komanda për t\'u lidhur me databazën nga terminali (fjalëkalimi kërkohet pasi ta ekzekutosh):'), el('span', { class: 'val mono' }, conn), ' ', (() => { const b = el('button', { type: 'button', class: 'iconbtn' }, 'Kopjo'); b.onclick = () => copyText(conn); return b; })()) : '',
+      conn ? el('div', { class: 'card' }, el('h2', {}, 'Lidhja me databazën'), el('span', { class: 'val mono' }, conn), ' ', (() => { const b = el('button', { type: 'button', class: 'iconbtn' }, 'Kopjo'); b.onclick = () => copyText(conn); return b; })()) : '',
       others.length ? el('div', { class: 'card' }, el('h2', {}, 'Cilësime të tjera (.env)'), el('table', { class: 'kv' }, ...others.map((e) => secretRow(e.key, e.key, e.value, SECRET.test(e.key))))) : '');
   };
 
@@ -3371,7 +3369,6 @@ function view(s) {
   const dashText = !dash ? 'Punon nga folderi i zhvillimit.' : dash.error ? 'Nuk u kontrollua (' + dash.error + ').' : dash.files ? 'Ka version të ri (' + dash.files + ' skedar): përditësohet brenda 10 min.' : 'Përditësuar' + (dash.since ? ' · kodi i ' + fmtTime(dash.since) : '') + '.';
   // The program's repository is shown as its name only, never as a link to GitHub (v2.8.1).
   const repoLink = (name) => el('span', { class: 'dom' }, String(name).split('/').pop());
-  const item = (title, text, ...buttons) => el('div', { class: 'item' }, el('div', {}, el('b', {}, title), el('span', {}, text)), el('div', { class: 'row' }, ...buttons));
   // ---- off-PC copy and notifications
   const off = s.offsite || { on: false, path: '', last: null };
   const offPost = async (body, okMsg) => { try { const r = await postJson('offsite', body); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gabim'); toast(okMsg || 'U ruajt.'); load(); } catch (e) { toast('GABIM: ' + e.message, true); } };
@@ -3405,11 +3402,10 @@ function view(s) {
     const [tone, label, text, raw] = offState();
     return el('div', { class: 'card' }, el('div', { class: 'fold' },
       el('div', { class: 'fold-head' }, el('span', { class: 'kic ' + (tone === 'mute' ? 'off' : tone) }, icon('folder')),
-        el('div', { class: 'fold-title' }, el('b', {}, 'Kopje jashtë PC-së'), el('span', {}, 'Disk i jashtëm, disk rrjeti, folder rrjeti ose folder cloud.')), pill(tone, label)),
+        el('div', { class: 'fold-title' }, el('b', {}, 'Kopje jashtë PC-së')), pill(tone, label)),
       off.path ? el('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, el('code', { class: 'fold-path', title: 'Rruga e plotë' }, off.path), offCopyPath) : el('div', { class: 'fold-path none' }, 'Asnjë folder i zgjedhur.'),
       el('div', { class: 'fold-state ' + (tone === 'mute' ? '' : tone), role: tone === 'bad' ? 'alert' : 'status' }, el('div', {}, el('div', {}, text), raw ? el('div', { class: 'fold-note mono' }, raw) : '')),
-      el('div', { class: 'fold-actions' }, offPick, offNow, offLink, offDrop),
-      el('div', { class: 'fold-note' }, 'Dashboard-i nuk shfleton disqet: ti ngjit rrugën e plotë dhe ai e provon duke shkruar një skedar të vogël aty.')));
+      el('div', { class: 'fold-actions' }, offPick, offNow, offLink, offDrop)));
   };
   // The programs the system runs on: Node.js and cloudflared. Versions are read from this PC (the newest from the internet, cached on the server);
   // an update asks twice and runs as a job (its steps are in Log-u).
@@ -3458,12 +3454,11 @@ function view(s) {
       box.replaceChildren(
         row('cpu', 'Node.js', 'node', j.node, 'Aplikacioni ndalet për pak çaste dhe ndizet përsëri. Node.js i ri hyn plotësisht në fuqi pas rinisjes së kompjuterit.', nodeNote),
         row('cloud', 'Cloudflare Tunnel (cloudflared)', 'cloudflared', j.cloudflared, 'Tuneli ndalet për pak çaste: aplikacioni nuk hapet nga interneti derisa të ndizet përsëri.', ''),
-        srow('refresh', '', 'Shkarko vetë versionet e reja', 'Shkarkimi vetë nuk ndryshon asgjë në kompjuter. Instalimi vetë bëhet vetëm kur e ndez këtu.', swDl),
+        srow('refresh', '', 'Shkarko vetë versionet e reja', '', swDl),
         srow('clock', '', 'Instalo vetë pas shkarkimit, në orën', '', hourIn, swIn));
     }).catch(() => box.replaceChildren(el('div', { class: 'empty' }, 'Nuk u lexuan versionet.')));
     fill();
-    return el('section', { class: 'sgroup g-teal' }, el('h2', { class: 'sgroup-h' }, 'Programet e sistemit'), box,
-      el('p', { class: 'sgroup-f' }, 'Node.js ndez aplikacionin; cloudflared ndez tunelin. Shkarkimi dhe instalimi janë dy hapa: shkarkon tani dhe e instalon kur të duash (një kohë që e cakton ti, p.sh. natën).'));
+    return el('section', { class: 'sgroup g-teal' }, el('h2', { class: 'sgroup-h' }, 'Programet e sistemit'), box);
   };
   const nf = s.notify || { on: false, target: '' };
   const nfPost = async (body, okMsg) => { try { const r = await postJson('notify', body); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gabim'); toast(okMsg || 'U ruajt.'); load(); } catch (e) { toast('GABIM: ' + e.message, true); } };
@@ -3481,13 +3476,13 @@ function view(s) {
   const nfEvSw = (key, label) => sw(label, nfEv[key] !== false, (v) => nfPost({ events: { [key]: v } }));
   nfReport.onclick = async () => { const j = await call('daily-report'); if (j) toast(j.sent ? 'Raporti u dërgua: shiko telefonin.' : 'Raporti u krijua (njoftimet janë të fikura).'); };
   const notifyCard = () => sgroup('Njoftime në telefon', [
-    srow('phone', '', 'Tema', nf.target || 'Instalo ntfy në telefon dhe abonohu te një temë.', nfSet),
+    srow('phone', '', 'Tema', nf.target || '', nfSet),
     srow('bell', '', 'Dërgo njoftime', '', nfSw),
-    srow('list', '', 'Çfarë njoftohet', nf.on ? 'Zgjidh llojet e mesazheve.' : 'Ndiz njoftimet për të zgjedhur.'),
+    srow('list', '', 'Çfarë njoftohet', ''),
     el('div', { class: 'srow srow-sw' }, nfEvSw('app', 'Aplikacioni'), nfEvSw('address', 'Adresat'), nfEvSw('backup', 'Backup-et'), nfEvSw('disk', 'Disku'), nfEvSw('update', 'Përditësimet'), nfEvSw('bugs', 'Raportet e gabimeve')),
     srow('clock', '', 'Raport i përditshëm', '', nfHour, nfDaily),
-    srow('activity', '', 'Provë', 'Dërgon një mesazh prove.', nfTest),
-    srow('mail', '', 'Raporti i ditës', 'Dërgon raportin e gjendjes.', nfReport)], '', 'g-red');
+    srow('activity', '', 'Provë', '', nfTest),
+    srow('mail', '', 'Raporti i ditës', '', nfReport)], '', 'g-red');
   // The dashboard's own version and what each version brought (from the server: DASH_VERSION / DASH_NOTES).
   const dashVer = state.data && state.data.dashboardVersion;
   // Once after the dashboard has been updated (its version differs from the one this browser saw): a short notice (no "what is new" page, owner 2026-10-26).
@@ -3514,7 +3509,7 @@ function view(s) {
     if (!await confirmAsync('A je i sigurt? Çinstalimi heq HRSystem nga ky kompjuter dhe nuk kthehet.')) return;
     await call('uninstall', '', 'Dritarja e çinstalimit u hap. Vazhdo atje.');
   };
-  pages.actions = () => el('div', {}, header('Veprime', 'Përditësim, databazë, lidhje', ''),
+  pages.actions = () => el('div', {}, header('Veprime', '', ''),
     pinBanner(),
     s.ownerMissing ? ownerBanner() : '',
     // Two explicit columns of grouped lists (one on a narrow window), the danger group across the bottom.
@@ -3522,33 +3517,33 @@ function view(s) {
       el('div', { class: 'scol' },
         sgroup('Aplikacioni', [
           srow(s.update ? 'bolt' : 'check', s.update ? 'hot' : '', 'Përditëso aplikacionin', s.update ? 'Ka version të ri: ' + latText + ' (instaluar: ' + verText + ').' : 'Versioni ' + verText + ' · i përditësuar.', updBtn),
-          srow('code', '', 'Paneli /developer', 'Branding, module, databazë.', devBtn),
-          srow('server', '', 'Ndalo, nise, rinis', 'Ndalon, ndez ose rinis aplikacionin.', el('div', { class: 'seg', role: 'group', 'aria-label': 'Ndalo, nise, rinis' }, sysBtn('Stop', 'stop', 'Ndaloj aplikacionin?'), sysBtn('Start', 'start'), sysBtn('Restart', 'restart', 'Rinis aplikacionin?'))),
-          srow('phone', '', 'Pastro cache-in e aplikacionit', appCacheHint, appCacheBtn)], '', 'g-blue'),
+          srow('code', '', 'Paneli /developer', '', devBtn),
+          srow('server', '', 'Ndalo, nise, rinis', '', el('div', { class: 'seg', role: 'group', 'aria-label': 'Ndalo, nise, rinis' }, sysBtn('Stop', 'stop', 'Ndaloj aplikacionin?'), sysBtn('Start', 'start'), sysBtn('Restart', 'restart', 'Rinis aplikacionin?'))),
+          srow('phone', '', 'Pastro cache-in e aplikacionit', s.appCacheAt ? ['Pastruar së fundi: ', fmtTime(s.appCacheAt)] : '', appCacheBtn)], '', 'g-blue'),
         sgroup('Databaza', [
-          srow('box', '', 'Backup', 'Krijon një kopje të databazës.', backupBtn),
-          srow('disk', '', 'Eksporto SQL', 'Shkarkon një dump të databazës (.sql).', exportBtn),
-          srow('db', '', 'phpMyAdmin', pmaHint, pmaBtn, pm.running ? pmaStopBtn : ''),
-          srow('folder', '', 'Kopje jashtë PC-së', off.path || 'Pa folder: backup-et mbeten vetëm në këtë PC.', offGo)], '', 'g-green'),
+          srow('box', '', 'Backup', s.backups[0] ? fmtTime(s.backups[0].time) : '', backupBtn),
+          srow('disk', '', 'Eksporto SQL', '', exportBtn),
+          srow('db', '', 'phpMyAdmin', pm.installing || pm.running ? pmaHint : pm.installed ? 'phpMyAdmin ' + pm.version + ' · PHP ' + pm.php : '', pmaBtn, pm.running ? pmaStopBtn : ''),
+          srow('folder', '', 'Kopje jashtë PC-së', off.path || '', offGo)], '', 'g-green'),
         sgroup('Automatik', [
-          srow('clock', '', 'Ora', 'Një orar për backup-in dhe përditësimin. Databaza ruhet vetëm një herë.', abHour),
+          srow('clock', '', 'Ora', '', abHour),
           srow('list', '', 'Mbaj', '', abKeep),
           srow('box', '', 'Backup i databazës', '', swc('Backup i databazës', ab.on, (v) => abSave(v, undefined))),
           srow('refresh', '', 'Përditëso programin', '', swc('Përditëso programin', ab.updateToo, (v) => abSave(ab.on, v)))],
           ((ab.on || ab.updateToo) ? '' : 'Të dyja janë të fikura. ') + abLast, 'g-orange'),
         asList.length ? sgroup('Nisja me Windows', [
           ...asList.map((x) => srow('server', '', x.label, '', swc(x.label, x.on, (v) => asSet(x.key, v)))),
-          el('div', { class: 'srow srow-btns' }, asAllOn, asAllOff)], 'Çfarë niset kur ndizet kompjuteri.', 'g-gray') : ''),
+          el('div', { class: 'srow srow-btns' }, asAllOn, asAllOff)], '', 'g-gray') : ''),
       el('div', { class: 'scol' },
         sgroup('Lidhjet', [
           srow('key', '', 'Token GitHub', s.tokenSet ? 'I vendosur.' : 'Mungon: pa të nuk merren përditësime.', tokBtn),
           srow('cloud', a.tunnel && !a.tunnelOk ? 'warn' : '', 'Cloudflare Tunnel', !a.tunnel ? 'Nuk është i lidhur.' : a.tunnelOk ? 'I lidhur dhe punon.' : 'Procesi punon por asnjë adresë nuk hapet.', tunBtn, a.tunnel ? rmTunBtn : '')], '', 'g-indigo'),
         toolsCard(), notifyCard())),
     sgroup('Rikthim dhe zona e rrezikut', [
-      srow('refresh', '', 'Rikthe një version', 'Kthehu te një version më i vjetër (nga ky PC ose GitHub).', versionsBtn),
-      srow('term', '', 'Ekzekuto SQL', 'Ekzekuton një skedar .sql, me backup para.', sqlBtn, sqlInput),
-      s.ownerMissing ? '' : srow('db', '', 'Importo databazën', 'Zëvendëson databazën me një dump, me backup para.', importBtn, importInput),
-      uninstallBtn ? srow('alert', '', 'Çinstalo HRSystem', 'Heq HRSystem nga ky kompjuter. Pyet dy herë; aty zgjedh a ruhet databaza.', uninstallBtn) : ''],
+      srow('refresh', '', 'Rikthe një version', '', versionsBtn),
+      srow('term', '', 'Ekzekuto SQL', '', sqlBtn, sqlInput),
+      s.ownerMissing ? '' : srow('db', '', 'Importo databazën', '', importBtn, importInput),
+      uninstallBtn ? srow('alert', '', 'Çinstalo HRSystem', '', uninstallBtn) : ''],
       'Veprime që ndryshojnë ose zëvendësojnë të dhëna. Para secilit bëhet backup dhe të pyet përsëri.', 'g-danger'));
 
   // ---- backups
@@ -3578,7 +3573,7 @@ function view(s) {
 
   // 2.9.0: one row per folder: an icon, the name with its full path under it (wraps, never cut), the state, then Kopjo and Hap; on a phone the
   // state and the buttons go under the path. The folders come first (what the page is for), the off-PC copy after them.
-  pages.files = () => el('div', {}, header('Vendndodhja', 'Rrugët e instalimit dhe folderi i kopjeve', ''),
+  pages.files = () => el('div', {}, header('Vendndodhja', '', ''),
     el('div', { class: 'stack' },
       el('div', { class: 'card' }, el('div', { class: 'card-h' }, el('h2', {}, 'Folderët e instalimit'), s.paths.length ? el('span', { class: 'sub' }, s.paths.filter((e) => e.exists).length + ' / ' + s.paths.length) : ''),
         s.paths.length ? el('ul', { class: 'flist' }, ...s.paths.map((e) => {
@@ -3599,7 +3594,7 @@ function view(s) {
     return el('div', { lang }, header(t.title, t.sub, ''),
       ...t.sections.map(([title, items]) => el('div', { class: 'card' }, el('h2', {}, title), el('ul', { class: 'guide' }, ...items.map((x) => el('li', {}, x))))));
   };
-  pages.settings = () => el('div', {}, header(A11Y[helpLang()].title, A11Y[helpLang()].sub, ''), settingsBody());
+  pages.settings = () => el('div', {}, header(A11Y[helpLang()].title, '', ''), settingsBody());
   // ---- error logs: the dashboard's own runtime errors, the application's log and the updater's log
   pages.errors = () => {
     const src = state.errSource || 'dashboard';
@@ -3627,7 +3622,7 @@ function view(s) {
     const dl = el('a', { class: 'btn ghost', href: '/api/errors-file?id=' + encodeURIComponent(s.id) + '&source=' + encodeURIComponent(src), download: '' }, 'Shkarko');
     const clear = el('button', { type: 'button', class: 'btn danger' }, 'Pastro gabimet'); clear.style.display = src === 'dashboard' ? '' : 'none';
     clear.onclick = async () => { if (await confirmAsync('Pastroj listën e gabimeve të dashboard-it?')) { if (await call('errors-clear', '', 'U pastrua.')) { await load(); render(); } } };
-    return recPage('Gabimet gjatë punës së dashboard-it, aplikacionit dhe përditësimit.', el('div', { class: 'row' }, refresh, dl, clear), tabs, el('div', { class: 'row', style: 'margin:12px 0' }, filter), body);
+    return recPage('',el('div', { class: 'row' }, refresh, dl, clear), tabs, el('div', { class: 'row', style: 'margin:12px 0' }, filter), body);
   };
   // ---- bug reports that people send from the program (Profili > Rreth Aplikacionit > Raporto nje gabim). The dashboard only reads them; the owner's decisions
   // (in progress / solved / roadmap) are kept in the dashboard's own settings, never in the application's database.
@@ -3681,9 +3676,9 @@ function view(s) {
         : el('div', { class: 'card' }, el('div', { class: 'empty' }, tab === 'new' ? 'Asnjë raport i ri.' : tab === 'progress' ? 'Asnjë gabim në përpunim.' : tab === 'solved' ? 'Asnjë gabim i zgjidhur ende.' : 'Roadmap-i është bosh. Kalo këtu një raport kur do ta bësh më vonë.'));
     }
     const refresh = el('button', { type: 'button', class: 'btn ghost' }, 'Rifresko'); refresh.onclick = () => { state.bugsAt = 0; render(); };
-    return recPage('Raportet që punonjësit dërgojnë nga aplikacioni (Profili → Rreth Aplikacionit).', refresh, tabs, el('div', { style: 'margin-top:12px' }, body));
+    return recPage('',refresh, tabs, el('div', { style: 'margin-top:12px' }, body));
   };
-  pages.history = () => recPage('Veprimet e fundit: backup-e, përditësime, rikthime dhe probleme.', '',
+  pages.history = () => recPage('', '',
     el('div', { class: 'card' }, (s.history && s.history.length) ? el('table', { class: 'kv' }, ...s.history.map((x) => el('tr', {}, el('td', { class: 'k' }, fmtTime(x.at, true)), el('td', {}, el('b', {}, jobName(x.title) + (byOf(x) ? ' · ' + byOf(x) : '')), x.detail ? el('div', { class: 'sub' }, x.detail) : ''), el('td', { class: 'a' }, x.ok ? pill('ok', 'OK') : pill('bad', 'Gabim'))))) : el('div', { class: 'empty' }, 'Ende pa veprime.')));
   pages.log = () => {
     const j = s.job;

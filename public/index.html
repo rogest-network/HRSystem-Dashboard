@@ -3351,9 +3351,7 @@ function view(s) {
         group('Databaza', ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'])),
       el('div', { class: 'grid2' },
         group('Çelësat e aplikacionit', ['APP_SECRET', 'SETUP_TOKEN']),
-        el('div', { class: 'card' }, el('h2', {}, 'Tokenët'), el('table', { class: 'kv' },
-          sec.github ? secretRow('#github', 'GitHub (vetëm-lexim, për përditësime)', sec.github, true) : el('tr', {}, el('td', { class: 'k' }, 'GitHub'), el('td', {}, pill('warn', 'mungon')), el('td', { class: 'a' })),
-          sec.tunnel ? secretRow('#tunnel', 'Cloudflare Tunnel', sec.tunnel, true) : el('tr', {}, el('td', { class: 'k' }, 'Cloudflare Tunnel'), el('td', {}, pill('mute', 'nuk ka tunel të përhershëm')), el('td', { class: 'a' }))))),
+        /* 3.0.0 (owner): no Tokenët card (GitHub and tunnel keys are not shown) */),
       conn ? el('div', { class: 'card' }, el('h2', {}, 'Lidhja me databazën'), el('span', { class: 'val mono' }, conn), ' ', (() => { const b = el('button', { type: 'button', class: 'iconbtn' }, 'Kopjo'); b.onclick = () => copyText(conn); return b; })()) : '',
       others.length ? el('div', { class: 'card' }, el('h2', {}, 'Cilësime të tjera (.env)'), el('table', { class: 'kv' }, ...others.map((e) => secretRow(e.key, e.key, e.value, SECRET.test(e.key))))) : '');
   };

@@ -729,7 +729,7 @@ function appScripts(inst) {
   const stop = `Stop-ScheduledTask -TaskName ${q(task)} -ErrorAction SilentlyContinue; ` +
     `Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*start-hrsystem.ps1*' -and $_.CommandLine -like ${q('*' + root + '*')} } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; ` +
     `Start-Sleep -Seconds 1; ` +
-    `Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine -like ${q('*' + root + '*server.mjs*')} -and $_.CommandLine -notlike '*\\manager\\*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+    `Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine -like ${q('*' + path.join(root, 'releases') + '\\*server.mjs*')} } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
   const launcher = path.join(root, 'start-hrsystem.ps1');
   const start = `$t = Get-ScheduledTask -TaskName ${q(task)} -ErrorAction SilentlyContinue; if ($t -and $t.Settings.Enabled) { Start-ScheduledTask -TaskName ${q(task)} } else { ` + // a task switched off in "Nisja me Windows" must not stop a manual Start
     `$running = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*start-hrsystem.ps1*' -and $_.CommandLine -like ${q('*' + root + '*')} }; ` +
@@ -2065,8 +2065,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.0.0';
+const DASH_VERSION = '3.0.1';
 const DASH_NOTES = [
+  { version: '3.0.1', date: '2026-12-21', notes: [
+    'Ndalja dhe përditësimi i aplikacionit nuk e mbyllin më edhe Dashboard-in (kur Node.js ishte brenda folderit të instalimit).',
+  ] },
   { version: '3.0.0', date: '2026-12-21', notes: [
     'Kopje jashtë PC-së: mënyrë e re "RN Admin". Çdo backup dërgohet i kompresuar te paneli i Rogest Network çdo natë pas backup-it dhe ruhet atje i enkriptuar.',
     'Nëse interneti mungon, backup-et e padërguara dërgohen vetë sapo kthehet interneti.',

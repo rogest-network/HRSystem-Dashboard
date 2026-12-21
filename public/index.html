@@ -1707,6 +1707,21 @@
     :root[data-look="glass"] .gkpis .gk-v .pill { font-size:10.5px; }
   }
 </style>
+<style>
+  /* v2.10.0: "Kopje jashtë PC-së" card: the RN Admin / Folder segment and the key form (kept in its own block). */
+  .rn-seg { display:flex; gap:2px; padding:3px; background:var(--soft); border:1px solid var(--line); border-radius:10px; }
+  .rn-segb { flex:1 1 0; min-height:36px; padding:6px 10px; border:0; border-radius:8px; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:500; cursor:pointer; transition:background-color .18s, color .18s; }
+  .rn-segb[aria-selected="true"] { background:var(--card); color:var(--text); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  :root[data-theme='dark'] .rn-segb[aria-selected="true"] { background:color-mix(in srgb, var(--text) 16%, var(--card)); box-shadow:none; }
+  @media (hover:hover) { .rn-segb[aria-selected="false"]:hover { color:var(--text); } }
+  .rn-segb:focus-visible, .rn-in:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .rn-in { flex:1; min-width:0; width:100%; box-sizing:border-box; height:40px; padding:0 12px; border-radius:var(--r-sm, 8px); border:1px solid var(--line); background:var(--card); color:var(--text); font:13px/1.4 var(--mono, ui-monospace, monospace); }
+  .rn-lbl { font-size:13px; font-weight:600; }
+  .rn-more { font-size:13px; } .rn-more summary { cursor:pointer; color:var(--muted); } .rn-more[open] { display:grid; gap:6px; } .rn-more[open] summary { margin-bottom:2px; }
+  .rn-eye { min-width:40px; min-height:40px; margin-left:0; display:inline-grid; place-items:center; }
+  @media (max-width:420px) { .rn-segb { font-size:12px; padding:6px; } }
+  @media (prefers-reduced-motion: reduce) { .rn-segb { transition:none; } }
+</style>
 </head>
 <body>
 <div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><span class="boot-logo" id="bootlogo" aria-hidden="true"><img class="mk-l" src="/brand/mark.svg" alt="" width="56" height="56"><img class="mk-d" src="/brand/mark-dark.svg" alt="" width="56" height="56"></span><div class="boot-name"><b>HRSystem</b><span>Dashboard</span></div><div class="boot-bar" aria-hidden="true"><i class="real"></i></div><div class="boot-text" id="boottext"></div></div></div>
@@ -2343,6 +2358,60 @@ const TR_LIST = [
   ["Gabime në 24 orët e fundit dhe raporte të reja gabimi", "Errors in the last 24 hours and new bug reports", "Greške u poslednja 24 sata i nove prijave grešaka"],
   ["Burimi", "Source", "Izvor"],
   ["Gjendja", "Status", "Stanje"],
+  /* v2.10.0: off-PC copy to RN Admin (card, server messages, release notes) */
+  ["Përdor një folder", "Use a folder", "Koristi fasciklu"],
+  ["Lidhja me RN Admin hiqet.", "The RN Admin connection is removed.", "Veza sa RN Admin se uklanja."],
+  ["Tani backup-et dërgohen te RN Admin. Nëse zgjedh një folder, lidhja me RN Admin hiqet.", "Backups are now sent to RN Admin. If you choose a folder, the RN Admin connection is removed.", "Backup-i se sada šalju na RN Admin. Ako izabereš fasciklu, veza sa RN Admin se uklanja."],
+  ["Çelësi i gabuar ose i rigjeneruar. Vendos çelësin e ri.", "Wrong or regenerated key. Enter the new key.", "Pogrešan ili ponovo generisan ključ. Unesi novi ključ."],
+  ["Çelësi i gabuar ose i rigjeneruar", "Wrong or regenerated key", "Pogrešan ili ponovo generisan ključ"],
+  ["Vendos çelësin e ri.", "Enter the new key.", "Unesi novi ključ."],
+  ["Ende pa dërgim. Backup-et dërgohen pas pak minutash ose me \"Dërgo tani\".", "Nothing sent yet. The backups go out within a few minutes or with \"Send now\".", "Još ništa nije poslato. Backup-i se šalju za nekoliko minuta ili sa \"Pošalji sada\"."],
+  ["Kopja e fundit te RN Admin:", "Last copy to RN Admin:", "Poslednja kopija na RN Admin:"],
+  ["backup u dërguan", "backups sent", "backup-a poslato"],
+  ["asgjë e re për të dërguar", "nothing new to send", "ništa novo za slanje"],
+  ["Dërgo tani", "Send now", "Pošalji sada"],
+  ["Ndrysho çelësin", "Change the key", "Promeni ključ"],
+  ["Hiq lidhjen", "Remove the connection", "Ukloni vezu"],
+  ["Heq lidhjen me RN Admin?", "Remove the RN Admin connection?", "Ukloniti vezu sa RN Admin?"],
+  ["Backup-et që janë dërguar mbeten te RN Admin. Më pas backup-et ruhen vetëm në këtë PC.", "The backups already sent stay in RN Admin. After this the backups are kept only on this PC.", "Već poslati backup-i ostaju u RN Admin. Posle toga backup-i se čuvaju samo na ovom računaru."],
+  ["Lidhja me RN Admin u hoq.", "The RN Admin connection was removed.", "Veza sa RN Admin je uklonjena."],
+  ["I lidhur me:", "Connected to:", "Povezano sa:"],
+  ["çelësi …", "key …", "ključ …"],
+  ["Ruhen të gjitha", "All are kept", "Čuvaju se svi"],
+  ["Ruhen", "Keeps the", "Čuva se"],
+  ["të fundit", "newest", "najnovijih"],
+  ["Backup-et dërgohen të kompresuara te paneli i Rogest Network çdo natë pas backup-it dhe ruhen atje të enkriptuara, sipas muajve.", "The backups are sent compressed to the Rogest Network panel every night after the backup and kept there encrypted, by month.", "Backup-i se šalju kompresovani na panel Rogest Network svake noći posle backup-a i tamo se čuvaju šifrovani, po mesecima."],
+  ["Fshih çelësin", "Hide the key", "Sakrij ključ"],
+  ["Shfaq çelësin", "Show the key", "Prikaži ključ"],
+  ["Çelësi nga RN Admin", "Key from RN Admin", "Ključ iz RN Admin"],
+  ["Lidh", "Connect", "Poveži"],
+  ["Më shumë", "More", "Više"],
+  ["U lidh me:", "Connected to:", "Povezano sa:"],
+  ["Çelësin e merrni nga Rogest Network (RN Admin → klienti → Backup-et e HRSystem → Krijo çelësin).", "Get the key from Rogest Network (RN Admin → the client → HRSystem backups → Create the key).", "Ključ se dobija od Rogest Network (RN Admin → klijent → HRSystem backup-i → Kreiraj ključ)."],
+  ["Kur lidhet RN Admin, kopja te folderi ndalon.", "When RN Admin is connected, the copy to the folder stops.", "Kada se RN Admin poveže, kopiranje u fasciklu prestaje."],
+  ["Pa lidhje", "Not connected", "Nije povezano"],
+  ["Paneli RN Admin i Rogest Network, i enkriptuar.", "The Rogest Network RN Admin panel, encrypted.", "RN Admin panel Rogest Network, šifrovano."],
+  ["Mënyra e kopjes", "Copy mode", "Način kopiranja"],
+  ["Folder / disk", "Folder / disk", "Fascikla / disk"],
+  ["Çelësi nuk duket i saktë: fillon me rnb_ dhe ka 48 shenja pas tij.", "The key does not look right: it starts with rnb_ and has 48 characters after it.", "Ključ ne izgleda ispravno: počinje sa rnb_ i ima 48 znakova posle toga."],
+  ["RN Admin nuk u arrit:", "RN Admin could not be reached:", "RN Admin nije dostupan:"],
+  ["Çelësi nuk pranohet nga RN Admin.", "RN Admin does not accept the key.", "RN Admin ne prihvata ključ."],
+  ["Adresa e RN Admin nuk duket e saktë.", "The RN Admin address does not look right.", "Adresa RN Admin ne izgleda ispravno."],
+  ["Adresa e RN Admin duhet të nisë me https://.", "The RN Admin address must start with https://.", "Adresa RN Admin mora da počinje sa https://."],
+  ["U lidh me RN Admin", "Connected to RN Admin", "Povezano sa RN Admin"],
+  ["RN Admin kërkon pritje: provo pas", "RN Admin asks to wait: try again in", "RN Admin traži čekanje: pokušaj ponovo za"],
+  ["Shumë kërkesa këtë orë: pjesa tjetër dërgohet më vonë vetë.", "Too many requests this hour: the rest goes out later by itself.", "Previše zahteva ovog sata: ostatak se šalje kasnije sam."],
+  ["Shumë kërkesa te RN Admin.", "Too many requests to RN Admin.", "Previše zahteva ka RN Admin."],
+  ["emri nuk pranohet nga RN Admin.", "the name is not accepted by RN Admin.", "RN Admin ne prihvata ime."],
+  ["RN Admin nuk e pranon mënyrën e dërgimit (405).", "RN Admin does not accept the sending method (405).", "RN Admin ne prihvata način slanja (405)."],
+  ["Koha e pritjes mbaroi", "The wait timed out", "Vreme čekanja je isteklo"],
+  ["RN Admin u përgjigj", "RN Admin answered", "RN Admin je odgovorio"],
+  ["Kopja te RN Admin dështoi:", "The copy to RN Admin failed:", "Kopiranje na RN Admin nije uspelo:"],
+  ["Lidh fillimisht RN Admin.", "Connect RN Admin first.", "Prvo poveži RN Admin."],
+  ["Një dërgim është duke u kryer. Provo pas pak.", "A send is in progress. Try again shortly.", "Slanje je u toku. Pokušaj ponovo uskoro."],
+  ["Kopje jashtë PC-së: mënyrë e re \"RN Admin\". Çdo backup dërgohet i kompresuar te paneli i Rogest Network çdo natë pas backup-it dhe ruhet atje i enkriptuar.", "Copy outside this PC: a new mode \"RN Admin\". Every backup is sent compressed to the Rogest Network panel every night after the backup and kept there encrypted.", "Kopija van računara: novi način \"RN Admin\". Svaki backup se šalje kompresovan na panel Rogest Network svake noći posle backup-a i tamo se čuva šifrovan."],
+  ["Nëse interneti mungon, backup-et e padërguara dërgohen vetë sapo kthehet interneti.", "Without internet, the unsent backups go out by themselves as soon as it is back.", "Bez interneta, neposlati backup-i se šalju sami čim se internet vrati."],
+  ["Mënyra me folder mbetet si më parë.", "The folder mode stays as before.", "Način sa fasciklom ostaje kao ranije."],
 ];
 const TR_EXACT = {}, TR_FRAG = { en: [], sr: [] };
 for (const [sq, en, sr] of TR_LIST) { TR_EXACT[sq] = { en, sr }; if (sq.length >= 5) { TR_FRAG.en.push([sq, en]); TR_FRAG.sr.push([sq, sr]); } }
@@ -2556,7 +2625,7 @@ const HELP = {
       ['Veprime: phpMyAdmin', ['Hap databazën (phpMyAdmin), te Veprime › Databaza ose në kartën Databaza të Kryesores, hap databazën e programit në phpMyAdmin, në një skedë të re: tabela, të dhëna, kërkime SQL, eksport.', 'Nuk shkruan fjalëkalim: dashboard-i të fut vetë me llogarinë e databazës që ka programi. Lidhja vlen një herë dhe 60 sekonda; punon vetëm në këtë kompjuter (127.0.0.1), askush tjetër në rrjet nuk hyn.', 'PHP dhe phpMyAdmin instalohen vetë në sfond sapo niset dashboard-i (rreth 50 MB, nga faqet e tyre zyrtare, të kontrolluara me SHA-256) te folderi tools i instalimit, që butoni të hapë menjëherë; pa internet instalohen kur e shtyp butonin dhe hapat shihen te Log-u. Nëse PHP nuk niset, mungon Microsoft Visual C++ Redistributable (x64): instaloje dhe provo përsëri.', 'Mbylle phpMyAdmin e ndal; mbyllet vetë pas 30 minutash pa përdorim dhe kur ndalet dashboard-i.', 'Kujdes: çdo ndryshim aty shkon drejt në databazë. Bëj një backup para ndryshimeve të mëdha.']],
       ['Veprime: cache-i i aplikacionit', ['Pastro cache-in e aplikacionit, te Veprime › Aplikacioni (ose Ctrl+K), u thotë të gjithë telefonave dhe shfletuesve të hedhin skedarët e ruajtur të aplikacionit dhe ta marrin të freskët herën tjetër që e hapin. Askush nuk del nga llogaria dhe asnjë e dhënë nuk preket. Përdore kur dikush sheh ende pamjen e vjetër pas një përditësimi. Vlen nga versioni 1.0.19 i programit; rreshti i tij tregon kur u pastrua së fundi.']],
       ['Veprime: nisja me Windows dhe vetëndezja', ['Nisja me Windows: cilat pjesë niset vetë kur ndizet kompjuteri: aplikacioni + databaza, dashboard-i, tuneli.', 'Kur aplikacioni bie vetë (jo me Stop) dhe çelësi i aplikacionit është i ndezur, dashboard-i e ndez përsëri pas 1 minute dhe të njofton.', 'Nëse e ndal me butonin Stop, ose çelësi është i fikur, nuk ndizet vetë; ndizet vetëm kur shtyp Start.']],
-      ['Veprime: kopje jashtë PC-së', ['Zgjidh një folder (disk i jashtëm, folder rrjeti ose folder cloud, p.sh. OneDrive). Çdo backup kopjohet aty automatikisht; kontrollohet çdo 5 minuta.', 'Kopjo kopjon backup-et që mungojnë. Nëse kopja dështon, të vjen njoftim. Kështu backup-et mbeten edhe nëse prishet ky PC.']],
+      ['Veprime: kopje jashtë PC-së', ['Zgjidh një folder (disk i jashtëm, folder rrjeti ose folder cloud, p.sh. OneDrive). Çdo backup kopjohet aty automatikisht; kontrollohet çdo 5 minuta.', 'Kopjo kopjon backup-et që mungojnë. Nëse kopja dështon, të vjen njoftim. Kështu backup-et mbeten edhe nëse prishet ky PC.', 'RN Admin: në vend të folderit, backup-et dërgohen të kompresuara te paneli i Rogest Network çdo natë pas backup-it dhe ruhen atje të enkriptuara. Çelësin e merrni nga Rogest Network (RN Admin → klienti → Backup-et e HRSystem → Krijo çelësin), e ngjitni te karta dhe shtypni Lidh. Nëse interneti mungon, backup-et e padërguara dërgohen vetë kur kthehet.']],
       ['Veprime: njoftime në telefon (ntfy)', ['1) Instalo aplikacionin falas ntfy në telefon. 2) Shtyp + dhe abonohu te një emër teme që e zgjedh ti (i gjatë dhe i fshehtë, p.sh. hrsystem-dyqan-k7x2). 3) Te Veprime shtyp Vendos temën dhe shkruaj saktësisht të njëjtin emër. 4) Shtyp Dërgo provë. Te "Çfarë njoftohet" zgjedh cilat lloje mesazhesh vijnë: aplikacioni, adresat, backup-et, disku, përditësimet, raportet e gabimeve dhe raporti i ditës.', 'Njoftimi vjen kur: aplikacioni u ndal, u ndez ose u rindez manualisht; u mbyll vetë ose databaza nuk punon (menjëherë: kontrollohet çdo 10 sekonda, 3 herë për siguri) ose u ndez vetë; backup-i i fundit është më i vjetër se 2 ditë; një adresë nuk hapet nga interneti (menjëherë, kontrollohet çdo 20 sekonda); backup-i ose përditësimi dështon; përditësimi kryhet; kopja jashtë PC-së dështon; ka pak hapësirë në disk; vjen një raport i ri gabimi nga aplikacioni. Çdo mesazh ka emrin e kompanisë, rëndësinë (ikonë dhe zë) dhe orën.', 'Raporti i ditës vjen në orën që zgjedh ti (parazgjedhje 08:00; ose sapo hapet dashboard-i pas asaj ore): aplikacioni, databaza, backup-i, disku, adresat dhe versioni, me "gjithçka OK" ose çfarë nuk shkon. Mund ta dërgosh edhe vetë me "Dërgo raportin".', 'Emri i temës është si fjalëkalim: mos e ndaj. Mesazhet nuk kanë të dhëna personale.']],
       ['Veprime: lidhjet', ['Token GitHub (vetëm-lexim) për të marrë përditësime, ruhet i enkriptuar. Cloudflare Tunnel për adresën publike.']],
       ['Backup-et', ['Emri është Emri-Data-Ora.sql. Çdo backup tregon versionin e programit që punonte kur u bë dhe kontrollin OK ose Dëmtuar (skedar i plotë ose jo).', 'Shkarko, Testo, Rikthe, Hap (folderi), Fshi. Testo e ngarkon backup-in në një databazë të përkohshme, kontrollon tabelat dhe përdoruesit dhe e fshin; pa e prekur databazën tënde. Rikthe bën para një backup të gjendjes së tanishme, pastaj zëvendëson databazën me atë backup.', 'Backup-i ruan vetëm databazën. Programi (kodi, formularët) vjen nga GitHub dhe nga versionet në këtë PC.']],
@@ -2582,7 +2651,7 @@ const HELP = {
       ['Actions: phpMyAdmin', ['Open the database (phpMyAdmin), in Actions › Database or on the Database card of Home, opens the program\'s database in phpMyAdmin, in a new tab: tables, data, SQL queries, export.', 'You type no password: the dashboard signs you in with the database account the program uses. The link works once and for 60 seconds; it works only on this computer (127.0.0.1), nobody else on the network gets in.', 'PHP and phpMyAdmin install by themselves in the background as soon as the dashboard starts (about 50 MB, from their official sites, checked with SHA-256) into the tools folder of the installation, so the button opens at once; without internet they install when you press the button and the steps show in the Log. If PHP does not start, Microsoft Visual C++ Redistributable (x64) is missing: install it and try again.', 'Close phpMyAdmin stops it; it also closes by itself after 30 minutes without use and when the dashboard stops.', 'Careful: every change there goes straight into the database. Make a backup before big changes.']],
       ['Actions: the app\'s cache', ['Clear the app\'s cache, in Actions › Application (or Ctrl+K), tells every phone and browser to drop the saved files of the app and to get it fresh the next time they open it. Nobody is signed out and no data is touched. Use it when someone still sees the old look after an update. It works from version 1.0.19 of the program; its line shows when it was last cleared.']],
       ['Actions: start with Windows and self-start', ['Start with Windows: which parts start by themselves when the computer is switched on: application + database, the dashboard, the tunnel.', 'When the application falls by itself (not with Stop) and the application switch is on, the dashboard starts it again after 1 minute and notifies you.', 'If you stop it with the Stop button, or the switch is off, it does not start by itself; it starts only when you press Start.']],
-      ['Actions: copy outside this PC', ['Choose a folder (an external disk, a network folder or a cloud folder such as OneDrive). Every backup is copied there automatically; it is checked every 5 minutes.', 'Copy copies the backups that are missing. If the copy fails you are notified. This way the backups survive even if this PC breaks.']],
+      ['Actions: copy outside this PC', ['Choose a folder (an external disk, a network folder or a cloud folder such as OneDrive). Every backup is copied there automatically; it is checked every 5 minutes.', 'Copy copies the backups that are missing. If the copy fails you are notified. This way the backups survive even if this PC breaks.', 'RN Admin: instead of a folder, the backups are sent compressed to the Rogest Network panel every night after the backup and kept there encrypted. Get the key from Rogest Network (RN Admin → the client → HRSystem backups → Create the key), paste it in the card and press Connect. Without internet, the unsent backups go out by themselves when it is back.']],
       ['Actions: phone notifications (ntfy)', ['1) Install the free ntfy app on your phone. 2) Press + and subscribe to a topic name that you choose (long and secret, e.g. hrsystem-shop-k7x2). 3) In Actions press Set the topic and type exactly the same name. 4) Press Send a test. Under "What is notified" choose which kinds of messages arrive: application, addresses, backups, disk, updates, bug reports and the daily report.', 'A notification arrives when: the application was stopped, started or restarted manually; it closed by itself or the database is not working (at once: checked every 10 seconds, 3 times to be sure) or it started by itself; the newest backup is older than 2 days; an address does not open from the internet (at once, checked every 20 seconds); a backup or update fails; an update completes; the copy outside this PC fails; the disk is nearly full; a new bug report arrives from the app. Every message has the company name, the importance (icon and sound) and the time.', 'The daily report arrives at the hour you set (08:00 by default; or as soon as the dashboard is open after that hour): application, database, backup, disk, addresses and version, with "all OK" or what is wrong. You can also send it yourself with "Send the report".', 'The topic name is like a password: do not share it. Messages contain no personal data.']],
       ['Actions: connections', ['GitHub token (read-only) to receive updates, stored encrypted. Cloudflare Tunnel for the public address.']],
       ['Backups', ['The name is Name-Date-Time.sql. Each backup shows the program version that was running when it was made and the OK or Damaged check (a complete file or not).', 'Download, Test, Restore, Open (folder), Delete. Test loads the backup into a temporary database, checks the tables and users and deletes it; your own database is not touched. Restore first makes a backup of the current state, then replaces the database with that backup.', 'A backup holds only the database. The program (code, forms) comes from GitHub and from the versions on this PC.']],
@@ -2608,7 +2677,7 @@ const HELP = {
       ['Akcije: phpMyAdmin', ['Otvori bazu (phpMyAdmin), u Akcije › Baza ili na kartici Baza na Početnoj, otvara bazu programa u phpMyAdmin-u, u novoj kartici: tabele, podaci, SQL upiti, izvoz.', 'Ne kucaš lozinku: dashboard te sam prijavljuje nalogom baze koji koristi program. Link važi jednom i 60 sekundi; radi samo na ovom računaru (127.0.0.1), niko drugi na mreži ne ulazi.', 'PHP i phpMyAdmin se sami instaliraju u pozadini čim se dashboard pokrene (oko 50 MB, sa njihovih zvaničnih sajtova, provereni sa SHA-256) u folder tools instalacije, pa dugme otvara odmah; bez interneta se instaliraju kada pritisneš dugme i koraci se vide u Log-u. Ako se PHP ne pokreće, nedostaje Microsoft Visual C++ Redistributable (x64): instaliraj ga i pokušaj ponovo.', 'Zatvori phpMyAdmin ga zaustavlja; zatvara se i sam posle 30 minuta bez korišćenja i kada se dashboard zaustavi.', 'Pažnja: svaka promena tamo ide direktno u bazu. Napravi backup pre velikih promena.']],
       ['Akcije: keš aplikacije', ['Obriši keš aplikacije, u Akcije › Aplikacija (ili Ctrl+K), kaže svim telefonima i pregledačima da odbace sačuvane fajlove aplikacije i da je dobiju svežu sledeći put kada je otvore. Niko se ne odjavljuje i nijedan podatak se ne dira. Koristi ga kada neko i dalje vidi stari izgled posle ažuriranja. Važi od verzije 1.0.19 programa; njegov red pokazuje kada je poslednji put obrisan.']],
       ['Akcije: pokretanje sa Windows-om i samopokretanje', ['Pokretanje sa Windows-om: koji se delovi pokreću sami kada se računar upali: aplikacija + baza, dashboard, tunel.', 'Kada aplikacija padne sama (ne pomoću Stop) i prekidač aplikacije je uključen, dashboard je ponovo pokreće posle 1 minuta i obaveštava te.', 'Ako je zaustaviš dugmetom Stop, ili je prekidač isključen, ne pokreće se sama; pokreće se samo kada pritisneš Start.']],
-      ['Akcije: kopija van ovog računara', ['Izaberi fasciklu (spoljni disk, mrežna fascikla ili cloud fascikla kao OneDrive). Svaki backup se tamo automatski kopira; proverava se na svakih 5 minuta.', 'Kopiraj kopira backup-e koji nedostaju. Ako kopiranje ne uspe, dobijaš obaveštenje. Tako backup-i ostaju čak i ako se ovaj računar pokvari.']],
+      ['Akcije: kopija van ovog računara', ['Izaberi fasciklu (spoljni disk, mrežna fascikla ili cloud fascikla kao OneDrive). Svaki backup se tamo automatski kopira; proverava se na svakih 5 minuta.', 'Kopiraj kopira backup-e koji nedostaju. Ako kopiranje ne uspe, dobijaš obaveštenje. Tako backup-i ostaju čak i ako se ovaj računar pokvari.', 'RN Admin: umesto fascikle, backup-i se šalju kompresovani na panel Rogest Network svake noći posle backup-a i tamo se čuvaju šifrovani. Ključ se dobija od Rogest Network (RN Admin → klijent → HRSystem backup-i → Kreiraj ključ), nalepi se u karticu i pritisne Poveži. Bez interneta, neposlati backup-i se šalju sami kada se vrati.']],
       ['Akcije: obaveštenja na telefonu (ntfy)', ['1) Instaliraj besplatnu ntfy aplikaciju na telefon. 2) Pritisni + i pretplati se na ime teme koje ti izabereš (dugo i tajno, npr. hrsystem-prodavnica-k7x2). 3) U Akcijama pritisni Postavi temu i upiši potpuno isto ime. 4) Pritisni Pošalji probu. Pod "Šta se šalje" izaberi koje vrste poruka stižu: aplikacija, adrese, backup-i, disk, ažuriranja, prijave grešaka i dnevni izveštaj.', 'Obaveštenje stiže kada: je aplikacija zaustavljena, pokrenuta ili restartovana ručno; se zatvorila sama ili baza ne radi (odmah: proverava se na svakih 10 sekundi, 3 puta radi sigurnosti) ili se pokrenula sama; najnoviji backup je stariji od 2 dana; adresa se ne otvara sa interneta (odmah, proverava se na svakih 20 sekundi); backup ili ažuriranje ne uspe; ažuriranje se završi; kopija van računara ne uspe; disk je skoro pun; stigne nova prijava greške iz aplikacije. Svaka poruka ima ime kompanije, važnost (ikonu i zvuk) i vreme.', 'Dnevni izveštaj stiže u sat koji izabereš (podrazumevano 08:00; ili čim se dashboard otvori posle tog sata): aplikacija, baza, backup, disk, adrese i verzija, sa "sve u redu" ili šta nije u redu. Možeš ga poslati i sam sa "Pošalji izveštaj sada".', 'Ime teme je kao lozinka: ne deli ga. Poruke ne sadrže lične podatke.']],
       ['Akcije: veze', ['GitHub token (samo čitanje) za primanje ažuriranja, čuva se šifrovano. Cloudflare Tunnel za javnu adresu.']],
       ['Backup-i', ['Naziv je Ime-Datum-Vreme.sql. Svaki backup pokazuje verziju programa koja je radila kada je napravljen i proveru OK ili Oštećen (potpuna datoteka ili ne).', 'Preuzmi, Testiraj, Vrati, Otvori (fascikla), Obriši. Testiraj učitava backup u privremenu bazu, proverava tabele i korisnike i briše je; tvoja baza se ne dira. Vrati prvo pravi backup trenutnog stanja, zatim zamenjuje bazu tim backup-om.', 'Backup čuva samo bazu. Program (kod, obrasci) dolazi sa GitHub-a i iz verzija na ovom računaru.']],
@@ -3398,14 +3467,101 @@ function view(s) {
     if (off.last.ok) return ['ok', 'I lidhur', t('Kopja e fundit:') + ' ' + fmtTime(off.last.at) + (off.last.copied ? ' (' + off.last.copied + ' ' + t('të reja') + ')' : ' (' + t('gjithçka ishte e kopjuar') + ')'), ''];
     return ['bad', 'Nuk arrihet', offHelp(off.last.error), off.last.error];
   };
-  const offsiteCard = () => {
-    const [tone, label, text, raw] = offState();
-    return el('div', { class: 'card' }, el('div', { class: 'fold' },
-      el('div', { class: 'fold-head' }, el('span', { class: 'kic ' + (tone === 'mute' ? 'off' : tone) }, icon('folder')),
-        el('div', { class: 'fold-title' }, el('b', {}, 'Kopje jashtë PC-së')), pill(tone, label)),
+  // v2.10.0: two modes in one card, "RN Admin (Rogest Network)" and "Folder / disk". The tab is only the view; the mode changes on the
+  // server when RN Admin is connected (Lidh) or a folder is chosen. A new install opens on RN Admin; a folder install stays on Folder / disk.
+  // The typed key lives in rnUi (outside view()) so a refresh of the page does not wipe it; the server never sends the key back.
+  ICONS.eye = ICONS.eye || 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
+  const rnUi = window.__rnUi || (window.__rnUi = { tab: null, edit: false, draft: '', url: '', show: false, msg: null });
+  const rnOn = off.mode === 'rn' && off.rnTokenSet;
+  const folderBody = () => {
+    if (rnOn) {
+      const use = el('button', { type: 'button', class: 'btn ghost' }, icon('folder'), 'Përdor një folder');
+      use.onclick = async () => { const v = await promptAsync('Shkruaj rrugën e plotë të folderit ku kopjohen backup-et (disk i jashtëm, disk rrjeti ose folder cloud), p.sh. E:\\HRBackup ose \\\\server\\share:' + NL + 'Lidhja me RN Admin hiqet.', off.path); if (v) await offPost({ on: true, path: v.trim() }, 'Folderi u kontrollua dhe u ruajt.'); };
+      return [el('div', { class: 'fold-state', role: 'status' }, el('div', {}, 'Tani backup-et dërgohen te RN Admin. Nëse zgjedh një folder, lidhja me RN Admin hiqet.')), el('div', { class: 'fold-actions' }, use)];
+    }
+    const [tone, , text, raw] = offState();
+    return [
       off.path ? el('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' }, el('code', { class: 'fold-path', title: 'Rruga e plotë' }, off.path), offCopyPath) : el('div', { class: 'fold-path none' }, 'Asnjë folder i zgjedhur.'),
       el('div', { class: 'fold-state ' + (tone === 'mute' ? '' : tone), role: tone === 'bad' ? 'alert' : 'status' }, el('div', {}, el('div', {}, text), raw ? el('div', { class: 'fold-note mono' }, raw) : '')),
-      el('div', { class: 'fold-actions' }, offPick, offNow, offLink, offDrop)));
+      el('div', { class: 'fold-actions' }, offPick, offNow, offLink, offDrop),
+      el('div', { class: 'fold-note' }, 'Dashboard-i nuk shfleton disqet: ti ngjit rrugën e plotë dhe ai e provon duke shkruar një skedar të vogël aty.')];
+  };
+  const rnState = () => {
+    const l = off.last;
+    if (off.rnBlocked) return ['bad', 'Gabim', 'Çelësi i gabuar ose i rigjeneruar. Vendos çelësin e ri.'];
+    if (!l) return ['warn', 'I lidhur', 'Ende pa dërgim. Backup-et dërgohen pas pak minutash ose me "Dërgo tani".'];
+    const when = t('Kopja e fundit te RN Admin:') + ' ' + fmtTime(l.at) + ' · ';
+    if (l.error) return ['bad', 'Gabim', when + l.error];
+    const n = l.uploaded ? l.uploaded + ' ' + t('backup u dërguan') : t('asgjë e re për të dërguar');
+    return [l.warnings && l.warnings.length ? 'warn' : 'ok', 'I lidhur', when + n + (l.warnings && l.warnings.length ? ' · ' + l.warnings[0] : '')];
+  };
+  const rnBody = (rerender) => {
+    const msg = rnUi.msg ? el('div', { class: 'fold-state ' + (rnUi.msg.ok ? 'ok' : 'bad'), role: rnUi.msg.ok ? 'status' : 'alert' }, el('div', {}, rnUi.msg.text)) : '';
+    if (rnOn && !rnUi.edit) {
+      const [tone, , text] = rnState();
+      const send = el('button', { type: 'button', class: 'btn' }, icon('cloud'), 'Dërgo tani');
+      send.disabled = off.rnBlocked;
+      send.onclick = async () => {
+        rnUi.msg = null;
+        try { const r = await post('offsite-sync'); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gabim'); toast(j.uploaded ? j.uploaded + ' ' + t('backup u dërguan') : t('asgjë e re për të dërguar')); }
+        catch (e) { toast('GABIM: ' + e.message, true); }
+        await load();
+      };
+      const change = el('button', { type: 'button', class: 'btn ghost' }, icon('key'), 'Ndrysho çelësin');
+      change.onclick = () => { rnUi.edit = true; rnUi.msg = null; rerender(); };
+      const drop = el('button', { type: 'button', class: 'btn danger' }, 'Hiq lidhjen');
+      drop.onclick = async () => { if (await confirmAsync('Heq lidhjen me RN Admin?' + NL + 'Backup-et që janë dërguar mbeten te RN Admin. Më pas backup-et ruhen vetëm në këtë PC.')) { rnUi.msg = null; await offPost({ mode: 'rn', disconnect: true }, 'Lidhja me RN Admin u hoq.'); } };
+      return [
+        el('div', { class: 'fold-path none', style: 'border-style:solid;font-family:var(--font);color:var(--text)' }, t('I lidhur me:') + ' ' + (off.rnClient || 'RN Admin') + ' · ' + t('çelësi …') + off.rnTokenTail),
+        el('div', { class: 'fold-state ' + tone, role: tone === 'bad' ? 'alert' : 'status' }, el('div', {}, el('div', {}, text), el('div', { class: 'fold-note' }, off.rnKeep ? t('Ruhen') + ' ' + off.rnKeep + ' ' + t('të fundit') : 'Ruhen të gjitha'))),
+        msg,
+        el('div', { class: 'fold-note' }, 'Backup-et dërgohen të kompresuara te paneli i Rogest Network çdo natë pas backup-it dhe ruhen atje të enkriptuara, sipas muajve.'),
+        el('div', { class: 'fold-actions' }, send, change, drop)];
+    }
+    const keyIn = el('input', { type: rnUi.show ? 'text' : 'password', class: 'rn-in', id: 'rn-key', placeholder: 'rnb_…', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Çelësi nga RN Admin' });
+    keyIn.value = rnUi.draft; keyIn.oninput = () => { rnUi.draft = keyIn.value; };
+    const eye = el('button', { type: 'button', class: 'iconbtn rn-eye', title: rnUi.show ? 'Fshih çelësin' : 'Shfaq çelësin', 'aria-label': rnUi.show ? 'Fshih çelësin' : 'Shfaq çelësin', 'aria-pressed': rnUi.show ? 'true' : 'false' }, icon('eye'));
+    eye.onclick = () => { rnUi.show = !rnUi.show; keyIn.type = rnUi.show ? 'text' : 'password'; eye.setAttribute('aria-pressed', rnUi.show ? 'true' : 'false'); const l = t(rnUi.show ? 'Fshih çelësin' : 'Shfaq çelësin'); eye.title = l; eye.setAttribute('aria-label', l); };
+    const urlIn = el('input', { type: 'url', class: 'rn-in', id: 'rn-url', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Adresa' });
+    urlIn.value = rnUi.url || off.rnUrl || 'https://admin.rogestnetwork.com/'; urlIn.oninput = () => { rnUi.url = urlIn.value; };
+    const connect = el('button', { type: 'button', class: 'btn' }, icon('plug'), 'Lidh');
+    connect.onclick = async () => {
+      rnUi.msg = null;
+      try {
+        const r = await postJson('offsite', { mode: 'rn', rnToken: keyIn.value.trim(), rnUrl: urlIn.value.trim() }); const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Gabim');
+        rnUi.msg = { ok: true, text: t('U lidh me:') + ' ' + (j.rnClient || 'RN Admin') }; rnUi.edit = false; rnUi.draft = ''; rnUi.url = ''; rnUi.show = false;
+        toast(rnUi.msg.text); await load();
+      } catch (e) { rnUi.msg = { ok: false, text: t(e.message) }; rerender(); }
+    };
+    const cancel = el('button', { type: 'button', class: 'btn ghost' }, 'Anulo');
+    cancel.onclick = () => { rnUi.edit = false; rnUi.draft = ''; rnUi.msg = null; rerender(); };
+    return [
+      el('label', { class: 'rn-lbl', for: 'rn-key' }, 'Çelësi nga RN Admin'),
+      el('div', { class: 'row', style: 'flex-wrap:nowrap;gap:6px' }, keyIn, eye),
+      (() => { const d = el('details', { class: 'rn-more' }, el('summary', {}, 'Më shumë'), el('label', { class: 'rn-lbl', for: 'rn-url' }, 'Adresa'), urlIn); d.open = !!rnUi.more; d.ontoggle = () => { rnUi.more = d.open; }; return d; })(),
+      msg,
+      el('div', { class: 'fold-actions' }, connect, rnOn ? cancel : ''),
+      el('div', { class: 'fold-note' }, 'Çelësin e merrni nga Rogest Network (RN Admin → klienti → Backup-et e HRSystem → Krijo çelësin).'),
+      off.mode !== 'rn' && off.path ? el('div', { class: 'fold-note' }, 'Kur lidhet RN Admin, kopja te folderi ndalon.') : ''];
+  };
+  const offsiteCard = () => {
+    const box = el('div', { class: 'fold' });
+    const render = () => {
+      const tab = rnUi.tab || (off.mode === 'rn' || !off.path ? 'rn' : 'folder');
+      let tone, label;
+      if (off.mode === 'rn' && off.rnTokenSet) { [tone, label] = rnState(); }
+      else if (tab === 'rn' || off.mode === 'rn') { tone = 'mute'; label = 'Pa lidhje'; }
+      else { [tone, label] = offState(); }
+      const seg = (id, text) => { const b = el('button', { type: 'button', role: 'tab', class: 'rn-segb', 'aria-selected': tab === id ? 'true' : 'false' }, text); b.onclick = () => { rnUi.tab = id; rnUi.msg = null; render(); }; return b; };
+      box.replaceChildren(
+        el('div', { class: 'fold-head' }, el('span', { class: 'kic ' + (tone === 'mute' ? 'off' : tone) }, icon(tab === 'rn' ? 'cloud' : 'folder')),
+          el('div', { class: 'fold-title' }, el('b', {}, 'Kopje jashtë PC-së'), el('span', {}, tab === 'rn' ? 'Paneli RN Admin i Rogest Network, i enkriptuar.' : 'Disk i jashtëm, disk rrjeti, folder rrjeti ose folder cloud.')), pill(tone, label)),
+        el('div', { class: 'rn-seg', role: 'tablist', 'aria-label': 'Mënyra e kopjes' }, seg('rn', 'RN Admin (Rogest Network)'), seg('folder', 'Folder / disk')),
+        ...(tab === 'rn' ? rnBody(render) : folderBody()));
+    };
+    render();
+    return el('div', { class: 'card' }, box);
   };
   // The programs the system runs on: Node.js and cloudflared. Versions are read from this PC (the newest from the internet, cached on the server);
   // an update asks twice and runs as a job (its steps are in Log-u).
@@ -3524,7 +3680,7 @@ function view(s) {
           srow('box', '', 'Backup', s.backups[0] ? fmtTime(s.backups[0].time) : '', backupBtn),
           srow('disk', '', 'Eksporto SQL', '', exportBtn),
           srow('db', '', 'phpMyAdmin', pm.installing || pm.running ? pmaHint : pm.installed ? 'phpMyAdmin ' + pm.version + ' · PHP ' + pm.php : '', pmaBtn, pm.running ? pmaStopBtn : ''),
-          srow('folder', '', 'Kopje jashtë PC-së', off.path || '', offGo)], '', 'g-green'),
+          srow('folder', '', 'Kopje jashtë PC-së', off.mode === 'rn' && off.rnTokenSet ? 'RN Admin (' + (off.rnClient || 'Rogest Network') + ')' : off.path || '', offGo)], '', 'g-green'),
         sgroup('Automatik', [
           srow('clock', '', 'Ora', '', abHour),
           srow('list', '', 'Mbaj', '', abKeep),

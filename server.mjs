@@ -123,6 +123,7 @@ const history = new Map(); // instance id -> last speed samples (ms, 0 = down)
 
 // Only what runs on THIS PC (owner, 2026-10-21): the folders listed in the config that exist here, plus the standard install
 // C:\HRSystem when it is found. Other computers are not shown.
+const brandNames = new Map(); // install root (lower case) -> the company's name from the program (learnBrand)
 function instances() {
   // The list file is optional: an installation needs none (C:\HRSystem is found by itself); a missing or broken file means an empty list.
   let configured = [];
@@ -141,10 +142,31 @@ function instances() {
   return listed.map((i) => {
     let env = {};
     try { env = readEnv(path.join(i.root, '.env')); } catch { /* no .env */ }
-    return { ...i, url: i.url || env.APP_ORIGIN || '', local: `http://127.0.0.1:${env.PORT || 3000}` };
+    // The company's own name, as the program has it (its legal firm name, else the program's name): learned from the app (learnBrand).
+    const brand = configured.some((c) => c.root === i.root && c.name) ? null : brandNames.get(String(i.root).toLowerCase());
+    return { ...i, name: brand || i.name, url: i.url || env.APP_ORIGIN || '', local: `http://127.0.0.1:${env.PORT || 3000}` };
   });
 }
 const find = (id) => instances().find((i) => i.id === id);
+
+// The name an installation is shown with comes from the program itself (GET /api/branding of the app on this PC): the firm's legal
+// name ("<Kompania> SHPK") when it is set in the program, else the program's name ("<Kompania>.HR"); while the app does not answer,
+// the name of update.json stays. Asked shortly after the start and every 10 minutes.
+const DEFAULT_BRAND = 'HRSystem';
+async function learnBrand(inst) {
+  try {
+    const r = await fetch(inst.local + '/api/branding', { signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return;
+    const j = await r.json();
+    const firm = String(j?.companyName || '').trim();
+    const program = String(j?.name || '').trim();
+    const name = firm || (program && program !== DEFAULT_BRAND ? program : '');
+    if (name) brandNames.set(String(inst.root).toLowerCase(), name.slice(0, 80));
+  } catch { /* the app is not running: keep the name we have */ }
+}
+const learnBrands = () => { for (const inst of instances()) if (inst.root && inst.local) learnBrand(inst); };
+setTimeout(learnBrands, 5000).unref();
+setInterval(learnBrands, 10 * 60000).unref();
 // update.json of an install folder ({} when missing or unreadable; a BOM written by PowerShell is ignored).
 function readUpdateJson(root) {
   try { return JSON.parse(fs.readFileSync(path.join(root, 'update.json'), 'utf8').replace(/^\uFEFF/, '')) || {}; } catch { return {}; }
@@ -2234,8 +2256,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.0.2';
+const DASH_VERSION = '3.0.3';
 const DASH_NOTES = [
+  { version: '3.0.3', date: '2026-12-21', notes: [
+    'Emri i instalimit (menuja, njoftimet në telefon) merret nga vetë programi: emri i firmës, ose emri i programit kur firma nuk është vendosur.',
+  ] },
   { version: '3.0.2', date: '2026-12-21', notes: [
     'Programi vjen tani nga një repo e vetme, HRSystem: një instalim që ndiqte një repo të vjetër kalon vetë te ajo, me emrin e kompanisë së vet.',
     'Versionet e vjetra 2.1.1 deri 2.3.5 numërohen tani si 2.0.3 deri 2.0.9, që versioni i ri 2.1.0 të instalohet normalisht.',

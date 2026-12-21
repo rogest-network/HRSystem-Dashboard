@@ -1587,6 +1587,110 @@
   @media (prefers-reduced-motion: reduce) { .jobt { animation:none; } .jobt.leaving { transition:none; } }
   html.a11y-motion .jobt { animation:none; }
   @media (forced-colors: active) { .jobt { border:1px solid CanvasText; } }
+
+  /* ===== 2.9.0 refined look (settings-style). Grouped lists: a small heading above a rounded group; rows with a coloured icon tile,
+     a title and one quiet line, controls on the right; inset hairlines between rows; one strong button per group, the rest soft. ===== */
+  .scols { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 24px; align-items:start; }
+  .scol { min-width:0; }
+  .sgroup { margin:0 0 24px; min-width:0; }
+  .sgroup-h { margin:0 4px 8px !important; font-size:13px !important; font-weight:600 !important; letter-spacing:-.005em !important; text-transform:none !important; color:var(--muted) !important; font-family:inherit !important; }
+  .sgroup-c { background:var(--card-solid, var(--card)); border:1px solid var(--card-edge, var(--line)); border-radius:14px; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+  .sgroup-f { margin:8px 4px 0; font-size:12px; line-height:1.5; color:var(--muted); }
+  .srow { position:relative; display:flex; align-items:center; gap:14px; min-height:58px; padding:11px 16px; }
+  .srow + .srow::before { content:''; position:absolute; top:0; left:62px; right:0; border-top:1px solid var(--line); }
+  .sico { width:32px; height:32px; flex:none; display:grid; place-items:center; border-radius:8px; color:#fff; background:#64748B; }
+  .sico svg { width:17px; height:17px; }
+  .g-blue .sico { background:#2563EB; } .g-green .sico { background:#16A34A; } .g-orange .sico { background:#EA580C; } .g-gray .sico { background:#64748B; }
+  .g-indigo .sico { background:#4F46E5; } .g-teal .sico { background:#0D9488; } .g-red .sico { background:#E11D48; } .g-danger .sico { background:#DC2626; }
+  .srow.hot .sico { background:#EA580C; } .srow.warn .sico { background:#D97706; }
+  .srow-t { flex:1 1 auto; min-width:0; }
+  .srow-t b { display:block; font-size:14px; font-weight:600; line-height:1.3; color:var(--text); }
+  .srow-t span { display:block; margin-top:2px; font-size:12.5px; line-height:1.45; color:var(--muted); overflow-wrap:anywhere; }
+  .srow-c { flex:0 1 auto; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-left:auto; }
+  .srow-c .btn { white-space:nowrap; }
+  .srow-c select, .srow-c input[type=time], .srow-c input[type=datetime-local] { font:inherit; font-size:13px; height:32px; padding:0 10px; border-radius:8px; border:1px solid var(--line); background:var(--soft); color:var(--text); }
+  .srow-sw { flex-wrap:wrap; gap:10px 20px; padding-left:62px; min-height:0; }
+  .srow-sw .sw { font-size:13px; }
+  .srow-btns { justify-content:flex-end; gap:8px; min-height:0; padding:10px 16px; }
+  .sw.swc { gap:0; }
+  .sgroup-c > .skel, .sgroup-c > .empty { margin:14px 16px; }
+  .g-danger .sgroup-h { color:var(--bad) !important; }
+  .g-danger .sgroup-c { border-color:color-mix(in srgb, var(--bad) 28%, var(--line)); }
+  /* soft secondary buttons inside rows (Glass and Minimale): no frame, a quiet fill; the strong one stays the accent */
+  :root[data-look="glass"] .main .sgroup-c button.btn.ghost, :root[data-look="glass"] .main .card button.btn.ghost {
+    background:var(--soft) !important; border-color:transparent !important; box-shadow:none !important; color:var(--text); }
+  @media (hover:hover) and (pointer:fine) {
+    :root[data-look="glass"] .main .sgroup-c button.btn.ghost:not(:disabled):hover, :root[data-look="glass"] .main .card button.btn.ghost:not(:disabled):hover {
+      background:color-mix(in srgb, var(--text) 9%, var(--soft)) !important; } }
+  :root[data-look="glass"] .srow-c button.btn.danger { background:transparent !important; border-color:transparent !important; color:var(--bad) !important; box-shadow:none !important; }
+  :root[data-look="glass"] .g-danger .srow-c button.btn { background:color-mix(in srgb, var(--bad) 9%, transparent) !important; border-color:transparent !important; color:var(--bad) !important; }
+  :root[data-look="glass"] .srow-c button.btn:disabled { opacity:.55; }
+  /* segmented control (Stop · Start · Restart) */
+  .seg { display:inline-flex; padding:2px; gap:2px; border-radius:9px; background:var(--soft); border:1px solid var(--line); }
+  :root[data-look] .seg .btn { height:28px; padding:0 12px; border:0 !important; background:transparent !important; box-shadow:none !important; color:var(--text); border-radius:7px; }
+  @media (hover:hover) and (pointer:fine) { :root[data-look] .seg .btn:not(:disabled):hover { background:var(--card-solid, var(--card)) !important; box-shadow:0 1px 2px rgba(15,23,42,.08) !important; } }
+  :root[data-look] .seg .btn:disabled { opacity:.45; }
+  @media (max-width:1020px) { .scols { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:640px) {
+    .srow { flex-wrap:wrap; row-gap:10px; padding:12px 14px; }
+    .srow + .srow::before { left:60px; }
+    .srow-t { flex:1 1 calc(100% - 46px); }
+    .srow-c { flex:1 1 100%; justify-content:flex-start; margin-left:46px; }
+    .srow:has(> .srow-c > .swc:only-child) { flex-wrap:nowrap; }
+    .srow:has(> .srow-c > .swc:only-child) > .srow-t { flex:1 1 0; }
+    .srow-c:has(> .swc:only-child) { flex:0 0 auto; margin-left:auto; }
+    .srow-sw { padding-left:60px; }
+    .sgroup { margin-bottom:20px; }
+  }
+  @media (forced-colors: active) { .sico { forced-color-adjust:none; border:1px solid CanvasText; } .sgroup-c { border:1px solid CanvasText; } }
+
+  /* the same language over every page (Glass and Minimale; Premium and Klasike keep their own) */
+  :root[data-look="glass"] .main .card { border-radius:14px; }
+  :root[data-look="glass"] .top h1 { letter-spacing:-.022em; }
+  :root[data-look="glass"] .act { gap:0; }
+  :root[data-look="glass"] .act .item { background:transparent !important; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important; padding:12px 0 !important; }
+  :root[data-look="glass"] .act .item:first-child { border-top:0 !important; padding-top:2px !important; }
+  :root[data-look="glass"] .act .item:last-child { padding-bottom:0 !important; }
+  :root[data-look="glass"] .act .item b { font-size:14px; font-weight:550; }
+  :root[data-look="glass"] .dlg { border-radius:16px; }
+  :root[data-look="glass"] .jobt { border-radius:14px; }
+
+  /* Kryesore: the four figures as a compact row of small tiles (icon, label, value, one short line, a thin bar or line) */
+  :root[data-look="glass"] .gkpis { grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:12px; margin-bottom:16px; }
+  :root[data-look="glass"] .gkpis .card.gk { padding:14px 16px !important; gap:4px; min-height:0; }
+  :root[data-look="glass"] .gkpis .gk-h { gap:8px; margin:0 0 2px; flex-wrap:nowrap; }
+  :root[data-look="glass"] .gkpis .gtile { width:28px; height:28px; border-radius:8px; }
+  :root[data-look="glass"] .gkpis .gtile svg { width:15px; height:15px; }
+  :root[data-look="glass"] .gkpis .gk-l { font-size:12.5px; font-weight:600; color:var(--muted); line-height:1.25; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :root[data-look="glass"] .gkpis .gk-v { font-size:20px; gap:4px 8px; line-height:1.2; }
+  :root[data-look="glass"] .gkpis .gk-v .pill { font-size:11px; }
+  :root[data-look="glass"] .gkpis .gk-s, :root[data-look="glass"] .gkpis .glegend, :root[data-look="glass"] .gkpis .gio-t { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  :root[data-look="glass"] .gkpis .glegend, :root[data-look="glass"] .gkpis .gsplit { display:flex; flex-wrap:nowrap; gap:10px; overflow:hidden; }
+  :root[data-look="glass"] .gkpis .gsplit { font-size:12px; white-space:nowrap; }
+  :root[data-look="glass"] .gkpis .gbars { height:16px; padding-top:4px; gap:2px; }
+  :root[data-look="glass"] .gkpis .gaxis { display:none; }
+  :root[data-look="glass"] .gkpis .gbar { height:4px; margin-top:auto; }
+  :root[data-look="glass"] .gkpis .gio { flex-wrap:nowrap; align-items:center; gap:8px; }
+  :root[data-look="glass"] .gkpis .gio-t { display:flex; gap:8px; }
+  :root[data-look="glass"] .gkpis .gio-t small { display:none; }
+  :root[data-look="glass"] .gkpis .garea { height:16px; min-width:40px; }
+  :root[data-look="glass"] .gcards3 { gap:12px; margin-bottom:12px; }
+  :root[data-look="glass"] .gcards3 .card.gc { padding:16px 18px !important; }
+  :root[data-look="glass"] .gcards3 .gk-h { gap:10px; margin-bottom:6px; }
+  :root[data-look="glass"] .gcards3 .gk-h .gk-l { font-size:14px; font-weight:600; }
+  :root[data-look="glass"] .gcards3 .gtile { width:30px; height:30px; border-radius:8px; }
+  :root[data-look="glass"] .gcards3 .gtile svg { width:16px; height:16px; }
+  :root[data-look="glass"] .gcards3 .glrow .gtile { width:30px; height:30px; border-radius:8px; }
+  :root[data-look="glass"] .gcards3 .gver { font-size:26px; }
+  :root[data-look="glass"] .gcards3 .gact { margin-top:12px; }
+  :root[data-look="glass"] .main .banner { border-radius:14px; }
+  @media (max-width:900px) { :root[data-look="glass"] .gkpis { grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:10px; } }
+  @media (max-width:640px) {
+    :root[data-look="glass"] .gkpis .glegend, :root[data-look="glass"] .gkpis .gio, :root[data-look="glass"] .gkpis .gbars, :root[data-look="glass"] .gkpis .gbar { display:none !important; }
+    :root[data-look="glass"] .gkpis .gk-s { display:block !important; }
+    :root[data-look="glass"] .gkpis .gk-v { font-size:18px; }
+    :root[data-look="glass"] .gkpis .gk-v .pill { font-size:10.5px; }
+  }
 </style>
 </head>
 <body>
@@ -2223,6 +2327,7 @@ const TR_LIST = [
   ["Vendndodhja u rregullua: një rresht për çdo folder, me rrugën e plotë, gjendjen dhe butonat Kopjo dhe Hap.", "Location is redone: one row per folder, with the full path, the state and the Copy and Open buttons.", "Lokacija je preuređena: jedan red po fascikli, sa punom putanjom, stanjem i dugmadima Kopiraj i Otvori."],
   ["Rezultati i një veprimi (përditësim, tunel) del si kartë e vogël poshtë djathtas, jo më si shirit sipër faqes; mbetet te këmbana.", "The result of an action (update, tunnel) shows as a small card at the bottom right, no longer as a bar on top of the page; it stays in the bell.", "Rezultat radnje (ažuriranje, tunel) prikazuje se kao mala kartica dole desno, a ne više kao traka na vrhu stranice; ostaje u zvonu."],
   ["Pamje më e rregullt në çdo faqe: titujt, kartat dhe butonat të rreshtuar njësoj.", "A tidier look on every page: titles, cards and buttons lined up the same way.", "Uredniji izgled na svakoj stranici: naslovi, kartice i dugmad poravnati na isti način."],
+  ["Pamje e re, më e pastër dhe moderne: Veprime si lista në grupe me ikona me ngjyrë, butona më të qetë, zona e rrezikut veçmas; katër shifrat te Kryesore si pllaka të vogla në një rresht.", "A new, cleaner and modern look: Actions as grouped lists with coloured icons, quieter buttons and the danger zone apart; the four figures on Home as small tiles in one row.", "Novi, čistiji i moderniji izgled: Akcije kao grupisane liste sa ikonama u boji, mirnija dugmad i opasna zona posebno; četiri broja na Početnoj kao male pločice u jednom redu."],
   /* v2.7.0: new logo and brand colours, the page Regjistrat, the Kontrollo menu */
   ["Node.js dhe cloudflared përditësohen vetë deri në fund: versioni i ri shkarkohet dhe instalohet automatikisht në orën e caktuar (mund ta fikësh te Programet e sistemit).","Node.js and cloudflared update themselves all the way: a new version is downloaded and installed automatically at the set hour (you can switch it off in System programs).","Node.js i cloudflared se ažuriraju sami do kraja: nova verzija se preuzima i instalira automatski u zadato vreme (možeš to isključiti u Sistemskim programima)."], ["Ngjyrat e paracaktuara janë ato të programit: blu e errët dhe e bardhë (pa portokalli), në temë të çelët dhe të errët; logo me të njëjtat ngjyra.", "The default colours are the program's: dark blue and white (no orange), in the light and the dark theme; the logo in the same colours.", "Podrazumevane boje su boje programa: tamnoplava i bela (bez narandžaste), u svetloj i tamnoj temi; logo u istim bojama."],
   ["Programi i zgjedhur gjatë instalimit mbetet i mbyllur: përditësimet merren gjithmonë nga i njëjti program, edhe kur tokeni GitHub arrin disa programe.", "The program chosen during installation stays locked: updates always come from the same program, even when the GitHub token reaches several programs.", "Program izabran tokom instalacije ostaje zaključan: ažuriranja uvek dolaze iz istog programa, čak i kada GitHub token dopire do više programa."],
@@ -3197,15 +3302,18 @@ function view(s) {
   const abSave = async (on, upd) => { if (await call('auto-backup', '&backup=' + (on ? 1 : 0) + '&hour=' + abHour.value + '&keep=' + abKeep.value + '&update=' + ((upd === undefined ? ab.updateToo : upd) ? 1 : 0), 'U ruajt.')) load(); };
   abHour.onchange = () => abSave(ab.on); abKeep.onchange = () => abSave(ab.on);
   const sw = (label, on, onChange) => { const input = el('input', { type: 'checkbox' }); input.checked = !!on; input.onchange = () => onChange(input.checked); return el('label', { class: 'sw' }, input, el('i'), label); };
+  // 2.9.0 settings-style groups (Veprime): a small heading above a rounded group of rows; each row = a small tile icon, the title with one line
+  // under it, its controls on the right (under the text on a phone). swc = a switch whose words are the row's title (its aria-label).
+  const srow = (ic, tone, title, text, ...controls) => el('div', { class: 'srow' + (tone ? ' ' + tone : '') }, el('span', { class: 'sico', 'aria-hidden': 'true' }, icon(ic)),
+    el('div', { class: 'srow-t' }, el('b', {}, title), text && (!Array.isArray(text) || text.length) ? el('span', {}, text) : ''), controls.some(Boolean) ? el('div', { class: 'srow-c' }, ...controls.filter(Boolean)) : '');
+  const sgroup = (title, rows, foot, cls) => el('section', { class: 'sgroup' + (cls ? ' ' + cls : '') }, title ? el('h2', { class: 'sgroup-h' }, title) : '', el('div', { class: 'sgroup-c' }, ...rows.filter(Boolean)), foot ? el('p', { class: 'sgroup-f' }, foot) : '');
+  const swc = (label, on, onChange) => { const input = el('input', { type: 'checkbox', 'aria-label': label }); input.checked = !!on; input.onchange = () => onChange(input.checked); return el('label', { class: 'sw swc' }, input, el('i')); };
   // Start with Windows: one switch per part, and all at once.
   const asList = (s.autostart || []).filter((x) => x.exists);
   const asSet = async (item, on) => { const j = await call('autostart', '&item=' + item + '&on=' + (on ? 1 : 0), 'U ruajt.'); if (j) load(); };
-  const asRows = asList.map((x) => sw(x.label, x.on, (v) => asSet(x.key, v)));
   const asAllOn = el('button', { type: 'button', class: 'btn ghost sm' }, 'Aktivizo të gjitha'); asAllOn.onclick = () => asSet('all', true);
   const asAllOff = el('button', { type: 'button', class: 'btn ghost sm' }, 'Ndalo të gjitha');
   asAllOff.onclick = async () => { if (await confirmAsync('Ndaloj nisjen automatike të të gjitha? Pas rinisjes asgjë nuk niset vetë.')) asSet('all', false); };
-  const abSwBackup = sw('Backup i databazës', ab.on, (v) => abSave(v, undefined));
-  const abSwUpdate = sw('Përditëso programin', ab.updateToo, (v) => abSave(ab.on, v));
   const abLast = !ab.last ? 'Ende nuk ka ekzekutim.' : 'Hera e fundit: ' + ab.last.date + ' · ' + ({ ok: 'backup u ruajt', update_started: 'përditësimi filloi', update_ok: 'përditësim i kryer (me backup)', update_error: 'përditësimi dështoi (shiko Log-un)' }[ab.last.result] || ab.last.result) + (ab.last.name && ab.last.result === 'ok' ? ' ' + ab.last.name : '');
   const backupBtn = el('button', { type: 'button', class: 'btn ghost' }, 'Backup');
   backupBtn.disabled = busy;
@@ -3306,13 +3414,13 @@ function view(s) {
   // The programs the system runs on: Node.js and cloudflared. Versions are read from this PC (the newest from the internet, cached on the server);
   // an update asks twice and runs as a job (its steps are in Log-u).
   const toolsCard = () => {
-    const box = el('div', { class: 'act' }, el('div', { class: 'skel', role: 'status', 'aria-label': 'Po lexohet...' }, el('i'), el('i'), el('i')));
+    const box = el('div', { class: 'sgroup-c' }, el('div', { class: 'skel', role: 'status', 'aria-label': 'Po lexohet...' }, el('i'), el('i'), el('i')));
     // The coming 02:00 as the default time of an installation (a local time for <input type="datetime-local">).
     const localValue = (ms) => { const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); };
     let autoHour = 2; // the owner's hour for the automatic installation (02:00 until he changes it)
     const nextNight = () => { const d = new Date(); d.setHours(autoHour, 0, 0, 0); if (d.getTime() < Date.now() + 600000) d.setDate(d.getDate() + 1); return d.getTime(); };
     const fill = () => fetch('/api/tools?id=' + encodeURIComponent(s.id)).then((r) => r.json()).then((j) => {
-      const row = (label, what, t, warn, note) => {
+      const row = (ic, label, what, t, warn, note) => {
         const plan = t.plan;
         const sure = async (what2) => (await confirmAsync('Përditësoj këtë program?' + NL + label + ': ' + t.installed + ' → ' + (plan ? plan.version : t.latest) + NL + warn)) && (await confirmAsync('A je i sigurt? Instalimi niset menjëherë; hapat shihen te Log-u.'));
         const buttons = [];
@@ -3336,24 +3444,26 @@ function view(s) {
         const hint = !t.installed ? 'Nuk u gjet në këtë kompjuter.'
           : plan ? 'Instaluar: ' + t.installed + ' · U shkarkua ' + plan.version + ' · ' + (plan.at ? 'Instalimi: ' + fmtTime(plan.at, true) : 'pa kohë të caktuar')
           : 'Instaluar: ' + t.installed + (t.latest ? ' · e fundit: ' + t.latest : '') + (t.error ? ' · ' + t.error : '') + (note ? ' · ' + note : '');
-        return item(label, hint, ...buttons);
+        return srow(ic, '', label, hint, ...buttons);
       };
       autoHour = j.auto.hour;
       const nodeMajor = (v) => String(v || '').split('.')[0];
       const nodeNote = j.node.ltsLatest && j.node.installed && nodeMajor(j.node.ltsLatest) !== nodeMajor(j.node.installed) ? 'Ka një LTS më të ri (' + j.node.ltsLatest + '): nuk ndryshohet vetë.' : '';
       const hourStr = String(j.auto.hour).padStart(2, '0') + ':00';
       const post = async (body) => { try { const r = await fetch('/api/tool-auto?id=' + encodeURIComponent(s.id) + body, { method: 'POST', headers: { 'X-Manager-Key': KEY } }); if (!r.ok) throw new Error('Gabim'); toast('U ruajt.'); fill(); } catch (e) { toast('GABIM: ' + e.message, true); } };
-      const swDl = sw('Shkarko vetë versionet e reja', j.auto.download, (v) => post('&download=' + (v ? 1 : 0) + '&install=' + (j.auto.install ? 1 : 0) + '&hour=' + j.auto.hour));
-      const swIn = sw('Instalo vetë pas shkarkimit, në orën', j.auto.install, (v) => post('&download=' + (j.auto.download ? 1 : 0) + '&install=' + (v ? 1 : 0) + '&hour=' + j.auto.hour));
+      const swDl = swc('Shkarko vetë versionet e reja', j.auto.download, (v) => post('&download=' + (v ? 1 : 0) + '&install=' + (j.auto.install ? 1 : 0) + '&hour=' + j.auto.hour));
+      const swIn = swc('Instalo vetë pas shkarkimit, në orën', j.auto.install, (v) => post('&download=' + (j.auto.download ? 1 : 0) + '&install=' + (v ? 1 : 0) + '&hour=' + j.auto.hour));
       const hourIn = el('input', { type: 'time', value: hourStr, step: '3600', 'aria-label': 'Ora e instalimit automatik' });
       hourIn.onchange = () => { const hh = parseInt((hourIn.value || '').split(':')[0], 10); if (Number.isInteger(hh)) post('&download=' + (j.auto.download ? 1 : 0) + '&install=' + (j.auto.install ? 1 : 0) + '&hour=' + hh); };
       box.replaceChildren(
-        row('Node.js', 'node', j.node, 'Aplikacioni ndalet për pak çaste dhe ndizet përsëri. Node.js i ri hyn plotësisht në fuqi pas rinisjes së kompjuterit.', nodeNote),
-        row('Cloudflare Tunnel (cloudflared)', 'cloudflared', j.cloudflared, 'Tuneli ndalet për pak çaste: aplikacioni nuk hapet nga interneti derisa të ndizet përsëri.', ''),
-        el('div', { class: 'item' }, el('div', { class: 'sched' }, el('div', {}, el('b', {}, 'Automatik'), el('span', {}, 'Shkarkimi vetë nuk ndryshon asgjë në kompjuter. Instalimi vetë bëhet vetëm kur e ndez këtu.')), el('div', { class: 'line' }, swDl), el('div', { class: 'line' }, swIn, hourIn))));
+        row('cpu', 'Node.js', 'node', j.node, 'Aplikacioni ndalet për pak çaste dhe ndizet përsëri. Node.js i ri hyn plotësisht në fuqi pas rinisjes së kompjuterit.', nodeNote),
+        row('cloud', 'Cloudflare Tunnel (cloudflared)', 'cloudflared', j.cloudflared, 'Tuneli ndalet për pak çaste: aplikacioni nuk hapet nga interneti derisa të ndizet përsëri.', ''),
+        srow('refresh', '', 'Shkarko vetë versionet e reja', 'Shkarkimi vetë nuk ndryshon asgjë në kompjuter. Instalimi vetë bëhet vetëm kur e ndez këtu.', swDl),
+        srow('clock', '', 'Instalo vetë pas shkarkimit, në orën', '', hourIn, swIn));
     }).catch(() => box.replaceChildren(el('div', { class: 'empty' }, 'Nuk u lexuan versionet.')));
     fill();
-    return el('div', { class: 'card' }, el('h2', {}, 'Programet e sistemit'), el('p', { class: 'desc' }, 'Node.js ndez aplikacionin; cloudflared ndez tunelin. Shkarkimi dhe instalimi janë dy hapa: shkarkon tani dhe e instalon kur të duash (një kohë që e cakton ti, p.sh. natën).'), box);
+    return el('section', { class: 'sgroup g-teal' }, el('h2', { class: 'sgroup-h' }, 'Programet e sistemit'), box,
+      el('p', { class: 'sgroup-f' }, 'Node.js ndez aplikacionin; cloudflared ndez tunelin. Shkarkimi dhe instalimi janë dy hapa: shkarkon tani dhe e instalon kur të duash (një kohë që e cakton ti, p.sh. natën).'));
   };
   const nf = s.notify || { on: false, target: '' };
   const nfPost = async (body, okMsg) => { try { const r = await postJson('notify', body); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gabim'); toast(okMsg || 'U ruajt.'); load(); } catch (e) { toast('GABIM: ' + e.message, true); } };
@@ -3361,8 +3471,8 @@ function view(s) {
   nfSet.onclick = async () => { const v = await promptAsync('Emri i temës ntfy (shkronja, shifra, - _ ; i gjatë dhe i fshehtë, p.sh. hrsystem-k3m9x72q) ose një URL webhook https:', nf.target); if (v) nfPost({ on: true, target: v.trim() }); };
   const nfTest = el('button', { type: 'button', class: 'btn ghost' }, 'Dërgo provë'); nfTest.disabled = !nf.target;
   nfTest.onclick = () => call('notify-test', '', 'Njoftimi u dërgua: shiko telefonin.');
-  const nfSw = sw('Dërgo njoftime', nf.on, (v) => nfPost({ on: v }));
-  const nfDaily = sw('Raport i përditshëm', nf.daily, (v) => nfPost({ daily: v }));
+  const nfSw = swc('Dërgo njoftime', nf.on, (v) => nfPost({ on: v }));
+  const nfDaily = swc('Raport i përditshëm', nf.daily, (v) => nfPost({ daily: v }));
   const nfHour = el('input', { type: 'time', value: String(nf.hour == null ? 8 : nf.hour).padStart(2, '0') + ':00', step: '3600', 'aria-label': 'Ora e raportit' });
   nfHour.onchange = () => { const hh = parseInt((nfHour.value || '').split(':')[0], 10); if (Number.isInteger(hh)) nfPost({ hour: hh }, 'Ora e raportit u ruajt.'); };
   const nfReport = el('button', { type: 'button', class: 'btn ghost' }, 'Dërgo raportin'); nfReport.disabled = !nf.target;
@@ -3370,14 +3480,14 @@ function view(s) {
   const nfEv = nf.events || {};
   const nfEvSw = (key, label) => sw(label, nfEv[key] !== false, (v) => nfPost({ events: { [key]: v } }));
   nfReport.onclick = async () => { const j = await call('daily-report'); if (j) toast(j.sent ? 'Raporti u dërgua: shiko telefonin.' : 'Raporti u krijua (njoftimet janë të fikura).'); };
-  const notifyCard = () => el('div', { class: 'card' }, el('h2', {}, 'Njoftime në telefon'), el('div', { class: 'act' },
-    item('Tema', nf.target || 'Instalo ntfy në telefon dhe abonohu te një temë.', nfSet),
-    el('div', { class: 'item' }, el('div', { class: 'sched' }, el('div', { class: 'line' }, nfSw),
-      el('div', {}, el('b', {}, 'Çfarë njoftohet'), el('span', {}, nf.on ? 'Zgjidh llojet e mesazheve.' : 'Ndiz njoftimet për të zgjedhur.')),
-      el('div', { class: 'line' }, nfEvSw('app', 'Aplikacioni'), nfEvSw('address', 'Adresat'), nfEvSw('backup', 'Backup-et'), nfEvSw('disk', 'Disku'), nfEvSw('update', 'Përditësimet'), nfEvSw('bugs', 'Raportet e gabimeve')),
-      el('div', { class: 'line' }, nfDaily, nfHour))),
-    item('Provë', 'Dërgon një mesazh prove.', nfTest),
-    item('Raporti i ditës', 'Dërgon raportin e gjendjes.', nfReport)));
+  const notifyCard = () => sgroup('Njoftime në telefon', [
+    srow('phone', '', 'Tema', nf.target || 'Instalo ntfy në telefon dhe abonohu te një temë.', nfSet),
+    srow('bell', '', 'Dërgo njoftime', '', nfSw),
+    srow('list', '', 'Çfarë njoftohet', nf.on ? 'Zgjidh llojet e mesazheve.' : 'Ndiz njoftimet për të zgjedhur.'),
+    el('div', { class: 'srow srow-sw' }, nfEvSw('app', 'Aplikacioni'), nfEvSw('address', 'Adresat'), nfEvSw('backup', 'Backup-et'), nfEvSw('disk', 'Disku'), nfEvSw('update', 'Përditësimet'), nfEvSw('bugs', 'Raportet e gabimeve')),
+    srow('clock', '', 'Raport i përditshëm', '', nfHour, nfDaily),
+    srow('activity', '', 'Provë', 'Dërgon një mesazh prove.', nfTest),
+    srow('mail', '', 'Raporti i ditës', 'Dërgon raportin e gjendjes.', nfReport)], '', 'g-red');
   // The dashboard's own version and what each version brought (from the server: DASH_VERSION / DASH_NOTES).
   const dashVer = state.data && state.data.dashboardVersion;
   // Once after the dashboard has been updated (its version differs from the one this browser saw): a short notice (no "what is new" page, owner 2026-10-26).
@@ -3407,38 +3517,39 @@ function view(s) {
   pages.actions = () => el('div', {}, header('Veprime', 'Përditësim, databazë, lidhje', ''),
     pinBanner(),
     s.ownerMissing ? ownerBanner() : '',
-    el('div', { class: 'grid2' },
-      el('div', { class: 'card' }, el('h2', {}, 'Përditësimi'), el('div', { class: 'act' },
-        item('Përditëso aplikacionin', s.update ? 'Ka version të ri: ' + latText + ' (instaluar: ' + verText + ').' : 'Versioni ' + verText + ' · i përditësuar.', updBtn))),
-      el('div', { class: 'card' }, el('h2', {}, 'Aplikacioni'), el('div', { class: 'act' },
-        item('Paneli /developer', 'Branding, module, databazë.', devBtn),
-        item('Ndalo, nise, rinis', 'Ndalon, ndez ose rinis aplikacionin.', sysBtn('Stop', 'stop', 'Ndaloj aplikacionin?'), sysBtn('Start', 'start'), sysBtn('Restart', 'restart', 'Rinis aplikacionin?')),
-        item('Pastro cache-in e aplikacionit', appCacheHint, appCacheBtn)))),
-    el('div', { class: 'grid2' },
-      el('div', { class: 'card' }, el('h2', {}, 'Databaza'), el('div', { class: 'act' },
-        item('Backup', 'Krijon një kopje të databazës.', backupBtn),
-        el('div', { class: 'item' }, el('div', { class: 'sched' },
-          el('div', {}, el('b', {}, 'Automatik'), el('span', {}, 'Një orar për backup-in dhe përditësimin. Databaza ruhet vetëm një herë.')),
-          el('div', { class: 'line' }, el('span', { class: 'hint' }, 'Ora'), abHour, el('span', { class: 'hint' }, 'Mbaj'), abKeep),
-          el('div', { class: 'line' }, abSwBackup, abSwUpdate),
-          el('div', { class: 'hint' }, ((ab.on || ab.updateToo) ? '' : 'Të dyja janë të fikura. ') + abLast))),
-        ...(asList.length ? [el('div', { class: 'item' }, el('div', { class: 'sched' },
-          el('div', {}, el('b', {}, 'Nisja me Windows'), el('span', {}, 'Çfarë niset kur ndizet kompjuteri.')),
-          el('div', { class: 'line' }, ...asRows),
-          el('div', { class: 'line' }, asAllOn, asAllOff)))] : []),
-        item('Eksporto SQL', 'Shkarkon një dump të databazës (.sql).', exportBtn),
-        item('phpMyAdmin', pmaHint, pmaBtn, pm.running ? pmaStopBtn : ''),
-        item('Kopje jashtë PC-së', off.path || 'Pa folder: backup-et mbeten vetëm në këtë PC.', offGo))),
-      el('div', { class: 'stack' },
-      el('div', { class: 'card' }, el('h2', {}, 'Lidhjet'), el('div', { class: 'act' },
-        item('Token GitHub', s.tokenSet ? 'I vendosur.' : 'Mungon: pa të nuk merren përditësime.', tokBtn),
-        item('Cloudflare Tunnel', !a.tunnel ? 'Nuk është i lidhur.' : a.tunnelOk ? 'I lidhur dhe punon.' : 'Procesi punon por asnjë adresë nuk hapet.', tunBtn, a.tunnel ? rmTunBtn : ''))),
-      toolsCard(), notifyCard())),
-    el('div', { class: 'card danger-zone' }, el('h2', {}, 'Rikthim dhe zona e rrezikut'), el('p', { class: 'desc' }, 'Veprime që ndryshojnë ose zëvendësojnë të dhëna. Para secilit bëhet backup dhe të pyet përsëri.'), el('div', { class: 'act' },
-      item('Rikthe një version', 'Kthehu te një version më i vjetër (nga ky PC ose GitHub).', versionsBtn),
-      item('Ekzekuto SQL', 'Ekzekuton një skedar .sql, me backup para.', sqlBtn, sqlInput),
-      s.ownerMissing ? '' : item('Importo databazën', 'Zëvendëson databazën me një dump, me backup para.', importBtn, importInput),
-      uninstallBtn ? item('Çinstalo HRSystem', 'Heq HRSystem nga ky kompjuter. Pyet dy herë; aty zgjedh a ruhet databaza.', uninstallBtn) : '')));
+    // Two explicit columns of grouped lists (one on a narrow window), the danger group across the bottom.
+    el('div', { class: 'scols' },
+      el('div', { class: 'scol' },
+        sgroup('Aplikacioni', [
+          srow(s.update ? 'bolt' : 'check', s.update ? 'hot' : '', 'Përditëso aplikacionin', s.update ? 'Ka version të ri: ' + latText + ' (instaluar: ' + verText + ').' : 'Versioni ' + verText + ' · i përditësuar.', updBtn),
+          srow('code', '', 'Paneli /developer', 'Branding, module, databazë.', devBtn),
+          srow('server', '', 'Ndalo, nise, rinis', 'Ndalon, ndez ose rinis aplikacionin.', el('div', { class: 'seg', role: 'group', 'aria-label': 'Ndalo, nise, rinis' }, sysBtn('Stop', 'stop', 'Ndaloj aplikacionin?'), sysBtn('Start', 'start'), sysBtn('Restart', 'restart', 'Rinis aplikacionin?'))),
+          srow('phone', '', 'Pastro cache-in e aplikacionit', appCacheHint, appCacheBtn)], '', 'g-blue'),
+        sgroup('Databaza', [
+          srow('box', '', 'Backup', 'Krijon një kopje të databazës.', backupBtn),
+          srow('disk', '', 'Eksporto SQL', 'Shkarkon një dump të databazës (.sql).', exportBtn),
+          srow('db', '', 'phpMyAdmin', pmaHint, pmaBtn, pm.running ? pmaStopBtn : ''),
+          srow('folder', '', 'Kopje jashtë PC-së', off.path || 'Pa folder: backup-et mbeten vetëm në këtë PC.', offGo)], '', 'g-green'),
+        sgroup('Automatik', [
+          srow('clock', '', 'Ora', 'Një orar për backup-in dhe përditësimin. Databaza ruhet vetëm një herë.', abHour),
+          srow('list', '', 'Mbaj', '', abKeep),
+          srow('box', '', 'Backup i databazës', '', swc('Backup i databazës', ab.on, (v) => abSave(v, undefined))),
+          srow('refresh', '', 'Përditëso programin', '', swc('Përditëso programin', ab.updateToo, (v) => abSave(ab.on, v)))],
+          ((ab.on || ab.updateToo) ? '' : 'Të dyja janë të fikura. ') + abLast, 'g-orange'),
+        asList.length ? sgroup('Nisja me Windows', [
+          ...asList.map((x) => srow('server', '', x.label, '', swc(x.label, x.on, (v) => asSet(x.key, v)))),
+          el('div', { class: 'srow srow-btns' }, asAllOn, asAllOff)], 'Çfarë niset kur ndizet kompjuteri.', 'g-gray') : ''),
+      el('div', { class: 'scol' },
+        sgroup('Lidhjet', [
+          srow('key', '', 'Token GitHub', s.tokenSet ? 'I vendosur.' : 'Mungon: pa të nuk merren përditësime.', tokBtn),
+          srow('cloud', a.tunnel && !a.tunnelOk ? 'warn' : '', 'Cloudflare Tunnel', !a.tunnel ? 'Nuk është i lidhur.' : a.tunnelOk ? 'I lidhur dhe punon.' : 'Procesi punon por asnjë adresë nuk hapet.', tunBtn, a.tunnel ? rmTunBtn : '')], '', 'g-indigo'),
+        toolsCard(), notifyCard())),
+    sgroup('Rikthim dhe zona e rrezikut', [
+      srow('refresh', '', 'Rikthe një version', 'Kthehu te një version më i vjetër (nga ky PC ose GitHub).', versionsBtn),
+      srow('term', '', 'Ekzekuto SQL', 'Ekzekuton një skedar .sql, me backup para.', sqlBtn, sqlInput),
+      s.ownerMissing ? '' : srow('db', '', 'Importo databazën', 'Zëvendëson databazën me një dump, me backup para.', importBtn, importInput),
+      uninstallBtn ? srow('alert', '', 'Çinstalo HRSystem', 'Heq HRSystem nga ky kompjuter. Pyet dy herë; aty zgjedh a ruhet databaza.', uninstallBtn) : ''],
+      'Veprime që ndryshojnë ose zëvendësojnë të dhëna. Para secilit bëhet backup dhe të pyet përsëri.', 'g-danger'));
 
   // ---- backups
   pages.backup = () => el('div', {}, header('Backup-et', s.backups.length + ' kopje' + (s.backups.length ? ' · gjithsej ' + fmtSize(s.backups.reduce((n, b) => n + b.size, 0)) : ''), el('div', { class: 'row' }, backupBtn)),

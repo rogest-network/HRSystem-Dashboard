@@ -1223,6 +1223,9 @@
   :root[data-look="glass"] .ghero-t { flex:1 1 360px; min-width:0; }
   :root[data-look="glass"] .ginst { display:inline-flex; align-items:center; gap:6px; margin-top:var(--g2); padding:4px 10px; border-radius:99px; background:var(--soft); border:1px solid var(--line); font-size:12.5px; color:var(--muted); }
   :root[data-look="glass"] .ginst svg { width:14px; height:14px; }
+  .off-panel { width:min(640px, calc(100vw - 24px)); max-height:calc(100vh - 32px); overflow:auto; } .off-panel > .card { margin:0; box-shadow:none; }
+  #kpi-sys .glegend { flex-wrap:wrap; row-gap:2px; }
+  .gk2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; } .gk2 > div { min-width:0; } .gk2-k { font-size:12px; color:var(--muted); margin-bottom:2px; }
   :root[data-look="glass"] .gkpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--g4); margin-bottom:var(--g4); }
   :root[data-look="glass"] .gcards3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--g4); margin-bottom:var(--g4); }
   :root[data-look="glass"] .gkpis .card, :root[data-look="glass"] .gcards3 .card { margin:0; min-width:0; }
@@ -3157,8 +3160,10 @@ function view(s) {
   const gSysKpi = (sys) => {
     sys = sys || {}; const cpu = sys.cpu || 0, tone = cpu > 60 ? 'bad' : cpu > 30 ? 'warn' : 'ok';
     return el('div', { class: 'card gk', id: 'kpi-sys' }, gHead('bolt', 'Performanca'),
-      el('div', { class: 'gk-v' }, 'CPU ' + cpu + '%', pill(tone, 'RAM ' + Math.round((sys.ram || 0) / 1048576) + ' MB')),
-      gBar(cpu, tone, 'CPU'),
+      // 3.0.0: CPU and RAM side by side, each with its own figure (RAM was a small label next to CPU).
+      el('div', { class: 'gk2' },
+        el('div', {}, el('div', { class: 'gk2-k' }, 'CPU'), el('div', { class: 'gk-v' }, cpu + '%'), gBar(cpu, tone, 'CPU')),
+        el('div', {}, el('div', { class: 'gk2-k' }, 'RAM'), el('div', { class: 'gk-v' }, Math.round((sys.ram || 0) / 1048576) + ' MB'))),
       el('div', { class: 'glegend' }, el('span', {}, el('i', { class: 'gsd on' }), 'aplikacioni ' + Math.round((sys.appRam || 0) / 1048576) + ' MB'), el('span', {}, el('i', { class: 'gsd info' }), 'databaza ' + Math.round((sys.dbRam || 0) / 1048576) + ' MB')));
   };
   const gDiskKpi = () => {
@@ -3452,7 +3457,30 @@ function view(s) {
   offLink.onclick = () => offPost({ on: !off.on }, off.on ? 'Kopjimi automatik u fik. Folderi ruhet.' : 'Kopjimi automatik u ndez.');
   const offDrop = el('button', { type: 'button', class: 'btn danger' }, 'Hiq folderin'); offDrop.disabled = !off.path;
   offDrop.onclick = async () => { if (await confirmAsync('Heq folderin e kopjes jashtë PC-së?' + NL + 'Backup-et që u kopjuan aty mbeten; nuk fshihen. Më pas backup-et ruhen vetëm në këtë PC.')) offPost({ on: false, path: '' }, 'Folderi u hoq.'); };
-  const offGo = el('button', { type: 'button', class: 'btn ghost' }, icon('folder'), 'Menaxho'); offGo.onclick = () => go('files');
+  const offGo = el('button', { type: 'button', class: 'btn ghost' }, icon('folder'), 'Menaxho'); offGo.onclick = () => openOffsite();
+  // 3.0.0 (owner): the off-PC copy (RN Admin / folder) is managed from Veprime in a window, no longer on Vendndodhja.
+  const openOffsite = () => {
+    const prev = document.activeElement;
+    const close = () => { leave(overlay); document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); };
+    const closeBtn = el('button', { type: 'button', class: 'btn' }, 'Mbyll'); closeBtn.onclick = close;
+    const panel = el('div', { class: 'a11y-panel off-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kopje jashtë PC-së' },
+      offsiteCard(), el('div', { class: 'row', style: 'margin-top:10px;justify-content:flex-end' }, closeBtn));
+    const overlay = el('div', { class: 'a11y-overlay' }, panel);
+    overlay.onmousedown = (e) => { if (e.target === overlay) close(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Tab') {
+        const f = [...panel.querySelectorAll('button, input, a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.append(overlay);
+    (panel.querySelector('input, button') || closeBtn).focus();
+  };
   const offCopyPath = el('button', { type: 'button', class: 'iconbtn', title: 'Kopjo rrugën', 'aria-label': 'Kopjo rrugën' }, icon('copy')); offCopyPath.onclick = () => copyText(off.path);
   // What to do next, by kind of failure (the server returns the system's own message).
   const offHelp = (m) => /EACCES|EPERM|permission|denied/i.test(m) ? 'Windows nuk lejon shkrim në këtë folder. Zgjidh një folder ku ky përdorues mund të shkruajë, ose jepi lejen te Properties > Security.'
@@ -3742,8 +3770,7 @@ function view(s) {
             el('span', { class: 'kic ' + (e.exists ? 'ok' : 'off') }, icon('folder')),
             el('div', { class: 'frow-t' }, el('b', {}, e.label), el('code', { class: 'frow-p' }, e.path)),
             el('div', { class: 'frow-a' }, el('span', { class: 'frow-s' }, pill(e.exists ? 'ok' : 'bad', e.exists ? 'Aksesohet' : 'Nuk ekziston')), cp, b));
-        })) : el('div', { class: 'empty' }, 'Nuk ka folderë për t\'u shfaqur.')),
-      offsiteCard()));
+        })) : el('div', { class: 'empty' }, 'Nuk ka folderë për t\'u shfaqur.'))));
 
   pages.help = () => {
     const lang = helpLang(), t = HELP[lang];

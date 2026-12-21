@@ -3325,7 +3325,7 @@ function view(s) {
     const refresh = el('button', { type: 'button', class: 'btn ghost' }, 'Rifresko');
     refresh.onclick = () => { delete state.secrets[s.id]; render(); };
     const showAll = el('button', { type: 'button', class: 'btn ghost' }, 'Shfaq të gjitha');
-    showAll.onclick = () => { const all = sec ? [...sec.env.filter((e) => SECRET.test(e.key)).map((e) => e.key), '#github', '#tunnel'] : []; const on = !all.every((x) => state.shown[s.id + ':' + x]); for (const x of all) state.shown[s.id + ':' + x] = on; render(); };
+    showAll.onclick = () => { const all = sec ? [...sec.env.filter((e) => SECRET.test(e.key)).map((e) => e.key)] : []; const on = !all.every((x) => state.shown[s.id + ':' + x]); for (const x of all) state.shown[s.id + ':' + x] = on; render(); };
     const top = header('Të dhënat', '',el('div', { class: 'row' }, showAll, refresh));
     if (!sec) {
       if (sec === undefined) {

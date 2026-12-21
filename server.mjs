@@ -3474,15 +3474,8 @@ const server = http.createServer(async (req, res) => {
         let env = {};
         try { env = readEnv(path.join(inst.root, '.env')); } catch { /* none */ }
         const items = Object.entries(env).map(([key, value]) => ({ key, value }));
-        // The installation's own GitHub token (encrypted file); never the signed-in gh's token.
-        let github = '';
-        try {
-          github = await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
-            `$f = ${q(path.join(inst.root, 'github.token'))}; if (Test-Path $f) { Add-Type -AssemblyName System.Security; [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String((Get-Content $f -Raw).Trim()), $null, [Security.Cryptography.DataProtectionScope]::LocalMachine)) }`]);
-        } catch { /* none */ }
-        let tunnel = '';
-        try { tunnel = fs.readFileSync(path.join(process.env.ProgramData || 'C:\\ProgramData', 'cloudflared', 'token'), 'utf8').trim(); } catch { /* none */ }
-        return send(res, 200, { env: items, github: github.trim(), tunnel });
+        // 3.0.0 (owner): the GitHub key and the tunnel token are never sent to the page.
+        return send(res, 200, { env: items });
       }
       if (url.pathname === '/api/backup-delete') {
         // Only a file that is in the installation's backup list can be deleted (the name is never used as a path).

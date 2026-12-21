@@ -3720,7 +3720,7 @@ function view(s) {
           el('div', { class: 'srow srow-btns' }, asAllOn, asAllOff)], '', 'g-gray') : ''),
       el('div', { class: 'scol' },
         sgroup('Lidhjet', [
-          srow('key', '', 'Token GitHub', s.tokenSet ? 'I vendosur.' : 'Mungon: pa të nuk merren përditësime.', tokBtn),
+          // 3.0.0 (owner): the GitHub key is set by the setup and stays as it is: no row to change it here.
           srow('cloud', a.tunnel && !a.tunnelOk ? 'warn' : '', 'Cloudflare Tunnel', !a.tunnel ? 'Nuk është i lidhur.' : a.tunnelOk ? 'I lidhur dhe punon.' : 'Procesi punon por asnjë adresë nuk hapet.', tunBtn, a.tunnel ? rmTunBtn : '')], '', 'g-indigo'),
         toolsCard(), notifyCard())),
     sgroup('Rikthim dhe zona e rrezikut', [

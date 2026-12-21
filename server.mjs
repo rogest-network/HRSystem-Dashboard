@@ -8,6 +8,9 @@ import os from 'node:os';
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
+import https from 'node:https';
+import zlib from 'node:zlib';
+import { pipeline } from 'node:stream/promises';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // In an installation the port is fixed (3500, see pickPort); MANAGER_PORT forces one, and on a development PC (not installed) it is 3700.
@@ -2062,8 +2065,13 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '2.9.0';
+const DASH_VERSION = '2.10.0';
 const DASH_NOTES = [
+  { version: '2.10.0', date: '2026-12-21', notes: [
+    'Kopje jashtë PC-së: mënyrë e re "RN Admin". Çdo backup dërgohet i kompresuar te paneli i Rogest Network çdo natë pas backup-it dhe ruhet atje i enkriptuar.',
+    'Nëse interneti mungon, backup-et e padërguara dërgohen vetë sapo kthehet interneti.',
+    'Mënyra me folder mbetet si më parë.',
+  ] },
   { version: '2.9.0', date: '2026-12-21', notes: [
     'Menuja në grupe: Pasqyra, Menaxhimi, Regjistrat dhe Ndihmë.',
     'Menuja e mbyllur u rregullua: një shirit i ngushtë me ikona, emri del kur kalon mbi ikonë; hapet dhe mbyllet nga rreshti i fundit i menusë.',
@@ -2583,24 +2591,105 @@ async function watchTick() {
 setInterval(() => { watchTick().catch(() => {}); }, 30000).unref();
 
 // ---- off-PC copy: every .sql of the backup folder is copied to a folder the owner chooses (external disk, network share, a cloud-synced folder)
-function offsiteOf(inst) { const o = readSettings(inst).offsite || {}; return { on: !!o.on, path: String(o.path || ''), last: readSettings(inst).offsiteLast || null }; }
+// Two modes (v2.10.0): 'folder' (the default, unchanged) and 'rn' = every complete .sql backup is gzipped and sent to the RN Admin panel
+// (Rogest Network) over HTTPS with a per-client key. The key (rnToken) stays in dashboard-settings.json only: it is never returned to the page,
+// written to the history, the log, a notification or an error text; the page gets rnTokenSet and the last 4 characters.
+const RN_DEFAULT_URL = 'https://admin.rogestnetwork.com/';
+const RN_KEY_RE = /^rnb_[0-9a-f]{48}$/;
+const RN_NAME_RE = /^[A-Za-z0-9_-]{1,60}-\d{8}-\d{6}\.sql\.gz$/;
+const rnScrub = (m) => String(m || '').replace(/rnb_[0-9a-zA-Z]+/g, 'rnb_…').slice(0, 200);
+function offsiteOf(inst) {
+  const cur = readSettings(inst), o = cur.offsite || {};
+  const mode = o.mode === 'rn' ? 'rn' : 'folder';
+  const tok = typeof o.rnToken === 'string' ? o.rnToken : '';
+  const rn = cur.offsiteRn || {};
+  return {
+    mode, on: mode === 'rn' ? !!tok : !!o.on, path: String(o.path || ''),
+    rnUrl: String(o.rnUrl || RN_DEFAULT_URL), rnTokenSet: !!tok, rnTokenTail: tok ? tok.slice(-4) : '', rnClient: String(o.rnClient || ''),
+    rnKeep: Number.isInteger(o.rnKeep) ? o.rnKeep : 0, rnBlocked: !!(tok && rn.blocked), rnNextAt: tok ? Math.max(rn.nextAt > Date.now() ? rn.nextAt : 0, rn.rateUntil > Date.now() ? rn.rateUntil : 0) : 0,
+    last: (mode === 'rn' ? cur.offsiteRnLast : cur.offsiteLast) || null,
+  };
+}
+function normRnUrl(raw) {
+  const s = String(raw || '').trim() || RN_DEFAULT_URL;
+  let u; try { u = new URL(s); } catch { throw new Error('Adresa e RN Admin nuk duket e saktë.'); }
+  const local = /^(127\.0\.0\.1|localhost|\[::1\])$/i.test(u.hostname);
+  if (u.username || u.password || !(u.protocol === 'https:' || (u.protocol === 'http:' && local))) throw new Error('Adresa e RN Admin duhet të nisë me https://.');
+  return u.href;
+}
+// One request to RN Admin. The key goes in two headers; the answer is JSON. Network errors reject with net: true.
+function rnCall(rnUrl, key, action, { method = 'GET', query = '', headers = {}, bodyFile = null, timeout = 20000 } = {}) {
+  return new Promise((resolve, reject) => {
+    let u; try { u = new URL(rnUrl + (rnUrl.includes('?') ? '&' : '?') + 'rn_backup=' + action + query); } catch { return reject(Object.assign(new Error('Adresa e RN Admin nuk duket e saktë.'), { net: true })); }
+    const lib = u.protocol === 'https:' ? https : http;
+    const req = lib.request(u, { method, headers: { Accept: 'application/json', 'User-Agent': 'hrsystem-dashboard/' + DASH_VERSION, Authorization: 'Bearer ' + key, 'X-RN-Token': key, ...headers } }, (res) => {
+      let buf = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => { if (buf.length < 65536) buf += c; });
+      res.on('end', () => { let json = null; try { json = JSON.parse(buf); } catch { /* not JSON */ } resolve({ status: res.statusCode || 0, json: json && typeof json === 'object' ? json : null, retryAfter: Number(res.headers['retry-after']) || 0 }); });
+      res.on('error', (e) => reject(Object.assign(new Error(rnScrub(e.message)), { net: true })));
+    });
+    req.setTimeout(timeout, () => req.destroy(new Error('Koha e pritjes mbaroi (' + Math.round(timeout / 1000) + ' s).')));
+    req.on('error', (e) => reject(Object.assign(new Error(rnScrub(e.message)), { net: true })));
+    if (bodyFile) { const rs = fs.createReadStream(bodyFile); rs.on('error', (e) => req.destroy(e)); rs.pipe(req); } else req.end();
+  });
+}
+// At most 55 requests an hour to RN Admin (its limit is 60 per key): a long backlog goes out over several cycles.
+const rnSentAt = [];
+const rnBudget = () => { const h = Date.now() - 3600000; while (rnSentAt.length && rnSentAt[0] < h) rnSentAt.shift(); return rnSentAt.length < 55; };
+const rnSpend = () => rnSentAt.push(Date.now());
+const rnErrText = (r, fallback) => rnScrub((r.json && r.json.error) || fallback || ('RN Admin u përgjigj ' + r.status + '.'));
 function checkOffsitePath(p) {
   if (!/^[A-Za-z]:[\\/]/.test(p) && !/^\\\\[^\\]+\\[^\\]+/.test(p)) throw new Error('Shkruaj një rrugë të plotë, p.sh. E:\\HRBackup ose \\\\server\\share.');
   fs.mkdirSync(p, { recursive: true });
   const t = path.join(p, '.hrsystem-write-test');
   fs.writeFileSync(t, 'ok'); fs.rmSync(t, { force: true });
 }
-function setOffsite(inst, on, p) {
-  const cur = readSettings(inst);
-  const target = p === undefined ? String((cur.offsite || {}).path || '') : String(p).trim();
+// opts: { on, path } for the folder (as before; saving a folder makes 'folder' the mode and forgets an RN Admin key),
+// { mode: 'rn', rnToken, rnUrl } to connect RN Admin (checked with a ping first; nothing is saved when it fails), { mode: 'rn', disconnect: true }.
+async function setOffsite(inst, opts = {}) {
+  if (opts.mode === 'rn') {
+    if (opts.disconnect) {
+      const cur = readSettings(inst), o = { ...(cur.offsite || {}) };
+      delete o.rnToken; delete o.rnClient; delete o.rnKeep;
+      cur.offsite = { ...o, mode: 'folder', on: false };
+      delete cur.offsiteRn; delete cur.offsiteRnSent; delete cur.offsiteRnLast;
+      settingsWrite(inst, cur);
+      addHistory(inst, { title: 'Kopja jashtë PC-së', ok: true, detail: 'Lidhja me RN Admin u hoq.' });
+      return offsiteOf(inst);
+    }
+    const key = String(opts.rnToken || '').trim();
+    if (!RN_KEY_RE.test(key)) throw new Error('Çelësi nuk duket i saktë: fillon me rnb_ dhe ka 48 shenja pas tij.');
+    const url = normRnUrl(opts.rnUrl);
+    let r;
+    try { rnSpend(); r = await rnCall(url, key, 'ping'); } catch (e) { throw new Error('RN Admin nuk u arrit: ' + rnScrub(e.message)); }
+    if (r.status === 401) throw new Error('Çelësi nuk pranohet nga RN Admin.');
+    if (r.status !== 200 || !r.json || r.json.ok !== true) throw new Error('RN Admin nuk u arrit: ' + rnErrText(r));
+    const cur = readSettings(inst), prev = cur.offsite || {};
+    const sameKey = prev.rnToken === key;
+    cur.offsite = { ...prev, mode: 'rn', rnUrl: url, rnToken: key, rnClient: String(r.json.client || '').slice(0, 120), rnKeep: Number.isInteger(r.json.keep) && r.json.keep > 0 ? r.json.keep : 0 };
+    cur.offsiteRn = {}; // a new key starts clean: no block, no wait
+    if (!sameKey) { delete cur.offsiteRnSent; delete cur.offsiteRnLast; }
+    settingsWrite(inst, cur);
+    addHistory(inst, { title: 'Kopja jashtë PC-së', ok: true, detail: 'U lidh me RN Admin (' + cur.offsite.rnClient + ').' });
+    setTimeout(() => syncOffsite(inst).catch(() => {}), 2000).unref(); // the backups already here go out now, not in 5 minutes
+    return offsiteOf(inst);
+  }
+  const cur = readSettings(inst), prev = cur.offsite || {};
+  const p = opts.path, on = opts.on;
+  const target = p === undefined ? String(prev.path || '') : String(p).trim();
   if (target) checkOffsitePath(target);
-  cur.offsite = { on: !!on && !!target, path: target };
+  if (p !== undefined && prev.mode === 'rn') { // a folder chosen while RN Admin was in use: back to the folder mode, the key is forgotten
+    cur.offsite = { mode: 'folder', on: !!on && !!target, path: target };
+    delete cur.offsiteRn; delete cur.offsiteRnSent; delete cur.offsiteRnLast;
+  } else cur.offsite = { ...prev, mode: prev.mode === 'rn' ? 'rn' : 'folder', on: !!on && !!target, path: target };
   settingsWrite(inst, cur);
   return offsiteOf(inst);
 }
 let offsiteBusy = false;
 async function syncOffsite(inst, force) {
   const o = offsiteOf(inst);
+  if (o.mode === 'rn') return syncRn(inst, force);
   if ((!o.on && !force) || !o.path || offsiteBusy) return o.last;
   offsiteBusy = true;
   const record = { at: new Date().toISOString(), ok: true, copied: 0, error: '' };
@@ -2621,6 +2710,103 @@ async function syncOffsite(inst, force) {
   cur.offsiteLast = record; settingsWrite(inst, cur);
   if (!record.ok && (!before || before.ok)) { notify(inst, 'Kopja jashtë PC-së dështoi', record.error, 'error'); addHistory(inst, { title: 'Kopja jashtë PC-së', ok: false, detail: record.error }); }
   if (record.ok && record.copied) addHistory(inst, { title: 'Kopja jashtë PC-së', ok: true, detail: record.copied + ' backup u kopjuan te ' + o.path });
+  return record;
+}
+// gzip a backup into <backups>\<name>.gz.part and its sha256 (lowercase hex)
+async function rnGzip(src, part) {
+  await pipeline(fs.createReadStream(src), zlib.createGzip({ level: 6 }), fs.createWriteStream(part));
+  const h = crypto.createHash('sha256');
+  await pipeline(fs.createReadStream(part), h);
+  return { sha: h.digest('hex'), size: fs.statSync(part).size };
+}
+// RN Admin mode: every complete backup that RN Admin does not have yet is gzipped and sent (newest first). Stops at the first error that
+// will not pass by itself in this cycle (wrong key, too many requests, server or network trouble); the 5-minute tick tries again later:
+// after 3 failures in a row every 30 minutes, after 429 when Retry-After says, after a refused key only when a new key is set.
+async function syncRn(inst, force) {
+  const o0 = offsiteOf(inst);
+  if (!o0.rnTokenSet || offsiteBusy) return o0.last;
+  const now = Date.now(), st0 = readSettings(inst).offsiteRn || {};
+  const target = 'RN Admin (' + o0.rnClient + ')';
+  const busyRecord = (error) => ({ at: new Date().toISOString(), mode: 'rn', ok: false, uploaded: 0, skipped: 0, warnings: [], error, target });
+  if (st0.blocked) return force ? busyRecord('Çelësi i gabuar ose i rigjeneruar. Vendos çelësin e ri.') : o0.last;
+  if (st0.rateUntil > now) return force ? busyRecord('RN Admin kërkon pritje: provo pas ' + Math.ceil((st0.rateUntil - now) / 60000) + ' min.') : o0.last;
+  if (st0.nextAt > now && !force) return o0.last;
+  const dir = backupDir(inst);
+  const sent = new Set(readSettings(inst).offsiteRnSent || []);
+  const all = listBackups(inst).filter((b) => !/\.tmp\.sql$/i.test(b.name) && checkBackup(inst, b));
+  const todo = force ? all : all.filter((b) => !sent.has(b.name + '.gz'));
+  if (!todo.length) return force ? { at: new Date().toISOString(), mode: 'rn', ok: true, uploaded: 0, skipped: 0, warnings: [], error: null, target } : o0.last;
+  if (!rnBudget()) return force ? busyRecord('Shumë kërkesa këtë orë: pjesa tjetër dërgohet më vonë vetë.') : o0.last;
+  offsiteBusy = true;
+  const cur0 = readSettings(inst).offsite || {}, key = String(cur0.rnToken || ''), url = String(cur0.rnUrl || RN_DEFAULT_URL);
+  const record = { at: new Date().toISOString(), mode: 'rn', ok: true, uploaded: 0, skipped: 0, warnings: [], error: null, target };
+  let stop = null; // 'key' | 'rate' | 'fail'
+  let retryAfter = 0;
+  try {
+    rnSpend();
+    let r;
+    try { r = await rnCall(url, key, 'list'); } catch (e) { stop = 'fail'; throw new Error('RN Admin nuk u arrit: ' + e.message); }
+    if (r.status === 401) { stop = 'key'; throw new Error('Çelësi i gabuar ose i rigjeneruar'); }
+    if (r.status === 429) { stop = 'rate'; retryAfter = r.retryAfter; throw new Error(rnErrText(r, 'Shumë kërkesa te RN Admin.')); }
+    if (r.status !== 200 || !r.json || !Array.isArray(r.json.files)) { stop = 'fail'; throw new Error(rnErrText(r)); }
+    const there = new Set(r.json.files.map((f) => f && f.name).filter(Boolean));
+    for (const n of there) sent.add(n);
+    for (const b of todo) {
+      const name = b.name + '.gz';
+      if (there.has(name)) continue;
+      if (!RN_NAME_RE.test(name)) { record.warnings.push(b.name + ': emri nuk pranohet nga RN Admin.'); sent.add(name); continue; }
+      const part = path.join(dir, name + '.part');
+      try {
+        let tries = 0, done = false;
+        while (!done) {
+          tries++;
+          if (!rnBudget()) { stop = 'budget'; break; }
+          const g = await rnGzip(path.join(dir, b.name), part);
+          const source = (os.hostname() + ' ' + inst.id).replace(/[^\x20-\x7e]/g, '').slice(0, 120);
+          rnSpend();
+          let u;
+          try {
+            u = await rnCall(url, key, 'upload', { method: 'PUT', query: '&name=' + encodeURIComponent(name), bodyFile: part, timeout: 600000,
+              headers: { 'Content-Type': 'application/gzip', 'Content-Length': String(g.size), 'X-RN-SHA256': g.sha, 'X-RN-Source': source } });
+          } catch (e) { stop = 'fail'; throw new Error('RN Admin nuk u arrit: ' + e.message); }
+          const code = u.json && u.json.code;
+          if ((u.status === 200 || u.status === 201) && u.json && u.json.ok) {
+            if (u.json.duplicate || u.json.skipped) record.skipped++; else record.uploaded++;
+            sent.add(name); done = true;
+          } else if (u.status === 401) { stop = 'key'; throw new Error('Çelësi i gabuar ose i rigjeneruar'); }
+          else if (u.status === 429) { stop = 'rate'; retryAfter = u.retryAfter; throw new Error(rnErrText(u, 'Shumë kërkesa te RN Admin.')); }
+          else if (u.status >= 500) { stop = 'fail'; throw new Error(rnErrText(u)); }
+          else if (u.status === 422 && tries < 2) { /* sha_mismatch / bad_gzip: gzip again and send once more */ }
+          else if (u.status === 405) { stop = 'fail'; throw new Error('RN Admin nuk e pranon mënyrën e dërgimit (405).'); }
+          else { // 400, 409, 413, 422 a second time: shown, not retried, next file
+            record.warnings.push(name + ': ' + rnErrText(u) + (code ? ' (' + String(code).slice(0, 30) + ')' : ''));
+            sent.add(name); // not tried again by the timer ("Dërgo tani" tries every file again)
+            done = true;
+          }
+        }
+      } finally { fs.rmSync(part, { force: true }); }
+      if (stop) break;
+    }
+  } catch (e) { record.ok = false; record.error = rnScrub(e.message); }
+  finally { offsiteBusy = false; }
+  if (stop === 'budget') stop = null;
+  const cur = readSettings(inst);
+  if (String((cur.offsite || {}).rnToken || '') !== key) return record; // the key was changed or removed meanwhile: this result is stale
+  const before = cur.offsiteRnLast;
+  const rn = { fails: 0, nextAt: 0, rateUntil: 0, blocked: false };
+  if (stop === 'key') rn.blocked = true;
+  else if (stop === 'rate') rn.rateUntil = Date.now() + Math.min(Math.max(retryAfter, 60), 86400) * 1000;
+  else if (stop === 'fail') { rn.fails = (Number((cur.offsiteRn || {}).fails) || 0) + 1; if (rn.fails >= 3) rn.nextAt = Date.now() + 1800000; }
+  cur.offsiteRn = rn;
+  cur.offsiteRnSent = [...sent].slice(-500);
+  cur.offsiteRnLast = record;
+  settingsWrite(inst, cur);
+  if (record.error && (!before || !before.error)) {
+    notify(inst, 'Kopja jashtë PC-së dështoi', 'Kopja te RN Admin dështoi: ' + record.error, 'error');
+    addHistory(inst, { title: 'Kopja jashtë PC-së', ok: false, detail: 'Kopja te RN Admin dështoi: ' + record.error });
+  }
+  if (record.uploaded) addHistory(inst, { title: 'Kopja jashtë PC-së', ok: true, detail: record.uploaded + ' backup u dërguan te RN Admin' });
+  if (record.warnings.length) addHistory(inst, { title: 'Kopja jashtë PC-së', ok: false, detail: record.warnings[0] + (record.warnings.length > 1 ? ' (+' + (record.warnings.length - 1) + ')' : '') });
   return record;
 }
 setInterval(() => { for (const inst of instances()) if (inst.root && inst.data) syncOffsite(inst).catch(() => {}); }, 300000).unref();
@@ -3341,11 +3527,14 @@ const server = http.createServer(async (req, res) => {
         needLocal(inst);
         let body = ''; for await (const c of req) { body += c; if (body.length > 2000) break; }
         let j = {}; try { j = JSON.parse(body); } catch { /* none */ }
-        try { return send(res, 200, setOffsite(inst, j.on, j.path)); } catch (e) { return send(res, 400, { error: e.message }); }
+        if (!j || typeof j !== 'object') j = {};
+        try { return send(res, 200, await setOffsite(inst, j)); } catch (e) { return send(res, 400, { error: rnScrub(e.message) }); }
       }
       if (url.pathname === '/api/offsite-sync') {
         needLocal(inst);
-        if (!offsiteOf(inst).path) return send(res, 400, { error: 'Zgjidh fillimisht folderin.' });
+        const o = offsiteOf(inst);
+        if (o.mode === 'rn' ? !o.rnTokenSet : !o.path) return send(res, 400, { error: o.mode === 'rn' ? 'Lidh fillimisht RN Admin.' : 'Zgjidh fillimisht folderin.' });
+        if (offsiteBusy) return send(res, 409, { error: 'Një dërgim është duke u kryer. Provo pas pak.' });
         const r = await syncOffsite(inst, true);
         return r && r.ok === false ? send(res, 400, { error: r.error }) : send(res, 200, r);
       }

@@ -309,10 +309,17 @@ async function moveToProductRepo(inst) {
 // Installs made before the renumbering of 2.0.x carry the old numbers in current.txt (2.1.1, 2.3.0 ... 2.3.5). They count as the new
 // numbers, so the next version (2.1.0 and later) is seen as newer. 2.1.0 itself is old only when its build marker is one of the two
 // old 2.1.0 assets; a 2.1.0 installed from the new Release keeps its number.
-const OLD_NUMBERS = { '2.1.1': '2.0.3', '2.3.0': '2.0.4', '2.3.1': '2.0.5', '2.3.2': '2.0.6', '2.3.3': '2.0.7', '2.3.4': '2.0.8', '2.3.5': '2.0.9' };
+const OLD_NUMBERS = { '2.3.0': '2.0.4', '2.3.1': '2.0.5', '2.3.2': '2.0.6', '2.3.3': '2.0.7', '2.3.4': '2.0.8', '2.3.5': '2.0.9' };
 const OLD_210_ASSETS = ['915985793:', '915988811:'];
+// 2.1.1 is a real version again since 2026-12-22: it counts as the old 2.0.3 only when its build marker is an old asset (uploaded
+// before 2026-12-22); the new 2.1.1, or one without a marker, keeps its number.
+function oldBuild(build) {
+  const at = String(build || '').split(':').slice(1).join(':');
+  return Boolean(at) && at < '2026-12-22';
+}
 function mappedVersion(raw, build) {
   if (OLD_NUMBERS[raw]) return OLD_NUMBERS[raw];
+  if (raw === '2.1.1' && oldBuild(build)) return '2.0.3';
   if (raw === '2.1.0' && build && OLD_210_ASSETS.some((p) => String(build).startsWith(p))) return '2.0.2';
   return raw;
 }
@@ -2256,8 +2263,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.0.3';
+const DASH_VERSION = '3.0.4';
 const DASH_NOTES = [
+  { version: '3.0.4', date: '2026-12-22', notes: [
+    'Versioni i ri 2.1.1 nuk ngatërrohet më me 2.1.1-shin e vjetër: përditësimi i tij (edhe B2) instalohet normalisht.',
+  ] },
   { version: '3.0.3', date: '2026-12-21', notes: [
     'Emri i instalimit (menuja, njoftimet në telefon) merret nga vetë programi: emri i firmës, ose emri i programit kur firma nuk është vendosur.',
   ] },

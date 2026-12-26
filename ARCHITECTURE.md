@@ -2,7 +2,7 @@
 
 Audience: a future Claude session. Read this whole file before touching anything in `manager/`.
 `README.md` (same folder) is the user-facing feature list in Albanian. This file is the engineering truth.
-Describes v3.0.0. If you change behaviour, update this file in the same change.
+Describes v3.1.0. If you change behaviour, update this file in the same change.
 
 ---------------------------------------------------------------------------
 
@@ -90,6 +90,21 @@ Search the section comments (`// ======`, `// ----`). Order in the file, roughly
 GET: `/api/bugs` (v1.8.0), `/api/status`, `/api/live` (SSE), `/api/job`, `/api/tools`, `/api/versions`, `/api/errors?id&source&limit`, `/api/errors-file`, `/api/backup-file` (download), `/api/diagnostics`.
 POST (all need the key; `?id=<instance>` selects the instance, 404 if unknown):
 `bug-status` (v1.8.0), `phpmyadmin?lang=sq|en|sr` and `phpmyadmin-stop` (v2.0.5), `app-cache-clear` (v2.5.0; no body, returns `{ok, at}`), `backup`, `backup-delete`, `backup-restore`, `backup-test`, `open-folder`, `open`, `import` (SQL backup upload), `sql` (run SQL), `update`, `rollback`, `system?do=start|stop|restart`, `autostart`, `auto-backup`, `secrets`, `setup-link`, `developer-open`, `quick-tunnel`, `tunnel-token`, `tunnel-remove`, `address-remove`, `tool-update`, `unpin`, `notify`, `notify-test`, `daily-report`, `offsite`, `offsite-sync`, `errors-clear`, `dashboard-update`, `dashboard-password`, `dashboard-password-show`, `dashboard-logout`, `uninstall`.
+
+---------------------------------------------------------------------------
+
+## 5a. The Panel look (v3.1.0, the default)
+
+- `data-look="panel"`; stored `look` = `panel` | `glass` | `premium` | `classic` (`lookNow()`; an old stored `minimal` or an unknown value opens Panel, which took the place of Minimale, so the `skin-min` rules are no longer used). `isPanel()` next to `isGlass()`.
+- **Two style sheets, one on at a time:** Panel has its own complete `<style id="css-panel">`; the older looks keep theirs (`<style class="css-old">`, two blocks). The small script right after them and `applyPrefs()` set `.disabled`, so a rule of one never reaches the other. The web font link of the older looks is added only when one of them is chosen: Panel makes no external request.
+- **Shell:** `panelShell()` builds `header.ptop#ptop` (menu button on a phone, logo, LIVE badge, `bellButton()` shared with Glass, gear) and the side (`.psearch`, `PANEL_NAV`, version + refresh, `.sidetoggle`). An open bell is never rebuilt. The frame is `body::after`; the window itself scrolls. The phone drawer is the one of Glass (`applyDrawer()`). There is no installation switch in this menu (Ctrl+K has it).
+- **Regjistrat** is one menu item: `recPanel()` draws the tabs over the same pages `log`, `errors`, `bugs` (Roadmap = `bugs` with `state.bugTab = 'roadmap'`); Historiku is its own item. The log's search and level buttons (`logMatch()`) also hold for the live log.
+- **Pages:** the `*Panel` functions of `view()` (`homePanel`, `envPanel`, `backupPanel`, `logPanel`, `bugPanel`, `historyPanel`, `helpPanel`). They only arrange: every button, call and dialog comes from the shared helpers (`backupActs()`, `updBtn`, `offsiteCard()`, `notifyCard()`, ...). Veprime and Vendndodhja use the shared markup, styled by css-panel.
+- **CPU / RAM of the last hour:** the server gives only the present value, so `resRecord()` keeps each status answer in this browser (localStorage `res:<id>`, one hour). A gap in the line = no page was open. "Si u bë" of a backup is read from the history (`backupMade()`), "-" when it cannot be known.
+- **Live pulse:** `panelRepaint()` redraws only `#p-mets`, `#p-stat`, `#p-res`, `#p-net`, never a button.
+- **Fonts:** `GET /fonts/<name>` (four fixed names, before the sign-in like `/brand/`) serves `public/fonts/*.woff2`; self-update replaces only files that exist, so installs without that folder get the same bytes from `fontCopy()` at the end of `server.mjs`. Change a font in both places.
+- **Translations:** a 4th value `true` in a `TR_LIST` row = whole text only; short labels need it, else they would also change longer sentences.
+- Section 5 below describes the shared parts and the older looks.
 
 ---------------------------------------------------------------------------
 

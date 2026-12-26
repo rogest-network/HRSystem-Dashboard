@@ -4,13 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HRSystem Dashboard</title>
-<meta name="theme-color" content="#0B1220">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#1B2B4B">
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
-<script>(function(){try{var t=localStorage.getItem('theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');if(localStorage.getItem('lookv')!=='2'){localStorage.setItem('look','minimal');localStorage.setItem('lookv','2');}var lk=localStorage.getItem('look')||'minimal';r.setAttribute('data-look',lk==='classic'||lk==='premium'?lk:'glass');r.classList.toggle('skin-min',lk!=='glass'&&lk!=='classic'&&lk!=='premium');var z=localStorage.getItem('textsize');if(z==='1')r.classList.add('a11y-t1');if(z==='2')r.classList.add('a11y-t2');if(z==='3')r.classList.add('a11y-t3');['spacing','targets','cb','focus'].forEach(function(k){if(localStorage.getItem(k)==='1')r.classList.add('a11y-'+k);});if(localStorage.getItem('contrast')==='1')r.classList.add('a11y-contrast');if(localStorage.getItem('motion')==='1')r.classList.add('a11y-motion');if(localStorage.getItem('font')==='1')r.classList.add('a11y-font');if(localStorage.getItem('links')==='1')r.classList.add('a11y-links');}catch(e){}})();</script>
-<style>
+<script>(function(){try{var t=localStorage.getItem('theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');if(localStorage.getItem('lookv')!=='2'){localStorage.setItem('look','panel');localStorage.setItem('lookv','2');}var lk=localStorage.getItem('look')||'panel';r.setAttribute('data-look',lk==='classic'||lk==='premium'||lk==='glass'?lk:'panel');var z=localStorage.getItem('textsize');if(z==='1')r.classList.add('a11y-t1');if(z==='2')r.classList.add('a11y-t2');if(z==='3')r.classList.add('a11y-t3');['spacing','targets','cb','focus'].forEach(function(k){if(localStorage.getItem(k)==='1')r.classList.add('a11y-'+k);});if(localStorage.getItem('contrast')==='1')r.classList.add('a11y-contrast');if(localStorage.getItem('motion')==='1')r.classList.add('a11y-motion');if(localStorage.getItem('font')==='1')r.classList.add('a11y-font');if(localStorage.getItem('links')==='1')r.classList.add('a11y-links');}catch(e){}})();</script>
+<style class="css-old">
   :root {
     --bg:#f3f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f1f5f9;
     --accent:#4f46e5; --accent-soft:#eef2ff; --accent-text:#ffffff;
@@ -1710,7 +1707,7 @@
     :root[data-look="glass"] .gkpis .gk-v .pill { font-size:10.5px; }
   }
 </style>
-<style>
+<style class="css-old">
   /* v2.10.0: "Kopje jashtë PC-së" card: the RN Admin / Folder segment and the key form (kept in its own block). */
   .rn-seg { display:flex; gap:2px; padding:3px; background:var(--soft); border:1px solid var(--line); border-radius:10px; }
   .rn-segb { flex:1 1 0; min-height:36px; padding:6px 10px; border:0; border-radius:8px; background:transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:500; cursor:pointer; transition:background-color .18s, color .18s; }
@@ -1725,6 +1722,291 @@
   @media (max-width:420px) { .rn-segb { font-size:12px; padding:6px; } }
   @media (prefers-reduced-motion: reduce) { .rn-segb { transition:none; } }
 </style>
+<style id="css-panel">
+  /* =====================================================================================================
+     3.1.0 The panel look (the default): a control panel in navy. A navy frame (top bar + 8 px around), a light working area with rounded
+     corners, white cards with a hairline, colour only for state. This block is the WHOLE style sheet of this look: applyPrefs() (and the
+     small script after it) turns the two older blocks off while it is chosen, and this one off for Glass, Premium and Klasike.
+     ===================================================================================================== */
+  @font-face { font-family:"DM Sans"; font-style:normal; font-weight:100 1000; font-display:swap; src:url(/fonts/dm-sans-latin.woff2) format("woff2"); unicode-range:U+D,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215; }
+  @font-face { font-family:"DM Sans"; font-style:normal; font-weight:100 1000; font-display:swap; src:url(/fonts/dm-sans-latin-ext.woff2) format("woff2"); unicode-range:U+D,U+20,U+A0,U+100-107,U+10A-11B,U+11E-123,U+126-130,U+132-133,U+136-137,U+139-148,U+14A-151,U+154-15B,U+15E-165,U+168-17E,U+18F,U+192,U+1FC-1FD,U+218-21B,U+237,U+259,U+2C7,U+2DD,U+300-301,U+303-304,U+308,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+1EF8-1EF9,U+2020,U+20A8,U+20B9-20BA,U+20BD,U+2113; }
+  @font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:100 800; font-display:swap; src:url(/fonts/jetbrains-mono-latin.woff2) format("woff2"); unicode-range:U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308-309,U+323,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF; }
+  @font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:100 800; font-display:swap; src:url(/fonts/jetbrains-mono-latin-ext.woff2) format("woff2"); unicode-range:U+D,U+20,U+A0,U+100-130,U+134-151,U+154-17F,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1CD-1CE,U+1E6-1E7,U+1EA-1EB,U+1F4-1F5,U+1FC-1FF,U+218-21B,U+232-233,U+237,U+259,U+2B9-2BA,U+2BC,U+2C7,U+2C9,U+2DD,U+2F3,U+2F7,U+300-301,U+303-304,U+308-309,U+323,U+1E80-1E85,U+1E9E,U+1EF2-1EF9,U+2020,U+20AB,U+20AE,U+20BD,U+20BF,U+2113; }
+
+  :root { color-scheme:light;
+    --frame:#1B2B4B; --work:#F4F6FB; --card:#FFFFFF; --line:#E4E8F1; --div:#EAECF0; --input:#D0D5DD;
+    --text:#101828; --sec:#475467; --muted:#667085; --soft:#F4F6FB; --cur:#EEF2F9; --cur-t:#1B2B4B;
+    --accent:#1B2B4B; --accent-text:#FFFFFF; --accent-h:#26395F; --accent-soft:#EEF2F9; --link:#1B2B4B; --chart:#1B2B4B;
+    --btn2:#FFFFFF; --btn2-h:#F9FAFB; --btn2-t:#344054; --btn2-b:#D0D5DD;
+    --dot:#17B26A; --ok:#067647; --okbg:#ECFDF3; --okb:#ABEFC6;
+    --warn:#93370D; --warnbg:#FFFAEB; --warnb:#FEC84B; --bad:#B42318; --badbg:#FEF3F2; --badb:#FECDCA; --danger-b:#FDA29B; --bad-solid:#B42318;
+    --shadow:0 1px 2px rgba(16,24,40,.05); --pop:0 12px 32px -8px rgba(16,24,40,.22), 0 2px 6px rgba(16,24,40,.06); --veil:rgba(16,24,40,.5);
+    --ring:#1B2B4B; --r:12px; --top:52px; --gap:8px; --z:1; --ease:cubic-bezier(.23,1,.32,1);
+    --font:"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --mono:"JetBrains Mono", ui-monospace, Consolas, monospace; }
+  :root[data-theme='dark'] { color-scheme:dark;
+    --frame:#0A0F1C; --work:#0E1524; --card:#121A2E; --line:#22304D; --div:#1D2942; --input:#33456B;
+    --text:#E6EBF4; --sec:#9AA6BC; --muted:#93A0B8; --soft:#0E1524; --cur:#1C2945; --cur-t:#E6EBF4;
+    --accent:#C7D4EE; --accent-text:#1B2B4B; --accent-h:#DBE4F6; --accent-soft:#1C2945; --link:#C7D4EE; --chart:#9DB4E4;
+    --btn2:#17213A; --btn2-h:#1E2A48; --btn2-t:#E6EBF4; --btn2-b:#33456B;
+    --dot:#32D583; --ok:#75E0A7; --okbg:#0B2A20; --okb:#17553D; --warn:#FEC84B; --warnbg:#2B2210; --warnb:#6B4E14; --bad:#FDA29B; --badbg:#321618; --badb:#6E2A28; --danger-b:#8A3A35; --bad-solid:#FDA29B;
+    --shadow:none; --pop:0 16px 40px -8px rgba(0,0,0,.6); --veil:rgba(3,6,14,.66); --ring:#C7D4EE; }
+
+  *, *::before, *::after { box-sizing:border-box; }
+  html { background:var(--frame); -webkit-text-size-adjust:100%; }
+  body { margin:0; min-height:calc(100vh / var(--z)); background:var(--frame); color:var(--text); font:400 14px/1.5 var(--font); -webkit-font-smoothing:antialiased; }
+  h1, h2, h3, p, ul, dl, dd, fieldset, figure { margin:0; padding:0; } ul { list-style:none; } fieldset { border:0; min-width:0; }
+  button, input, select, textarea { font:inherit; color:inherit; } img, svg { display:block; } b, strong { font-weight:600; }
+  a { color:var(--link); text-underline-offset:3px; }
+  :focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+  .page:focus { outline:none; }
+  .mono, code, kbd { font-family:var(--mono); font-size:.93em; font-feature-settings:"calt" 0; }
+  .sub { color:var(--muted); font-size:13px; } .desc { color:var(--sec); font-size:13px; }
+  .mk-d { display:none !important; } :root[data-theme='dark'] .mk-l { display:none !important; } :root[data-theme='dark'] .mk-d { display:block !important; }
+
+  /* ---- the frame: the top bar, and a fixed ring that keeps the 8 px gap and the rounded corners while the page scrolls */
+  .ptop { position:sticky; top:0; z-index:40; height:var(--top); display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--frame); color:#fff; }
+  .ptop :focus-visible { outline-color:#fff; }
+  .ptop-b { display:flex; align-items:center; gap:10px; min-width:0; font-size:15px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
+  .ptop-b img { width:30px; height:30px; flex:none; } .ptop .live, .ptop .gico { flex:none; }
+  .ptop-r { margin-left:auto; display:flex; align-items:center; gap:4px; }
+  .live { display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 9px; border-radius:99px; border:1px solid rgba(255,255,255,.24); background:rgba(255,255,255,.08); color:#fff; font-size:11px; letter-spacing:.05em; }
+  .live i { width:7px; height:7px; border-radius:50%; background:#32D583; } .live.off i { background:#F97066; }
+  .gico { position:relative; width:38px; height:38px; display:grid; place-items:center; padding:0; border:0; border-radius:10px; background:none; color:#D7DFEF; cursor:pointer; transition:background-color .15s, color .15s; }
+  .gico[aria-current='page'], .gico[aria-expanded='true'] { background:rgba(255,255,255,.14); color:#fff; }
+  .gico svg { width:20px; height:20px; }
+  .gdot { position:absolute; top:3px; right:2px; min-width:17px; height:17px; padding:0 4px; border-radius:99px; background:#D92D20; color:#fff; font-size:11px; font-weight:600; line-height:17px; text-align:center; }
+  .gmenubtn { display:none; }
+  .app { display:grid; grid-template-columns:240px minmax(0,1fr); margin:0 var(--gap) var(--gap); min-height:calc(100vh / var(--z) - var(--top) - var(--gap)); background:var(--work); border-radius:14px; }
+  .app.collapsed { grid-template-columns:72px minmax(0,1fr); }
+  body::after { content:""; position:fixed; z-index:30; top:var(--top); left:var(--gap); right:var(--gap); bottom:var(--gap); border-radius:14px; box-shadow:0 0 0 40px var(--frame); pointer-events:none; }
+
+  /* ---- side menu */
+  .side { position:sticky; top:var(--top); height:calc(100vh / var(--z) - var(--top) - var(--gap)); display:flex; flex-direction:column; gap:4px; padding:14px 12px 10px; background:var(--card); border-right:1px solid var(--line); border-radius:14px 0 0 14px; overflow-y:auto; scrollbar-width:thin; }
+  .side > * { flex-shrink:0; }
+  .psearch { display:flex; align-items:center; gap:10px; width:100%; height:38px; padding:0 11px; margin-bottom:10px; border:1px solid var(--input); border-radius:9px; background:var(--card); color:var(--muted); font-size:13px; text-align:left; cursor:pointer; transition:border-color .15s; }
+  .psearch svg { width:17px; height:17px; flex:none; }
+  .nav { display:grid; gap:2px; }
+  .nav hr { height:1px; margin:10px 4px; border:0; background:var(--div); }
+  .nav button, .sidetoggle, .pside-r { display:flex; align-items:center; gap:11px; width:100%; min-height:38px; padding:0 11px; border:0; border-radius:9px; background:none; color:var(--sec); font-weight:500; text-align:left; cursor:pointer; transition:background-color .12s, color .12s; }
+  .nav button svg, .sidetoggle svg, .pside-r svg { width:19px; height:19px; flex:none; }
+  .nav button.on { background:var(--cur); color:var(--cur-t); font-weight:700; }
+  .nav .count { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:#D92D20; color:#fff; font-size:11.5px; font-weight:600; line-height:20px; text-align:center; }
+  .pside-f { margin-top:auto; padding-top:10px; display:grid; gap:2px; }
+  .pside-v { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 4px 4px 11px; color:var(--muted); font-size:12px; }
+  .pside-v span { display:grid; line-height:1.45; } .pside-v small { font-size:11.5px; }
+  .pside-v .pside-r { width:34px; min-height:34px; padding:0; justify-content:center; color:var(--muted); } .pside-v .pside-r svg { width:17px; height:17px; }
+  .sidetoggle { color:var(--muted); font-size:13px; border-top:1px solid var(--div); border-radius:0 0 9px 9px; padding-top:4px; min-height:42px; }
+  .railtip { position:fixed; z-index:95; left:0; top:0; transform:translate(-4px,-50%); padding:6px 10px; border-radius:8px; background:#101828; color:#fff; font-size:12.5px; font-weight:500; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .12s, transform .12s; }
+  .railtip.on { opacity:1; transform:translate(0,-50%); } :root[data-theme='dark'] .railtip { background:#E6EBF4; color:#101828; }
+  @media (min-width:981px) {
+    .app.collapsed .side { padding-inline:14px; }
+    .app.collapsed .lbl, .app.collapsed .pside-v span { display:none; }
+    .app.collapsed .nav button, .app.collapsed .sidetoggle, .app.collapsed .psearch { position:relative; justify-content:center; padding-inline:0; }
+    .app.collapsed .pside-v { padding:0; justify-content:center; } .app.collapsed .pside-v .pside-r { width:100%; min-height:38px; }
+    .app.collapsed .nav .count { position:absolute; top:1px; right:1px; min-width:17px; height:17px; padding:0 4px; font-size:10.5px; line-height:17px; }
+    .app.collapsed .sidetoggle svg { transform:rotate(180deg); }
+  }
+
+  /* ---- page */
+  .main { min-width:0; }
+  .page { max-width:1184px; margin:0 auto; padding:28px 32px 40px; container-type:inline-size; }
+  .top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px 20px; flex-wrap:wrap; margin-bottom:20px; }
+  .top > div:first-child { min-width:0; flex:1 1 260px; }
+  .top h1 { font-size:26px; font-weight:600; line-height:1.25; letter-spacing:-.02em; overflow-wrap:anywhere; }
+  .top p { margin-top:3px; color:var(--sec); }
+  .top .tr { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card { padding:20px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
+  .page > div > .card + .card, .page .grid2 + .card, .page .card + .grid2, .page .grid2 + .grid2 { margin-top:16px; }
+  .card h2, .sgroup-h, .a11y-panel h2, .card-h h2 { font-size:16px; font-weight:600; line-height:1.4; letter-spacing:-.01em; }
+  .card > h2 { margin-bottom:12px; }
+  .card-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .stack { display:grid; gap:16px; align-content:start; min-width:0; } .stack > .card { margin-top:0 !important; }
+  .grid2, .cols2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .cols2 { gap:0 32px; align-items:start; }
+  .empty { padding:22px 12px; text-align:center; color:var(--muted); font-size:13px; }
+  @container (max-width:760px) { .grid2, .cols2 { grid-template-columns:minmax(0,1fr); } }
+
+  /* ---- buttons, fields, switches */
+  .btn, .iconbtn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:6px 14px; border:1px solid var(--accent); border-radius:9px; background:var(--accent); color:var(--accent-text); font-size:14px; font-weight:600; line-height:1.3; text-decoration:none; text-align:center; cursor:pointer; transition:background-color .15s, border-color .15s, transform .12s var(--ease); }
+  .btn svg, .iconbtn svg { width:16px; height:16px; flex:none; }
+  .btn.ghost, .iconbtn, .seg .btn { background:var(--btn2); border-color:var(--btn2-b); color:var(--btn2-t); }
+  .btn.danger { background:var(--card); border-color:var(--danger-b); color:var(--bad); }
+  .btn.danger-solid { background:var(--bad-solid); border-color:var(--bad-solid); color:#fff; } :root[data-theme='dark'] .btn.danger-solid { color:#3A0E0B; }
+  .btn.sm, .iconbtn { min-height:32px; padding:4px 11px; font-size:13px; border-radius:8px; }
+  .btn:active:not(:disabled), .iconbtn:active:not(:disabled) { transform:scale(.98); }
+  button:disabled { cursor:default; } .btn:disabled, .iconbtn:disabled { opacity:1; background:var(--soft); border-color:var(--line); color:var(--muted); }
+  .btn.is-busy, .iconbtn.is-busy { position:relative; }
+  .btn.is-busy::after { content:""; width:13px; height:13px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .7s linear infinite .12s both, show 0s .12s both; }
+  @keyframes spin { to { transform:rotate(360deg); } } @keyframes show { from { opacity:0; } }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea { min-height:36px; padding:6px 11px !important; border:1px solid var(--input) !important; border-radius:9px !important; background:var(--card) !important; color:var(--text) !important; }
+  input::placeholder { color:var(--muted); opacity:1; }
+  input:focus-visible, select:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+  .sw { position:relative; display:inline-flex; align-items:center; gap:10px; min-height:28px; cursor:pointer; }
+  .sw input { position:absolute; width:40px; height:24px; margin:0; opacity:0; cursor:pointer; }
+  .sw i { position:relative; flex:none; width:40px; height:24px; border-radius:99px; background:#98A2B3; transition:background-color .18s; } :root[data-theme='dark'] .sw input:not(:checked) + i { background:#4A5C82; }
+  .sw i::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(16,24,40,.25); transition:transform .18s var(--ease); }
+  .sw input:checked + i { background:var(--accent); } .sw input:checked + i::after { transform:translateX(16px); } :root[data-theme='dark'] .sw input:checked + i::after { background:#1B2B4B; }
+  .sw input:focus-visible + i { outline:2px solid var(--ring); outline-offset:2px; }
+  .seg { display:inline-flex; } .seg .btn { border-radius:0; margin-left:-1px; } .seg .btn:first-child { border-radius:9px 0 0 9px; margin-left:0; } .seg .btn:last-child { border-radius:0 9px 9px 0; } .seg .btn:focus-visible { z-index:1; }
+
+  /* ---- state */
+  .pill { display:inline-flex; align-items:center; gap:6px; max-width:100%; padding:2px 9px; border:1px solid var(--line); border-radius:99px; background:var(--soft); color:var(--sec); font-size:12.5px; font-weight:500; line-height:1.5; font-variant-numeric:tabular-nums; }
+  .pill.ok { background:var(--okbg); border-color:var(--okb); color:var(--ok); } .pill.warn, .pill.pend { background:var(--warnbg); border-color:var(--warnb); color:var(--warn); } .pill.bad { background:var(--badbg); border-color:var(--badb); color:var(--bad); }
+  .pill.dotted::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--dot); }
+  .gsd { flex:none; width:8px; height:8px; border-radius:50%; background:#98A2B3; } .gsd.on { background:var(--dot); } .gsd.off { background:#F04438; } .gsd.warn, .gsd.pend { background:#F79009; }
+  .banner { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; padding:12px 16px; margin-bottom:16px; border:1px solid var(--warnb); border-radius:var(--r); background:var(--warnbg); color:var(--warn); }
+  .banner.run { border-color:var(--line); background:var(--card); color:var(--text); box-shadow:var(--shadow); } .banner p { flex:1 1 260px; }
+  .banner.leaving { opacity:0; transform:translateY(-6px); transition:opacity .18s, transform .18s; pointer-events:none; }
+  .banner.folding { height:0 !important; margin-block:0 !important; padding-block:0 !important; border-width:0 !important; transition:height .2s var(--ease), margin .2s var(--ease), padding .2s var(--ease); }
+  .skel { display:grid; gap:10px; padding:4px 0; } .skel i { height:12px; border-radius:6px; background:linear-gradient(90deg,var(--div) 25%,var(--soft) 50%,var(--div) 75%) 0 0/200% 100%; animation:shimmer 1.3s linear infinite; }
+  .skel i:nth-child(2) { width:82%; } .skel i:nth-child(3) { width:64%; } .skel i:nth-child(4) { width:74%; } .sgroup .skel { padding:18px 16px; }
+  @keyframes shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+  .progress { height:5px; border-radius:99px; background:var(--div); overflow:hidden; } .progress i { display:block; height:100%; border-radius:99px; background:var(--accent); transition:width .6s; } .progress.indet i { animation:slide 1.3s infinite ease-in-out; }
+  @keyframes slide { 0% { margin-left:-35%; } 100% { margin-left:100%; } }
+
+  /* ---- tables: label / value lists (kv) and real tables (ptable), which become labelled cards when the page is narrow */
+  table { width:100%; border-collapse:collapse; } th { text-align:left; font-weight:500; }
+  table.kv td, table.kv th { padding:10px 12px 10px 0; border-top:1px solid var(--div); vertical-align:middle; } table.kv tr:first-child td, table.kv thead + tr td { border-top:0; } table.kv th { border-top:0; font-size:12.5px; color:var(--muted); }
+  table.kv td:last-child { padding-right:0; } table.kv td.k { width:34%; color:var(--sec); font-size:13px; } table.kv td.a { width:1%; text-align:right; white-space:nowrap; } table.kv td.a .iconbtn { margin-left:6px; }
+  table.kv .val, .val { overflow-wrap:anywhere; } .val.secret { letter-spacing:.08em; } .dom { overflow-wrap:anywhere; }
+  .cols2 table.kv:nth-child(2) tr:first-child td { border-top:0; }
+  @container (max-width:760px) { .cols2 table.kv:nth-child(2) tr:first-child td { border-top:1px solid var(--div); } }
+  .ptable th { padding:9px 12px; font-size:12.5px; color:var(--muted); background:var(--soft); border-block:1px solid var(--line); white-space:nowrap; }
+  .ptable td { padding:11px 12px; border-bottom:1px solid var(--div); vertical-align:middle; } .ptable tr:last-child td { border-bottom:0; }
+  .ptable th:first-child, .ptable td:first-child { padding-left:20px; } .ptable th:last-child, .ptable td:last-child { padding-right:20px; }
+  .ptable .f { display:block; font-family:var(--mono); font-size:13px; overflow-wrap:anywhere; } .ptable .n { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ptable .acts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; } .ptable td .sub { overflow-wrap:anywhere; }
+  .card.flush { padding:0; overflow:hidden; } .card.flush > .card-h { padding:16px 20px 12px; margin:0; } .card.flush > .empty { border-top:1px solid var(--div); }
+  @container (max-width:760px) {
+    .ptable, .ptable tbody { display:block; } .ptable thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .ptable tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; padding:14px 16px; border-top:1px solid var(--div); }
+    .ptable td { display:block; padding:0 !important; border:0; } .ptable td.wide { grid-column:1 / -1; } .ptable td[data-l]::before { content:attr(data-l) " "; font-family:var(--font); color:var(--muted); font-size:12.5px; }
+    .ptable .acts { display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); margin-top:4px; } .ptable .acts > * { justify-content:center; }
+    .ptable td:not(.wide):nth-of-type(odd) { text-align:right; } .ptable td:not(.wide):nth-of-type(odd) .pills { justify-content:flex-end; }
+    table.kv td.k { width:auto; } table.kv tr:has(td.k) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 10px; align-items:center; padding:10px 0; border-top:1px solid var(--div); } .card > table.kv tr:first-child, .cols2 table.kv:first-child tr:first-child { border-top:0; } table.kv tr:has(td.k) td { padding:0; border:0 !important; } table.kv td.k { grid-column:1; } table.kv td.k + td { grid-column:1; } table.kv tr:has(td.k) td.a { grid-column:2; grid-row:1 / span 2; width:auto; }
+  }
+
+  /* ---- Kryesore */
+  .phome { display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:16px; align-items:start; }
+  .phome > .stack { gap:16px; }
+  @container (max-width:820px) { .phome { grid-template-columns:minmax(0,1fr); } }
+  .pover-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; } .pover-h h2 { font-size:20px; overflow-wrap:anywhere; }
+  .pmets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:18px 0; border-block:1px solid var(--div); }
+  .pmet { display:flex; flex-direction:column; min-width:0; padding:14px 16px; border-left:1px solid var(--div); } .pmet:first-child { padding-left:0; border-left:0; } .pmet:last-child { padding-right:0; }
+  .pmet > span { display:block; color:var(--sec); font-size:12.5px; } .pmet > b { display:block; font-size:20px; letter-spacing:-.015em; font-variant-numeric:tabular-nums; } .pmet small { font-size:13px; font-weight:500; color:var(--sec); letter-spacing:0; }
+  .pspark { display:block; width:100%; height:30px; margin-top:8px; overflow:visible; }
+  .pl { fill:none; stroke:var(--chart); stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; } .pa { fill:var(--chart); opacity:.09; } .pb { fill:var(--chart); } .pb.z { fill:var(--div); } .pg { stroke:var(--div); stroke-width:1; vector-effect:non-scaling-stroke; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; }
+  .phealth { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin:0 -20px -20px; border-top:1px solid var(--div); background:var(--div); border-radius:0 0 11px 11px; overflow:hidden; }
+  .phealth > div { display:grid; gap:7px; align-content:start; justify-items:start; padding:14px 20px 16px; background:var(--card); } .phealth span:first-child { color:var(--sec); font-size:12.5px; } .phealth .pill { overflow-wrap:anywhere; border-radius:12px; }
+  .pres { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; } .pres-h { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:13px; color:var(--sec); } .pres-h b { font-size:16px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .pchart { display:block; width:100%; height:84px; margin-top:6px; } .paxis { display:flex; justify-content:space-between; margin-top:4px; color:var(--muted); font-size:12px; }
+  .pspace { display:grid; gap:10px; margin-top:18px; padding-top:16px; border-top:1px solid var(--div); } .pspace-r { display:grid; grid-template-columns:92px minmax(0,1fr) 76px; align-items:center; gap:12px; font-size:13px; } .pspace-r > span { color:var(--sec); } .pspace-r > b { text-align:right; font-weight:500; font-variant-numeric:tabular-nums; }
+  .pbar { height:6px; border-radius:99px; background:var(--div); overflow:hidden; } .pbar i { display:block; height:100%; min-width:3px; border-radius:99px; background:var(--chart); }
+  .pspace-f { display:flex; justify-content:space-between; gap:4px 16px; flex-wrap:wrap; color:var(--sec); font-size:13px; }
+  .pev { display:grid; grid-template-columns:112px minmax(0,1fr) auto; gap:2px 14px; align-items:center; padding:10px 20px; border-top:1px solid var(--div); } .pev time { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; } .pev small { display:block; color:var(--muted); font-size:12.5px; overflow-wrap:anywhere; }
+  .pstat { padding:18px 20px; border-radius:var(--r); background:#1B2B4B; color:#fff; border:1px solid #1B2B4B; } :root[data-theme='dark'] .pstat { background:#1C2945; border-color:#2C3D63; }
+  .pstat > span { font-size:12px; font-weight:600; letter-spacing:.08em; color:#B9C6E2; } .pstat > b { display:flex; align-items:center; gap:10px; margin-top:2px; font-size:28px; line-height:1.3; letter-spacing:-.02em; } .pstat .gsd { width:11px; height:11px; background:#32D583; } .pstat .gsd.off { background:#F97066; } .pstat p { color:#D7DFEF; font-size:13px; font-variant-numeric:tabular-nums; }
+  .prows { padding:4px 16px; } .prow { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 0; border-top:1px solid var(--div); } .prow:first-child { border-top:0; } .prow > div { min-width:0; } .prow span { display:block; color:var(--muted); font-size:12.5px; } .prow b { display:block; font-weight:500; overflow-wrap:anywhere; } .prow .iconbtn { flex:none; }
+  .prow .sq { width:32px; padding:0; }
+  .glist { display:grid; margin:0 -8px -8px; } .glrow { display:flex; align-items:center; gap:11px; width:100%; min-height:44px; padding:6px 8px; border:0; border-radius:9px; background:none; text-align:left; cursor:pointer; } .glrow > svg { width:15px; height:15px; color:var(--muted); flex:none; }
+  .gtile { display:grid; place-items:center; flex:none; color:var(--sec); } .gtile.warn, .gtile.pend { color:var(--warn); } .gtile svg { width:18px; height:18px; } .glrow-t { flex:1; min-width:0; } .glrow-t b { display:block; font-weight:500; line-height:1.35; } .glrow-t small { display:block; color:var(--muted); font-size:12.5px; line-height:1.35; } .glrow-t small:empty { display:none; } .glrow:disabled { color:var(--muted); }
+
+  /* ---- Veprime: grouped rows like a phone's settings */
+  .scols { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; } .scol { display:grid; gap:16px; min-width:0; }
+  .sgroup { min-width:0; background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; } .sgroup-h { padding:16px 18px 8px; } .sgroup-f { padding:10px 18px 14px; border-top:1px solid var(--div); color:var(--muted); font-size:12.5px; }
+  .srow { display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; min-height:56px; padding:10px 18px; border-top:1px solid var(--div); } .sgroup-c > .srow:first-child { border-top:0; }
+  .sico { display:none; } .srow-t { flex:1 1 150px; min-width:0; } .srow-t b { display:block; font-weight:500; } .srow-t span { display:block; color:var(--muted); font-size:13px; overflow-wrap:anywhere; } .srow.hot .srow-t span { color:var(--warn); } .srow.warn .srow-t span { color:var(--bad); }
+  .srow-c { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; } .srow-sw { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; } .srow-btns { justify-content:flex-start; }
+  .sgroup.g-danger { margin-top:16px; border-color:var(--danger-b); } .g-danger .sgroup-h { color:var(--bad); }
+  @container (max-width:760px) { .scols { grid-template-columns:minmax(0,1fr); } }
+
+  /* ---- Backup-et, Vendndodhja, Regjistrat, Historiku, Si ta përdorësh, Cilësimet */
+  .psum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:16px; } .psum .card { display:grid; gap:4px; align-content:start; justify-items:start; margin:0 !important; } .psum span.l { color:var(--sec); font-size:12.5px; } .psum b.v { font-size:18px; letter-spacing:-.01em; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; } .psum .pill { margin-top:6px; } .psum .iconbtn { margin-top:6px; }
+  @container (max-width:640px) { .psum { grid-template-columns:minmax(0,1fr); gap:12px; } }
+  .frow { display:flex; align-items:center; gap:10px 16px; padding:13px 0; border-top:1px solid var(--div); } .frow:first-child { border-top:0; padding-top:4px; } .frow:last-child { padding-bottom:0; } .frow .kic { display:none; } .frow-t { flex:1; min-width:0; } .frow-t b { display:block; font-weight:500; } .frow-p { display:block; color:var(--sec); font-size:13px; overflow-wrap:anywhere; } .frow-a { display:flex; align-items:center; gap:8px; flex:none; }
+  @container (max-width:640px) { .frow { flex-wrap:wrap; } .frow-t { flex-basis:100%; } .frow-a { flex:1; } .frow-s { margin-right:auto; } }
+  .fold { display:grid; gap:12px; } .fold-head { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; } .fold-head .kic { display:none; } .fold-title { flex:1 1 200px; min-width:0; } .fold-title b { display:block; font-size:16px; } .fold-title span { color:var(--sec); font-size:13px; }
+  .rn-seg { display:flex; gap:2px; padding:3px; border-radius:10px; background:var(--soft); border:1px solid var(--line); } .rn-segb { flex:1; min-height:34px; padding:4px 10px; border:0; border-radius:7px; background:none; color:var(--sec); font-size:13px; font-weight:500; cursor:pointer; } .rn-segb[aria-selected='true'] { background:var(--card); color:var(--text); font-weight:600; box-shadow:0 0 0 1px var(--input); }
+  .fold-path { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:var(--soft); font-family:var(--mono); font-size:13px; overflow-wrap:anywhere; } .fold-path.none { border-style:dashed; color:var(--muted); font-family:var(--font); }
+  .fold-state { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:var(--soft); color:var(--sec); font-size:13px; overflow-wrap:anywhere; } .fold-state.ok { background:var(--okbg); border-color:var(--okb); color:var(--ok); } .fold-state.warn { background:var(--warnbg); border-color:var(--warnb); color:var(--warn); } .fold-state.bad { background:var(--badbg); border-color:var(--badb); color:var(--bad); }
+  .fold-actions { display:flex; gap:8px; flex-wrap:wrap; } .fold-note { color:var(--muted); font-size:12.5px; } .fold-state .fold-note { color:inherit; } .rn-lbl { font-size:13px; font-weight:500; } .rn-in { flex:1; min-width:0; width:100%; } .rn-more { font-size:13px; } .rn-more summary { cursor:pointer; color:var(--sec); min-height:28px; } .rn-more[open] { display:grid; gap:6px; }
+  .ptabs { display:flex; gap:4px; margin-bottom:16px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; } .ptabs button { display:inline-flex; align-items:center; gap:8px; flex:none; min-height:42px; padding:0 12px; border:0; border-bottom:2px solid transparent; background:none; color:var(--sec); font-weight:500; cursor:pointer; } .ptabs button:focus-visible { outline-offset:-3px; } .ptabs button[aria-selected='true'] { border-bottom-color:var(--accent); color:var(--text); font-weight:600; } .ptabs .count { min-width:20px; padding:0 6px; border-radius:99px; background:#D92D20; color:#fff; font-size:11.5px; font-weight:600; line-height:20px; text-align:center; }
+  .ptools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; } .ptools input[type=search] { flex:1 1 220px; min-width:0; max-width:340px; } .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { min-height:34px; padding:4px 13px; border:1px solid var(--btn2-b); border-radius:99px; background:var(--btn2); color:var(--btn2-t); font-size:13px; font-weight:500; cursor:pointer; } .chip[aria-pressed='true'], .chip[aria-selected='true'] { background:var(--accent); border-color:var(--accent); color:var(--accent-text); }
+  pre.log { margin:0; max-height:62vh; overflow:auto; padding:12px 0; border:1px solid var(--line); border-radius:9px; background:var(--soft); font:400 12.5px/1.65 var(--mono); font-feature-settings:"calt" 0; white-space:pre-wrap; overflow-wrap:anywhere; } .ln { display:block; padding:1px 14px; border-left:3px solid transparent; } .ln.err { border-left-color:#F04438; background:var(--badbg); color:var(--bad); } .ln.warn { border-left-color:#F79009; background:var(--warnbg); color:var(--warn); } .lvl { margin-right:8px; font-weight:700; font-size:11.5px; }
+  .pbug + .pbug { margin-top:12px; } .pbug-h { display:flex; justify-content:space-between; align-items:center; gap:6px 12px; flex-wrap:wrap; } .pbug-m { margin:10px 0 12px; white-space:pre-wrap; overflow-wrap:anywhere; } .pbug dl { display:flex; flex-wrap:wrap; gap:4px 22px; padding-top:10px; border-top:1px solid var(--div); font-size:13px; } .pbug dl div { display:flex; gap:6px; min-width:0; } .pbug dt { color:var(--muted); } .pbug dd { overflow-wrap:anywhere; } .pbug .row { margin-top:14px; }
+  .phelp { border:1px solid var(--line); border-radius:var(--r); background:var(--card); box-shadow:var(--shadow); overflow:hidden; } .phelp details + details { border-top:1px solid var(--div); } .phelp summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding:8px 20px; font-size:15px; font-weight:600; cursor:pointer; list-style:none; } .phelp summary::-webkit-details-marker { display:none; } .phelp summary:focus-visible { outline-offset:-3px; } .phelp summary svg { flex:none; color:var(--muted); transition:transform .18s var(--ease); } .phelp details[open] summary svg { transform:rotate(180deg); }
+  ul.guide { display:grid; gap:9px; padding:2px 20px 20px; max-width:76ch; } ul.guide li { position:relative; padding-left:16px; color:var(--sec); overflow-wrap:anywhere; } ul.guide li::before { content:""; position:absolute; left:2px; top:.62em; width:5px; height:5px; border-radius:50%; background:var(--input); }
+  .settings > .grid2 { align-items:start; } .settings fieldset { margin-bottom:18px; } .settings fieldset:last-child { margin-bottom:0; } .settings legend { padding:0; margin-bottom:8px; font-size:13px; font-weight:500; color:var(--sec); } .settings .sgroup { margin:0; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; } label.opt { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:6px 13px; border:1px solid var(--btn2-b); border-radius:9px; background:var(--btn2); cursor:pointer; } label.opt:has(input:checked) { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); font-weight:600; } label.opt:has(:focus-visible) { outline:2px solid var(--ring); outline-offset:2px; } label.opt input { margin:0; width:16px; height:16px; accent-color:var(--accent); outline:none; }
+  .switches { display:grid; gap:4px; } .switches .sw { display:flex; flex-direction:row-reverse; justify-content:space-between; min-height:44px; } .switches .sw input { right:0; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; } .tile { display:flex; gap:10px; min-height:44px; padding:10px 13px; border:1px solid var(--line); border-radius:9px; background:var(--btn2); color:var(--text); text-align:left; } .tile .kic { display:none; } .tt { min-width:0; } .tt b { display:block; } .tt span { color:var(--sec); font-size:13px; overflow-wrap:anywhere; }
+
+  /* ---- small menus, search, dialogs, result cards, message, opening screen */
+  .gpop { position:fixed; z-index:70; width:min(290px, calc(100vw - 16px)); max-height:min(76vh,560px); overflow:auto; padding:6px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); box-shadow:var(--pop); transform-origin:top right; animation:popin .15s var(--ease) both; } .gpop-notes { width:min(360px, calc(100vw - 16px)); }
+  @keyframes popin { from { opacity:0; transform:scale(.97) translateY(-4px); } } .gpop.leaving { opacity:0; transition:opacity .12s; pointer-events:none; }
+  .gmenu > button { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:7px 10px; border:0; border-radius:8px; background:none; text-align:left; cursor:pointer; } .gmenu > button svg { flex:none; width:16px; height:16px; color:var(--muted); } .gmenu > button:disabled { color:var(--muted); } .gmenu > button:focus-visible { outline-offset:-2px; }
+  .gpop-h { padding:8px 10px; } .gpop-h b, .gpop-h span { display:block; } .gpop-h span { color:var(--muted); font-size:12.5px; } .gnote-t { flex:1; min-width:0; } .gnote-t b { display:block; font-weight:500; line-height:1.35; } .gnote.urgent .gnote-t b { font-weight:600; } .gnote-t small { display:block; color:var(--muted); font-size:12.5px; overflow-wrap:anywhere; } .gempty { padding:12px 10px; color:var(--muted); } .gmenu > .gall { justify-content:center; margin-top:4px; border-top:1px solid var(--div); border-radius:0 0 8px 8px; font-weight:600; }
+  .gctl-btn svg { width:15px; height:15px; }
+  .cmdk-overlay, .a11y-overlay, .dlg-overlay { position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:16px; background:var(--veil); animation:fade .15s ease-out both; } .cmdk-overlay { place-items:start center; padding-top:12vh; } @keyframes fade { from { opacity:0; } }
+  .cmdk-overlay.leaving, .a11y-overlay.leaving, .dlg-overlay.out { opacity:0; transition:opacity .14s ease-in; pointer-events:none; }
+  .cmdk, .a11y-panel, .dlg { width:min(560px,100%); border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); box-shadow:var(--pop); animation:rise .2s var(--ease) both; } @keyframes rise { from { opacity:0; transform:translateY(8px) scale(.985); } }
+  .cmdk { overflow:hidden; } .cmdk .in { display:flex; align-items:center; gap:10px; padding:6px 14px; border-bottom:1px solid var(--div); color:var(--muted); } .cmdk .in input { flex:1; min-width:0; height:42px; border:0 !important; padding:0 !important; font-size:16px; outline:none; } .cmdk ul { max-height:min(52vh,420px); overflow:auto; padding:6px; } .cmdk .gh { padding:10px 10px 4px; color:var(--muted); font-size:12px; font-weight:500; } .cmdk .it { display:flex; align-items:center; gap:11px; min-height:42px; padding:6px 10px; border-radius:8px; cursor:pointer; } .cmdk .it svg { color:var(--muted); flex:none; } .cmdk .it .g { margin-left:auto; color:var(--muted); font-size:12.5px; } .cmdk .it[aria-selected='true'] { background:var(--cur); color:var(--cur-t); font-weight:600; } .cmdk .none { padding:22px; text-align:center; color:var(--muted); } .cmdk .ft { display:flex; gap:16px; flex-wrap:wrap; padding:9px 14px; border-top:1px solid var(--div); color:var(--muted); font-size:12.5px; }
+  kbd { padding:1px 6px; border:1px solid var(--line); border-radius:5px; background:var(--soft); color:var(--sec); font-size:11.5px; }
+  .a11y-panel { width:min(520px,100%); max-height:calc(92vh / var(--z)); overflow:auto; padding:20px; } .a11y-panel h2 { margin-bottom:10px; } .a11y-panel .card { padding:0; border:0; box-shadow:none; } .a11y-panel .list li { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; padding:10px 0; border-top:1px solid var(--div); } .a11y-panel .list li:first-child { border-top:0; } .a11y-panel .list .p span { display:block; color:var(--muted); font-size:12.5px; }
+  .dlg { width:min(460px,100%); max-height:calc(90vh / var(--z)); overflow:auto; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; padding:22px; } .dlg-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--accent-soft); color:var(--link); font-weight:700; } .dlg.danger .dlg-icon { background:var(--badbg); color:var(--bad); } .dlg-body { display:grid; gap:8px; padding-top:6px; min-width:0; } .dlg-body p { color:var(--sec); font-size:13.5px; overflow-wrap:anywhere; } .dlg-body p:first-child { color:var(--text); font-size:15px; font-weight:600; } .dlg-body input { width:100%; } .dlg-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .jobdock { position:fixed; z-index:75; right:24px; bottom:24px; display:grid; gap:8px; width:min(380px, calc(100vw - 24px)); pointer-events:none; } .jobdock > * { pointer-events:auto; }
+  .jobt, .toast { display:flex; align-items:flex-start; gap:12px; padding:13px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); box-shadow:var(--pop); } .jobt { animation:rise .24s var(--ease) both; } .jobt.leaving { opacity:0; transform:translateY(8px); transition:opacity .15s, transform .15s; }
+  .jobt-i, .toast .ti { display:grid; place-items:center; flex:none; width:24px; height:24px; border:1px solid var(--okb); border-radius:50%; background:var(--okbg); color:var(--ok); font-size:13px; font-weight:700; line-height:1; } .jobt.bad .jobt-i, .toast.err .ti { border-color:var(--badb); background:var(--badbg); color:var(--bad); } .jobt-i.spin { border:2px solid var(--accent); border-right-color:transparent; background:none; animation:spin .8s linear infinite; }
+  .jobt-t { flex:1; min-width:0; display:grid; gap:3px; } .jobt-t b { overflow-wrap:break-word; } .jobt-t small { color:var(--muted); font-size:12.5px; } .jobt-link { justify-self:start; min-height:28px; padding:0; border:0; background:none; color:var(--link); font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .jobt.run { align-items:center; } .jobt .progress { margin-top:5px; } .jobt-x { display:grid; place-items:center; flex:none; width:32px; height:32px; margin:-5px -6px 0 0; padding:0; border:0; border-radius:8px; background:none; color:var(--muted); cursor:pointer; } .jobt-x svg { width:16px; height:16px; }
+  .toast { position:fixed; z-index:90; right:24px; bottom:24px; max-width:min(440px, calc(100vw - 24px)); opacity:0; transform:translateY(10px); pointer-events:none; cursor:pointer; overflow-wrap:anywhere; transition:opacity .15s, transform .15s; } .toast.show { opacity:1; transform:none; pointer-events:auto; transition:opacity .22s var(--ease), transform .22s var(--ease); } .toast.err { border-color:var(--badb); } .toast > span:last-child { padding-top:1px; } body:has(#jobdock .jobt) .toast { bottom:140px; }
+  .boot { position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:#1B2B4B; color:#fff; } :root[data-theme='dark'] .boot { background:#0A0F1C; } .boot-in { display:grid; justify-items:center; gap:14px; width:min(280px,80vw); text-align:center; } .boot-logo img { width:64px; height:64px; } .boot-name b { display:block; font-size:20px; letter-spacing:-.015em; } .boot-name span { color:#B9C6E2; font-size:13px; } .boot-bar { width:100%; height:4px; margin-top:6px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; } .boot-bar i { display:block; width:0; height:100%; border-radius:99px; background:#fff; transition:width .25s ease-out; } .boot-text { min-height:20px; color:#D7DFEF; font-size:13px; } .boot.fail .boot-text { color:#FECDCA; } .boot .btn { background:#fff; border-color:#fff; color:#1B2B4B; } .boot.done { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .2s, visibility 0s .2s; }
+  .skip { position:fixed; left:-9999px; top:8px; z-index:110; padding:9px 14px; border-radius:9px; background:#fff; color:#1B2B4B; font-weight:600; } .skip:focus { left:12px; }
+  .page.enter { animation:pagein .16s var(--ease) both; } .page.first { animation:pagein .28s var(--ease) both; } @keyframes pagein { from { opacity:0; } }
+
+  @media (hover:hover) and (pointer:fine) {
+    .btn:hover:not(:disabled) { background:var(--accent-h); border-color:var(--accent-h); } .btn.ghost:hover:not(:disabled), .iconbtn:hover:not(:disabled), .seg .btn:hover:not(:disabled) { background:var(--btn2-h); border-color:var(--btn2-b); } .btn.danger:hover:not(:disabled) { background:var(--badbg); border-color:var(--danger-b); } .btn.danger-solid:hover:not(:disabled) { background:var(--bad-solid); border-color:var(--bad-solid); filter:brightness(.92); }
+    .gico:hover { background:rgba(255,255,255,.12); color:#fff; } .nav button:not(.on):hover, .sidetoggle:hover, .pside-r:hover, .glrow:not(:disabled):hover, .gmenu > button:not(:disabled):hover, .jobt-x:hover, .phelp summary:hover { background:var(--soft); color:var(--text); } :root[data-theme='dark'] :is(.nav button:not(.on), .sidetoggle, .pside-r, .glrow:not(:disabled), .gmenu > button:not(:disabled), .jobt-x, .phelp summary):hover { background:#18233D; }
+    .psearch:hover, .chip:not([aria-pressed='true']):hover { border-color:var(--muted); } .ptabs button:hover { color:var(--text); }
+  }
+
+  /* ---- phone and small tablet: the menu is the same drawer as before, opened from the top bar */
+  .gscrim { display:none; }
+  @media (max-width:980px) {
+    :root { --gap:6px; }
+    .gmenubtn { display:grid; margin-left:-8px; }
+    .app, .app.collapsed { grid-template-columns:minmax(0,1fr); }
+    .side { position:fixed; z-index:60; top:0; left:0; bottom:0; width:min(300px,84vw); height:auto; border-radius:0 14px 14px 0; border-right:0; visibility:hidden; transform:translateX(-102%); transition:transform .2s ease-in, visibility 0s .2s; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+    .app.drawer .side { visibility:visible; transform:none; transition:transform .26s var(--ease), visibility 0s; box-shadow:var(--pop); } .app.drawer .gscrim { display:block; position:fixed; inset:0; z-index:55; background:var(--veil); animation:fade .18s both; }
+    .sidetoggle { display:none; }
+    .page { padding:20px 16px 32px; }
+    .ptabs button { min-height:44px; } .gico { width:44px; height:44px; } .ptop { padding:0 10px; } .ptop-r { gap:0; }
+    .btn, .btn.sm, .iconbtn, .chip, .psearch, .nav button, .pside-v .pside-r, select, label.opt, .rn-segb, .jobt-link, .jobt-x, .rn-more summary { min-height:44px; } input:not([type=checkbox]):not([type=radio]) { min-height:44px !important; font-size:16px; } .pside-v .pside-r, .prow .sq, .jobt-x { width:44px; } .sw { min-height:44px; } .sw input { height:44px; }
+  }
+  @media (max-width:640px) {
+    .ptop { gap:8px; } .ptop-b { gap:7px; } .ptop-b span span { display:none; }
+    .top h1 { font-size:23px; } .card { padding:16px; } .card.flush > .card-h { padding:14px 16px 10px; } .pev { padding-inline:16px; grid-template-columns:minmax(0,1fr) auto; } .pev time { grid-column:1 / -1; } .phelp summary { padding-inline:16px; } ul.guide { padding-inline:16px; }
+    .phealth { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0 -16px -16px; } .phealth > div { padding:12px 16px 14px; } .pres { grid-template-columns:minmax(0,1fr); }
+    .pmets { grid-template-columns:repeat(2,minmax(0,1fr)); } .pmet:nth-child(3) { grid-column:1 / -1; border-left:0; padding-inline:0; border-top:1px solid var(--div); } .pmet:nth-child(2) { padding-right:0; }
+    .jobdock, .toast { left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom)); width:auto; max-width:none; } .dlg-actions .btn { flex:1; } .srow { padding-inline:16px; } .sgroup-h { padding-inline:16px; } .tr, .tr > .row { width:100%; } .cmdk .ft { display:none; }
+  }
+  @media (max-width:420px) { .srow-sw { grid-template-columns:minmax(0,1fr); gap:0; } }
+
+  /* ---- the person's own accessibility choices (Cilësimet) and the system's */
+  html.a11y-t1 { --z:1.15; } html.a11y-t2 { --z:1.3; } html.a11y-t3 { --z:1.5; } html.a11y-t1 body, html.a11y-t2 body, html.a11y-t3 body { zoom:var(--z); }
+  html.a11y-spacing body, html.a11y-spacing button, html.a11y-spacing input, html.a11y-spacing select { line-height:1.7 !important; letter-spacing:.12em !important; word-spacing:.16em !important; } html.a11y-spacing ul.guide li, html.a11y-spacing .card p, html.a11y-spacing .desc { margin-bottom:1em; }
+  html.a11y-targets :is(button, select, .iconbtn, a.btn, label.opt, label.sw) { min-height:44px; } html.a11y-targets :is(.btn.sm, .iconbtn, .gico, .pside-r) { min-width:44px; }
+  html.a11y-focus :focus-visible { outline:3px solid #f59e0b !important; outline-offset:3px !important; }
+  html.a11y-cb { --dot:#0086C9; --ok:#0b5c85; --okbg:#d6ebf5; --okb:#7cc4ee; --warn:#7a4300; --warnbg:#ffe3bd; --bad:#9c2a00; --badbg:#fbd6c8; --badb:#f0a78c; } html.a11y-cb[data-theme='dark'] { --dot:#7cc4ee; --ok:#7cc4ee; --okbg:#0c3350; --okb:#1c5a85; --warn:#ffc56b; --warnbg:#4a2f06; --bad:#ff9a78; --badbg:#4d1a0b; --badb:#8a3a1f; }
+  html.a11y-cb .pill.ok::before, html.a11y-cb .pill.warn::before, html.a11y-cb .pill.pend::before, html.a11y-cb .pill.bad::before { width:auto; height:auto; background:none; font-weight:800; } html.a11y-cb .pill.ok::before { content:'✓'; } html.a11y-cb .pill.warn::before, html.a11y-cb .pill.pend::before { content:'!'; } html.a11y-cb .pill.bad::before { content:'✕'; }
+  html.a11y-contrast { --text:#000; --sec:#1D2939; --muted:#1D2939; --line:#475467; --div:#667085; --input:#344054; --btn2-b:#344054; --btn2-t:#000; --ok:#054F31; --warn:#7A2E0E; --bad:#7A271A; --danger-b:#7A271A; } html.a11y-contrast[data-theme='dark'] { --text:#fff; --sec:#E6EBF4; --muted:#E6EBF4; --line:#93A0B8; --div:#5C6C8E; --input:#C7D4EE; --btn2-b:#C7D4EE; --btn2-t:#fff; --ok:#A6F4C5; --warn:#FEDF89; --bad:#FECDCA; --danger-b:#FECDCA; } html.a11y-contrast .pill { border-color:currentColor; } html.a11y-contrast :focus-visible { outline-width:3px; }
+  html.a11y-motion *, html.a11y-motion *::before, html.a11y-motion *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  html.a11y-font :is(body, button, input, select, textarea, code, .mono, pre.log, .f) { font-family:"Segoe UI", Arial, Verdana, sans-serif !important; letter-spacing:.2px; } html.a11y-links a { text-decoration:underline !important; }
+  @media (prefers-contrast:more) { :root { --line:#667085; --div:#98A2B3; --input:#344054; --muted:#475467; } :root[data-theme='dark'] { --line:#93A0B8; --div:#5C6C8E; --input:#C7D4EE; --muted:#C7D4EE; } }
+  @media (forced-colors:active) { .pill, .card, .jobt, .toast, .dlg, .banner { border:1px solid CanvasText; } .nav button.on, .ptabs button[aria-selected='true'], .chip[aria-pressed='true'] { outline:2px solid Highlight; } .sw i { border:1px solid CanvasText; } .sw input:checked + i { background:Highlight; } body::after { display:none; } .gsd, .pbar i, .progress i { forced-color-adjust:none; } }
+</style>
+<script>(function(){var p=(document.documentElement.getAttribute('data-look')||'panel')==='panel';document.querySelectorAll('style.css-old').forEach(function(s){s.disabled=p;});document.getElementById('css-panel').disabled=!p;})();</script>
 </head>
 <body>
 <div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><span class="boot-logo" id="bootlogo" aria-hidden="true"><img class="mk-l" src="/brand/mark.svg" alt="" width="56" height="56"><img class="mk-d" src="/brand/mark-dark.svg" alt="" width="56" height="56"></span><div class="boot-name"><b>HRSystem</b><span>Dashboard</span></div><div class="boot-bar" aria-hidden="true"><i class="real"></i></div><div class="boot-text" id="boottext"></div></div></div>
@@ -2439,8 +2721,36 @@ const TR_LIST = [
   ["Prit te mbaroje.", "Wait for it to finish.", "Sačekaj da se završi."],
   ["Instalimi automatik nuk caktohet: Node.js i këtij instalimi është brenda folderit të tij (nga Setup-i).", "No automatic installation is set: the Node.js of this installation is inside its own folder (from the Setup).", "Automatska instalacija se ne zakazuje: Node.js ove instalacije je u njenom folderu (iz Setup-a)."],
 ];
+// 3.1.0 Panel look
+TR_LIST.push(
+  ["Pamje e re e dashboard-it: korniza blu e errët, faqja e çelët me karta të bardha, menyja me kërkim dhe një faqe Kryesore me gjithçka në një shikim.", "New look of the dashboard: a navy frame, a light page with white cards, a menu with search and a Home page with everything at a glance.", "Novi izgled dashboard-a: tamnoplavi okvir, svetla stranica sa belim karticama, meni sa pretragom i početna stranica sa svime na jednom mestu."],
+  ["Regjistrat janë një faqe me skeda (Log-u, Gabimet, Gabimet e raportuara, Roadmap); Historiku ka filtra.", "Records are one page with tabs (Log, Errors, Reported errors, Roadmap); History has filters.", "Zapisi su jedna stranica sa karticama (Log, Greške, Prijavljene greške, Roadmap); Istorija ima filtere."],
+  ["Pamjet Glass, Premium dhe Klasike mbeten te Cilësimet.", "The Glass, Premium and Classic looks stay in Settings.", "Izgledi Glass, Premium i Klasični ostaju u Podešavanjima."],
+  ["Pamja dhe qasja kthehen si në fillim. Gjuha, fjalëkalimi dhe njoftimet nuk preken.", "The look and accessibility go back to how they were at first. Language, password and notifications are not touched.", "Izgled i pristupačnost se vraćaju na početno stanje. Jezik, lozinka i obaveštenja se ne menjaju."],
+  ["Gjendja e aplikacionit në këtë kompjuter.", "The state of the application on this computer.", "Stanje aplikacije na ovom računaru."],
+  ["Adresat, instalimi dhe vlerat e skedarit .env.", "Addresses, installation and the values of the .env file.", "Adrese, instalacija i vrednosti datoteke .env."],
+  ["Veprimet dhe cilësimet e aplikacionit, databazës dhe lidhjeve.", "Actions and settings of the application, the database and the connections.", "Radnje i podešavanja aplikacije, baze podataka i veza."],
+  ["Kopjet e databazës në këtë kompjuter dhe jashtë tij.", "The copies of the database on this computer and outside it.", "Kopije baze podataka na ovom računaru i van njega."],
+  ["Ku ruhen programi, databaza dhe backup-et në këtë kompjuter.", "Where the program, the database and the backups are kept on this computer.", "Gde se na ovom računaru čuvaju program, baza podataka i backup-i."],
+  ["Çfarë bëri sistemi, gabimet dhe raportet e punonjësve.", "What the system did, the errors and the reports from employees.", "Šta je sistem uradio, greške i prijave zaposlenih."],
+  ["Backup-et, përditësimet dhe ndryshimet, më e reja lart.", "Backups, updates and changes, newest first.", "Backup-i, ažuriranja i promene, najnovije prvo."],
+  ["Fjalëkalimet dhe çelësat janë të fshehur derisa të shtypësh \"Shfaq\". Mos ia dërgo askujt.", "Passwords and keys stay hidden until you press \"Show\". Do not send them to anyone.", "Lozinke i ključevi su skriveni dok ne pritisneš \"Prikaži\". Ne šalji ih nikome."],
+  ["Grafiku mbushet sa kohë dashboard-i është i hapur.", "The chart fills while the dashboard is open.", "Grafikon se puni dok je dashboard otvoren."],
+  ["Gabime në 24 orë dhe raporte të reja", "Errors in 24 hours and new reports", "Greške u 24 sata i nove prijave", true],
+  ["Kërko (Ctrl K)", "Search (Ctrl K)", "Pretraži (Ctrl K)", true], ["Kërko në log...", "Search the log...", "Pretraži log...", true],
+  ["Koha e përgjigjes", "Response time", "Vreme odgovora", true], ["Gabime në 24 orë", "Errors in 24 hours", "Greške u 24 sata", true], ["Burimet e PC-së", "PC resources", "Resursi računara", true],
+  ["Burimet", "Resources", "Resursi", true], ["STATUSI", "STATUS", "STATUS", true], ["Përgjigjet për", "Answers in", "Odgovara za", true], ["1 orë më parë", "1 hour ago", "Pre 1 sat", true], 
+  ["që nga", "since", "od", true], ["Disku:", "Disk:", "Disk:", true], ["Shëndeti i instalimit", "Installation health", "Stanje instalacije", true], 
+  ["Përditësime", "Updates", "Ažuriranja", true], ["Nuk u kontrollua", "Not checked", "Nije provereno", true], ["Backup automatik", "Automatic backup", "Automatski backup", true], ["Çdo natë në", "Every night at", "Svake noći u", true],
+  ["Version i ri", "New version", "Nova verzija", true], ["Jo aktiv", "Not active", "Nije aktivan", true], ["Aktive", "On", "Uključeno", true], ["I fikur", "Off", "Isključen", true], ["Nuk është vendosur", "Not set", "Nije podešeno", true],
+  ["Backup-et e fundit", "Latest backups", "Poslednji backup-i", true], ["Ndodhi së fundi", "Latest events", "Poslednji događaji", true], ["Skedari", "File", "Datoteka", true], ["Kontrolli", "Check", "Provera", true], ["Si u bë", "Made", "Kako je napravljen", true],
+  ["Kujdes", "Attention", "Pažnja", true], ["Gabime", "Errors", "Greške", true], ["Tuneli", "Tunnel", "Tunel", true], ["Backup-i tjetër", "Next backup", "Sledeći backup", true], ["Instaluar në", "Installed in", "Instalirano u", true], 
+  ["Vlerat e .env dhe çelësat", ".env values and keys", "Vrednosti .env i ključevi", true], ["Me dorë", "By hand", "Ručno", true], ["Para përditësimit", "Before an update", "Pre ažuriranja", true], ["Në këtë PC", "On this PC", "Na ovom računaru", true],
+  ["kopje", "copies", "kopija", true], ["gjithsej", "in total", "ukupno", true], ["ruhen", "kept:", "čuva se:", true], ["Backup-i automatik është i fikur", "The automatic backup is off", "Automatski backup je isključen", true], ["Niveli", "Level", "Nivo", true], ["Të gjitha", "All", "Sve", true], ["Pika", "Store", "Prodavnica", true], ["Faqja", "Page", "Stranica", true],
+  ["Telefoni", "Phone", "Telefon", true], ["Rezultati", "Result", "Rezultat", true]);
+// A row with a 4th value (true) is a short label translated only as a whole text: as a fragment it would also change other sentences.
 const TR_EXACT = {}, TR_FRAG = { en: [], sr: [] };
-for (const [sq, en, sr] of TR_LIST) { TR_EXACT[sq] = { en, sr }; if (sq.length >= 5) { TR_FRAG.en.push([sq, en]); TR_FRAG.sr.push([sq, sr]); } }
+for (const [sq, en, sr, whole] of TR_LIST) { TR_EXACT[sq] = { en, sr }; if (sq.length >= 5 && !whole) { TR_FRAG.en.push([sq, en]); TR_FRAG.sr.push([sq, sr]); } }
 for (const k of ['en', 'sr']) TR_FRAG[k].sort((a, b) => b[0].length - a[0].length);
 // 2.7.0: the menu button "Kontrollo" is translated only as a whole text: as a fragment it would also change the verb "Kontrollo ..." in other sentences.
 TR_EXACT['Kontrollo'] = { en: 'Control', sr: 'Kontrola' };
@@ -2641,8 +2951,8 @@ const HELP = {
   sq: {
     name: 'Shqip', nav: 'Si ta përdorësh', title: 'Si ta përdorësh dashboard-in', sub: 'Udhëzuesi i plotë: çdo faqe dhe çdo veçori.',
     sections: [
-      ['Çfarë është', ['Dashboard-i menaxhon instalimin e HRSystem në këtë kompjuter: ndjek gjendjen LIVE, bën backup, përditëson dhe rikthen programin, jep adresat dhe të dhënat, dhe të njofton në telefon.', 'Hapet me Dashboard.bat dhe punon vetëm në këtë PC (127.0.0.1). Nuk është i arritshëm nga interneti.', 'Ingranazhi lart djathtas hap Cilësimet. Pika LIVE në menu tregon që lidhja është e gjallë. Poshtë saj shkruan versionin e dashboard-it.', 'Menuja është në grupe: Pasqyra (Kryesore, Të dhënat), Menaxhimi (Veprime, Backup-et, Vendndodhja), Regjistrat (Log-u, Gabimet, Gabimet e raportuara, Historiku) dhe Ndihmë (ky udhëzues, Cilësimet). Numrat e kuq janë te Gabimet dhe Gabimet e raportuara. Poshtë menusë, "Mbyll menunë" e ngushton në një shirit me ikona (emri del kur kalon mbi ikonë); shigjeta e hap përsëri. Ctrl+K hap kërkimin e shpejtë të faqeve dhe veprimeve.', 'Kur mbaron një veprim (përditësim, rikthim, tunel), del një kartë e vogël poshtë djathtas me rezultatin dhe "Shiko log-un"; kur ka sukses ikën vetë pas pak sekondash, kur dështon mbetet derisa ta mbyllësh. Një veprim që po vazhdon tregon aty ecurinë. Rezultati mbetet te këmbana dhe te Historiku.']],
-      ['Kryesore', ['Pamja Glass (e paracaktuar): sipër ke kërkimin (Ctrl K), temën (Drita, Errët, Sistemi), këmbanën e njoftimeve (numri i kuq = gjëra që presin) dhe llogarinë (Cilësimet, gjuha, dalja). Në telefon menuja hapet nga butoni lart majtas. Kryesore tregon statusin, performancën, hapësirën, rrjetin, databazën, versionin, adresat, veprimet e shpejta, gjendjen e sistemit dhe veprimet e fundit.', 'Aplikacioni: Online ose Fikur, me shpejtësinë në milisekonda. Kur është i fikur nuk matet vazhdimisht.', 'Databaza, Versioni (kur ka version të ri del njoftimi me "Përditëso") dhe Adresa publike.', 'Hapësira që zë HR: sa disk zë programi, databaza dhe backup-et, plus sa disk i lirë ka mbetur.', 'Sistemi HR: CPU dhe RAM vetëm të aplikacionit dhe databazës (jo të gjithë kompjuterit), dhe sa kohë punon aplikacioni.', 'Download / Upload (HR): sa të dhëna lexon dhe shkruan sistemi HR, me shpejtësinë tani, totalin e sotëm dhe totalin që nga ndezja.', 'Backup i fundit, me versionin e programit dhe shenjën OK ose Dëmtuar.', 'Butonat lart: Hap aplikacionin dhe Kontrollo. Kontrollo hap një menu me Hap /developer, Restart, Stop dhe Start; secili pyet si më parë. Stop është aktiv vetëm kur aplikacioni punon, Start vetëm kur është i fikur; një zgjedhje që nuk bëhet dot tani shkruan arsyen poshtë saj.', 'Veprime të shpejta (lart): Backup, Përditëso ose Kontrollo versionin, Log-u, Historiku, Gabimet dhe Kopjo adresën.', 'Veprimet e fundit: 8 veprimet e fundit me orën dhe rezultatin; "Shiko historikun" i hap të gjitha.']],
+      ['Çfarë është', ['Dashboard-i menaxhon instalimin e HRSystem në këtë kompjuter: ndjek gjendjen LIVE, bën backup, përditëson dhe rikthen programin, jep adresat dhe të dhënat, dhe të njofton në telefon.', 'Hapet me Dashboard.bat dhe punon vetëm në këtë PC (127.0.0.1). Nuk është i arritshëm nga interneti.', 'Ingranazhi lart djathtas hap Cilësimet. Shenja LIVE lart tregon që lidhja është e gjallë. Versioni i dashboard-it shkruan poshtë menusë.', 'Menuja: Kryesore, Të dhënat, Veprime, Backup-et, Vendndodhja, Regjistrat (Log-u, Gabimet, Gabimet e raportuara dhe Roadmap si skeda), Historiku, ky udhëzues dhe Cilësimet. Numri i kuq te Regjistrat = gabimet në 24 orë dhe raportet e reja. Poshtë menusë, "Mbyll menunë" e ngushton në një shirit me ikona (emri del kur kalon mbi ikonë); shigjeta e hap përsëri. Ctrl+K hap kërkimin e shpejtë të faqeve dhe veprimeve.', 'Kur mbaron një veprim (përditësim, rikthim, tunel), del një kartë e vogël poshtë djathtas me rezultatin dhe "Shiko log-un"; kur ka sukses ikën vetë pas pak sekondash, kur dështon mbetet derisa ta mbyllësh. Një veprim që po vazhdon tregon aty ecurinë. Rezultati mbetet te këmbana dhe te Historiku.']],
+      ['Kryesore', ['Sipër janë shenja LIVE, këmbana e njoftimeve (numri i kuq = gjëra që presin) dhe ingranazhi (Cilësimet: gjuha, tema, fjalëkalimi). Kërkimi (Ctrl K) është në krye të menusë. Në telefon menuja hapet nga butoni lart majtas. Kryesore tregon gjendjen, shëndetin e instalimit, burimet e PC-së, hapësirën, backup-et dhe veprimet e fundit; djathtas janë statusi, adresa, databaza, versioni dhe veprimet e shpejta.', 'Aplikacioni: Online ose Fikur, me shpejtësinë në milisekonda. Kur është i fikur nuk matet vazhdimisht.', 'Databaza, Versioni (kur ka version të ri del njoftimi me "Përditëso") dhe Adresa publike.', 'Hapësira që zë HR: sa disk zë programi, databaza dhe backup-et, plus sa disk i lirë ka mbetur.', 'Sistemi HR: CPU dhe RAM vetëm të aplikacionit dhe databazës (jo të gjithë kompjuterit), dhe sa kohë punon aplikacioni.', 'Download / Upload (HR): sa të dhëna lexon dhe shkruan sistemi HR, me shpejtësinë tani, totalin e sotëm dhe totalin që nga ndezja.', 'Backup i fundit, me versionin e programit dhe shenjën OK ose Dëmtuar.', 'Butonat lart: Hap aplikacionin dhe Kontrollo. Kontrollo hap një menu me Hap /developer, Restart, Stop dhe Start; secili pyet si më parë. Stop është aktiv vetëm kur aplikacioni punon, Start vetëm kur është i fikur; një zgjedhje që nuk bëhet dot tani shkruan arsyen poshtë saj.', 'Veprime të shpejta (lart): Backup, Përditëso ose Kontrollo versionin, Log-u, Historiku, Gabimet dhe Kopjo adresën.', 'Veprimet e fundit: 8 veprimet e fundit me orën dhe rezultatin; "Shiko historikun" i hap të gjitha.']],
       ['Të dhënat', ['Adresat, instalimi (versioni, repo, folderët, databaza, portat) dhe cilësimet me sekretet (.env, token-at). Sekretet janë të fshehura: shtyp Shfaq ose Kopjo.', 'Komanda për t\'u lidhur me databazën nga terminali.']],
       ['Adresat dhe tuneli', ['Adresat janë një listë e vetme: domenet që i mëson vetë aplikacioni dhe adresa e përkohshme janë njësoj adresa. Secila tregon nëse hapet.', 'Asnjë adresë nuk hiqet vetë, as kur nuk hapet. Heqet vetëm kur shtyp Hiq.', 'Ndrysho: zgjedh adresë të përkohshme (pa domen, krijohet menjëherë, por ndryshon sa herë krijohet përsëri) ose lidh domenin tënd me tunel Cloudflare (token). Mund ta heqësh edhe tunelin e domenit.', 'Adresa e përkohshme mbijeton rindezjes dhe përditësimit të dashboard-it.']],
       ['Veprime: përditësimi dhe rikthimi i versionit', ['Përditëso aplikacionin: aktiv vetëm kur ka version të ri. Bën backup, instalon, ekzekuton migrimet SQL të versionit dhe kalon; nëse dështon, kthehet vetë te versioni i vjetër. Ndiqe me shiritin e progresit.', 'Rikthe një version: kthen kodin (formularët, dizajnin) te një version më i vjetër, nga versionet që janë në këtë PC (pa shkarkim) ose nga GitHub. "Rikthe + databazën" kthen edhe databazën e backup-it të atij versioni.', 'Pas rikthimit versioni ngjitet: përditësimi automatik dhe njoftimi injorojnë versionet deri te ai që kishte GitHub. Përditësimi vazhdon kur del një version më i ri, ose kur shtyp "Hiq ngjitjen".', 'Rikthimi i kodit nuk e ndryshon databazën; nëse versioni i vjetër e kërkon, përdor "Rikthe + databazën".']],
@@ -2667,8 +2977,8 @@ const HELP = {
   en: {
     name: 'English', nav: 'How to use', title: 'How to use the dashboard', sub: 'The complete guide: every page and every feature.',
     sections: [
-      ['What it is', ['The dashboard manages the HRSystem installation on this computer: it follows the LIVE status, makes backups, updates and rolls back the program, gives you the addresses and data, and notifies your phone.', 'It opens with Dashboard.bat and works only on this PC (127.0.0.1). It is not reachable from the internet.', 'The gear at the top right opens Settings. The LIVE dot in the menu shows that the connection is alive. Under it is the version of the dashboard.', 'The menu is in groups: Overview (Home, Data), Management (Actions, Backups, Location), Records (Log, Errors, Reported bugs, History) and Help (this guide, Settings). The red numbers are on Errors and Reported bugs. Below the menu, "Collapse the menu" narrows it to a strip of icons (the name shows when you point at an icon); the arrow opens it again. Ctrl+K opens the quick search of pages and actions.', 'When an action ends (update, rollback, tunnel), a small card at the bottom right shows the result and "See the log"; a success goes away by itself after a few seconds, a failure stays until you close it. An action that is still running shows its progress there. The result stays in the bell and in History.']],
-      ['Home', ['The Glass look (the default): at the top you have search (Ctrl K), the theme (Light, Dark, System), the notification bell (a red number = things waiting) and the account (Settings, language, sign out). On a phone the menu opens from the button at the top left. Home shows status, performance, space, network, database, version, addresses, quick actions, system health and recent activity.', 'Application: Online or Off, with the answer time in milliseconds. While it is off it is not measured continuously.', 'Database, Version (a "Update" notice appears when a new version exists) and the public Address.', 'Space used by HR: how much disk the program, the database and the backups use, plus the free disk left.', 'HR system: CPU and RAM of the application and its database only (not of the whole computer), and how long the application has been running.', 'Download / Upload (HR): how much data the HR system reads and writes, with the speed now, today\'s total and the total since it started.', 'Latest backup, with the program version and the OK or Damaged mark.', 'Buttons at the top: Open the app and Control. Control opens a menu with Open /developer, Restart, Stop and Start; each one asks as before. Stop is active only while the application runs, Start only while it is off; a choice that cannot run now says why under it.', 'Quick actions (at the top): Backup, Update or Check the version, Log, History, Errors and Copy the address.', 'Latest actions: the last 8 actions with the time and the result; "See the history" opens all of them.', 'After the dashboard has updated, the page shows what is new once.']],
+      ['What it is', ['The dashboard manages the HRSystem installation on this computer: it follows the LIVE status, makes backups, updates and rolls back the program, gives you the addresses and data, and notifies your phone.', 'It opens with Dashboard.bat and works only on this PC (127.0.0.1). It is not reachable from the internet.', 'The gear at the top right opens Settings. The LIVE sign at the top shows that the connection is alive. The version of the dashboard is at the bottom of the menu.', 'The menu: Home, Data, Actions, Backups, Location, Records (Log, Errors, Reported bugs and Roadmap as tabs), History, this guide and Settings. The red number on Records = the errors of 24 hours and the new reports. Below the menu, "Collapse the menu" narrows it to a strip of icons (the name shows when you point at an icon); the arrow opens it again. Ctrl+K opens the quick search of pages and actions.', 'When an action ends (update, rollback, tunnel), a small card at the bottom right shows the result and "See the log"; a success goes away by itself after a few seconds, a failure stays until you close it. An action that is still running shows its progress there. The result stays in the bell and in History.']],
+      ['Home', ['At the top are the LIVE sign, the notification bell (a red number = things waiting) and the gear (Settings: language, theme, password). The search (Ctrl K) is at the top of the menu. On a phone the menu opens from the button at the top left. Home shows the state, the health of the installation, the PC resources, the space, the latest backups and events; on the right are the status, the address, the database, the version and the quick actions.', 'Application: Online or Off, with the answer time in milliseconds. While it is off it is not measured continuously.', 'Database, Version (a "Update" notice appears when a new version exists) and the public Address.', 'Space used by HR: how much disk the program, the database and the backups use, plus the free disk left.', 'HR system: CPU and RAM of the application and its database only (not of the whole computer), and how long the application has been running.', 'Download / Upload (HR): how much data the HR system reads and writes, with the speed now, today\'s total and the total since it started.', 'Latest backup, with the program version and the OK or Damaged mark.', 'Buttons at the top: Open the app and Control. Control opens a menu with Open /developer, Restart, Stop and Start; each one asks as before. Stop is active only while the application runs, Start only while it is off; a choice that cannot run now says why under it.', 'Quick actions (at the top): Backup, Update or Check the version, Log, History, Errors and Copy the address.', 'Latest actions: the last 8 actions with the time and the result; "See the history" opens all of them.', 'After the dashboard has updated, the page shows what is new once.']],
       ['Data', ['The addresses, the installation (version, repo, folders, database, ports) and the settings with the secrets (.env, tokens). Secrets are hidden: press Show or Copy.', 'The command to connect to the database from the terminal.']],
       ['Addresses and the tunnel', ['The addresses are one list: the domains that the application learns by itself and the temporary address are all just addresses. Each one shows whether it opens.', 'No address is removed by itself, not even when it does not open. It is removed only when you press Remove.', 'Change: choose a temporary address (no domain, created at once, but it changes each time it is created again) or connect your own domain with a Cloudflare tunnel (token). You can also remove the domain tunnel.', 'The temporary address survives the restart and the update of the dashboard.']],
       ['Actions: update and version rollback', ['Update the application: active only when a new version exists. It makes a backup, installs, runs the SQL migrations of the version and switches; if it fails it goes back to the old version by itself. Follow it with the progress bar.', 'Go back to a version: puts the code (forms, design) back to an older version, from the versions on this PC (no download) or from GitHub. "Restore + database" also restores the database of that version\'s backup.', 'After a rollback the version is pinned: the automatic update and the notice ignore the versions up to the one GitHub had. The update resumes when a newer version appears, or when you press "Remove the pin".', 'Rolling the code back does not change the database; if the old version needs it, use "Restore + database".']],
@@ -2693,8 +3003,8 @@ const HELP = {
   sr: {
     name: 'Srpski', nav: 'Kako koristiti', title: 'Kako koristiti dashboard', sub: 'Potpuno uputstvo: svaka stranica i svaka funkcija.',
     sections: [
-      ['Šta je ovo', ['Dashboard upravlja HRSystem instalacijom na ovom računaru: prati LIVE stanje, pravi backup, ažurira i vraća program, daje adrese i podatke, i šalje obaveštenja na telefon.', 'Otvara se pomoću Dashboard.bat i radi samo na ovom računaru (127.0.0.1). Nije dostupan sa interneta.', 'Zupčanik gore desno otvara Podešavanja. LIVE tačka u meniju pokazuje da je veza živa. Ispod nje piše verzija dashboard-a.', 'Meni je u grupama: Pregled (Početna, Podaci), Upravljanje (Akcije, Backup-i, Lokacija), Zapisi (Log, Greške, Prijavljene greške, Istorija) i Pomoć (ovo uputstvo, Podešavanja). Crveni brojevi su na Greškama i Prijavljenim greškama. Ispod menija, "Skupi meni" ga sužava u traku sa ikonama (ime se pojavi kad pređeš preko ikone); strelica ga ponovo otvara. Ctrl+K otvara brzu pretragu stranica i akcija.', 'Kada se radnja završi (ažuriranje, vraćanje, tunel), mala kartica dole desno pokazuje rezultat i "Vidi log"; uspeh nestaje sam posle nekoliko sekundi, neuspeh ostaje dok ga ne zatvoriš. Radnja koja još traje tu pokazuje napredak. Rezultat ostaje u zvonu i u Istoriji.']],
-      ['Početna', ['Izgled Glass (podrazumevani): gore su pretraga (Ctrl K), tema (Svetla, Tamna, Sistem), zvono obaveštenja (crveni broj = stvari koje čekaju) i nalog (Podešavanja, jezik, odjava). Na telefonu se meni otvara dugmetom gore levo. Početna prikazuje status, performanse, prostor, mrežu, bazu, verziju, adrese, brze radnje, stanje sistema i poslednje radnje.', 'Aplikacija: Online ili Isključeno, sa vremenom odgovora u milisekundama. Dok je isključena ne meri se stalno.', 'Baza, Verzija (kada postoji nova verzija pojavljuje se obaveštenje "Ažuriraj") i javna Adresa.', 'Prostor koji zauzima HR: koliko diska zauzimaju program, baza i backup-i, plus koliko je slobodnog diska ostalo.', 'HR sistem: CPU i RAM samo aplikacije i njene baze (ne celog računara), i koliko dugo aplikacija radi.', 'Download / Upload (HR): koliko podataka HR sistem čita i piše, sa brzinom sada, današnjim ukupnim iznosom i ukupnim od pokretanja.', 'Poslednji backup, sa verzijom programa i oznakom OK ili Oštećen.', 'Dugmad gore: Otvori aplikaciju i Kontrola. Kontrola otvara meni sa Otvori /developer, Restart, Stop i Start; svaki pita kao i ranije. Stop je aktivan samo dok aplikacija radi, Start samo dok je isključena; izbor koji sada ne može da se izvrši ispod sebe kaže zašto.', 'Brze akcije (gore): Backup, Ažuriraj ili Proveri verziju, Log, Istorija, Greške i Kopiraj adresu.', 'Poslednje akcije: poslednjih 8 akcija sa vremenom i rezultatom; „Vidi istoriju" otvara sve.', 'Posle ažuriranja dashboard-a stranica jednom pokaže šta je novo.']],
+      ['Šta je ovo', ['Dashboard upravlja HRSystem instalacijom na ovom računaru: prati LIVE stanje, pravi backup, ažurira i vraća program, daje adrese i podatke, i šalje obaveštenja na telefon.', 'Otvara se pomoću Dashboard.bat i radi samo na ovom računaru (127.0.0.1). Nije dostupan sa interneta.', 'Zupčanik gore desno otvara Podešavanja. Oznaka LIVE gore pokazuje da je veza živa. Verzija dashboard-a piše na dnu menija.', 'Meni: Početna, Podaci, Akcije, Backup-i, Lokacija, Zapisi (Log, Greške, Prijavljene greške i Roadmap kao kartice), Istorija, ovo uputstvo i Podešavanja. Crveni broj na Zapisima = greške u 24 sata i nove prijave. Ispod menija, "Skupi meni" ga sužava u traku sa ikonama (ime se pojavi kad pređeš preko ikone); strelica ga ponovo otvara. Ctrl+K otvara brzu pretragu stranica i akcija.', 'Kada se radnja završi (ažuriranje, vraćanje, tunel), mala kartica dole desno pokazuje rezultat i "Vidi log"; uspeh nestaje sam posle nekoliko sekundi, neuspeh ostaje dok ga ne zatvoriš. Radnja koja još traje tu pokazuje napredak. Rezultat ostaje u zvonu i u Istoriji.']],
+      ['Početna', ['Gore su oznaka LIVE, zvono obaveštenja (crveni broj = stvari koje čekaju) i zupčanik (Podešavanja: jezik, tema, lozinka). Pretraga (Ctrl K) je na vrhu menija. Na telefonu se meni otvara dugmetom gore levo. Početna prikazuje stanje, stanje instalacije, resurse računara, prostor, poslednje backup-e i događaje; desno su status, adresa, baza, verzija i brze radnje.', 'Aplikacija: Online ili Isključeno, sa vremenom odgovora u milisekundama. Dok je isključena ne meri se stalno.', 'Baza, Verzija (kada postoji nova verzija pojavljuje se obaveštenje "Ažuriraj") i javna Adresa.', 'Prostor koji zauzima HR: koliko diska zauzimaju program, baza i backup-i, plus koliko je slobodnog diska ostalo.', 'HR sistem: CPU i RAM samo aplikacije i njene baze (ne celog računara), i koliko dugo aplikacija radi.', 'Download / Upload (HR): koliko podataka HR sistem čita i piše, sa brzinom sada, današnjim ukupnim iznosom i ukupnim od pokretanja.', 'Poslednji backup, sa verzijom programa i oznakom OK ili Oštećen.', 'Dugmad gore: Otvori aplikaciju i Kontrola. Kontrola otvara meni sa Otvori /developer, Restart, Stop i Start; svaki pita kao i ranije. Stop je aktivan samo dok aplikacija radi, Start samo dok je isključena; izbor koji sada ne može da se izvrši ispod sebe kaže zašto.', 'Brze akcije (gore): Backup, Ažuriraj ili Proveri verziju, Log, Istorija, Greške i Kopiraj adresu.', 'Poslednje akcije: poslednjih 8 akcija sa vremenom i rezultatom; „Vidi istoriju" otvara sve.', 'Posle ažuriranja dashboard-a stranica jednom pokaže šta je novo.']],
       ['Podaci', ['Adrese, instalacija (verzija, repozitorijum, fascikle, baza, portovi) i podešavanja sa tajnama (.env, tokeni). Tajne su skrivene: pritisni Prikaži ili Kopiraj.', 'Komanda za povezivanje sa bazom iz terminala.']],
       ['Adrese i tunel', ['Adrese su jedna lista: domeni koje aplikacija sama otkrije i privremena adresa su sve samo adrese. Svaka pokazuje da li se otvara.', 'Nijedna adresa se ne uklanja sama, čak ni kada se ne otvara. Uklanja se samo kada pritisneš Ukloni.', 'Promeni: izaberi privremenu adresu (bez domena, pravi se odmah, ali se menja svaki put kada se ponovo napravi) ili poveži svoj domen sa Cloudflare tunelom (token). Možeš ukloniti i tunel domena.', 'Privremena adresa preživljava restart i ažuriranje dashboard-a.']],
       ['Akcije: ažuriranje i vraćanje verzije', ['Ažuriraj aplikaciju: aktivno samo kada postoji nova verzija. Pravi backup, instalira, izvršava SQL migracije verzije i prelazi; ako ne uspe, sama se vraća na staru verziju. Prati je na traci napretka.', 'Vrati verziju: vraća kod (obrasce, dizajn) na stariju verziju, sa verzija na ovom računaru (bez preuzimanja) ili sa GitHub-a. "Vrati + bazu" vraća i bazu iz backup-a te verzije.', 'Posle vraćanja verzija se zakiva: automatsko ažuriranje i obaveštenje ignorišu verzije do one koju je GitHub imao. Ažuriranje se nastavlja kada se pojavi novija verzija ili kada pritisneš "Ukloni zakivanje".', 'Vraćanje koda ne menja bazu; ako je stara verzija zahteva, koristi "Vrati + bazu".']],
@@ -2722,21 +3032,25 @@ const helpLang = () => { const l = store.get('lang', 'sq'); return HELP[l] ? l :
 
 // ---- Appearance and accessibility: the choices live in localStorage; <html> carries them as data-theme and a11y-* classes (also set by a tiny script in <head> so nothing flashes).
 const A11Y = {
-  sq: { open: 'Cilësimet', title: 'Cilësimet', lang: 'Gjuha', dlook: 'Pamja e dashboard-it', minimal: 'Minimale', glass: 'Glass', premium: 'Premium (2.0)', classic: 'Klasike', theme: 'Tema', system: 'Sistemi', light: 'Drita', dark: 'Errët', size: 'Madhësia e shkrimit', s0: 'Normale', s1: 'Më e madhe', s2: 'Shumë e madhe', contrast: 'Kontrast i lartë', motion: 'Pa animacione', font: 'Shkrim i lexueshëm (jo monospace)', links: 'Lidhjet me nënvizim', look: 'Pamja', access: 'Qasja', security: 'Siguria', sub: 'Gjuha, pamja, qasja dhe siguria e dashboard-it. Çdo zgjedhje vlen menjëherë.', extra: 'Shtesë të qasjes', s3: 'Maksimale', spacing: 'Hapësirë më e madhe mes rreshtave dhe shkronjave', targets: 'Butona dhe objekte më të mëdha për klikim', cb: 'Ngjyra të sigurta për verbëri ngjyrash (me simbole)', focus: 'Fokus më i dukshëm te tastiera', pause: 'Ndalo përditësimin automatik (LIVE)', toastStay: 'Mesazhet qëndrojnë derisa t\'i mbyll', reset: 'Rivendos', close: 'Mbyll', skip: 'Kalo te përmbajtja' },
-  en: { open: 'Settings', title: 'Settings', lang: 'Language', dlook: 'Dashboard look', minimal: 'Minimal', glass: 'Glass', premium: 'Premium (2.0)', classic: 'Classic', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', size: 'Text size', s0: 'Normal', s1: 'Larger', s2: 'Largest', contrast: 'High contrast', motion: 'No animations', font: 'Readable font (not monospace)', links: 'Underline links', look: 'Appearance', access: 'Accessibility', security: 'Security', sub: 'Language, appearance, accessibility and security of the dashboard. Every choice applies at once.', extra: 'Accessibility extras', s3: 'Maximum', spacing: 'More space between lines and letters', targets: 'Larger buttons and click targets', cb: 'Colour-blind safe colours (with symbols)', focus: 'Stronger keyboard focus', pause: 'Pause automatic updates (LIVE)', toastStay: 'Messages stay until I close them', reset: 'Reset', close: 'Close', skip: 'Skip to content' },
-  sr: { open: 'Podešavanja', title: 'Podešavanja', lang: 'Jezik', dlook: 'Izgled dashboard-a', minimal: 'Minimalni', glass: 'Glass', premium: 'Premium (2.0)', classic: 'Klasični', theme: 'Tema', system: 'Sistem', light: 'Svetla', dark: 'Tamna', size: 'Veličina teksta', s0: 'Normalna', s1: 'Veća', s2: 'Najveća', contrast: 'Visok kontrast', motion: 'Bez animacija', font: 'Čitljiv font (ne monospace)', links: 'Podvuci linkove', look: 'Izgled', access: 'Pristupačnost', security: 'Bezbednost', sub: 'Jezik, izgled, pristupačnost i bezbednost dashboard-a. Svaki izbor važi odmah.', extra: 'Dodatna pristupačnost', s3: 'Maksimalna', spacing: 'Veći razmak između redova i slova', targets: 'Veća dugmad i ciljevi za klik', cb: 'Boje bezbedne za daltonizam (sa simbolima)', focus: 'Jači fokus tastature', pause: 'Pauziraj automatsko ažuriranje (LIVE)', toastStay: 'Poruke ostaju dok ih ne zatvorim', reset: 'Vrati', close: 'Zatvori', skip: 'Idi na sadržaj' },
+  sq: { open: 'Cilësimet', title: 'Cilësimet', lang: 'Gjuha', dlook: 'Pamja e dashboard-it', panel: 'Panel', glass: 'Glass', premium: 'Premium (2.0)', classic: 'Klasike', theme: 'Tema', system: 'Sistemi', light: 'Drita', dark: 'Errët', size: 'Madhësia e shkrimit', s0: 'Normale', s1: 'Më e madhe', s2: 'Shumë e madhe', contrast: 'Kontrast i lartë', motion: 'Pa animacione', font: 'Shkrim i lexueshëm (jo monospace)', links: 'Lidhjet me nënvizim', look: 'Pamja', access: 'Qasja', security: 'Siguria', sub: 'Gjuha, pamja, qasja dhe siguria e dashboard-it. Çdo zgjedhje vlen menjëherë.', extra: 'Shtesë të qasjes', s3: 'Maksimale', spacing: 'Hapësirë më e madhe mes rreshtave dhe shkronjave', targets: 'Butona dhe objekte më të mëdha për klikim', cb: 'Ngjyra të sigurta për verbëri ngjyrash (me simbole)', focus: 'Fokus më i dukshëm te tastiera', pause: 'Ndalo përditësimin automatik (LIVE)', toastStay: 'Mesazhet qëndrojnë derisa t\'i mbyll', reset: 'Rivendos', close: 'Mbyll', skip: 'Kalo te përmbajtja' },
+  en: { open: 'Settings', title: 'Settings', lang: 'Language', dlook: 'Dashboard look', panel: 'Panel', glass: 'Glass', premium: 'Premium (2.0)', classic: 'Classic', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', size: 'Text size', s0: 'Normal', s1: 'Larger', s2: 'Largest', contrast: 'High contrast', motion: 'No animations', font: 'Readable font (not monospace)', links: 'Underline links', look: 'Appearance', access: 'Accessibility', security: 'Security', sub: 'Language, appearance, accessibility and security of the dashboard. Every choice applies at once.', extra: 'Accessibility extras', s3: 'Maximum', spacing: 'More space between lines and letters', targets: 'Larger buttons and click targets', cb: 'Colour-blind safe colours (with symbols)', focus: 'Stronger keyboard focus', pause: 'Pause automatic updates (LIVE)', toastStay: 'Messages stay until I close them', reset: 'Reset', close: 'Close', skip: 'Skip to content' },
+  sr: { open: 'Podešavanja', title: 'Podešavanja', lang: 'Jezik', dlook: 'Izgled dashboard-a', panel: 'Panel', glass: 'Glass', premium: 'Premium (2.0)', classic: 'Klasični', theme: 'Tema', system: 'Sistem', light: 'Svetla', dark: 'Tamna', size: 'Veličina teksta', s0: 'Normalna', s1: 'Veća', s2: 'Najveća', contrast: 'Visok kontrast', motion: 'Bez animacija', font: 'Čitljiv font (ne monospace)', links: 'Podvuci linkove', look: 'Izgled', access: 'Pristupačnost', security: 'Bezbednost', sub: 'Jezik, izgled, pristupačnost i bezbednost dashboard-a. Svaki izbor važi odmah.', extra: 'Dodatna pristupačnost', s3: 'Maksimalna', spacing: 'Veći razmak između redova i slova', targets: 'Veća dugmad i ciljevi za klik', cb: 'Boje bezbedne za daltonizam (sa simbolima)', focus: 'Jači fokus tastature', pause: 'Pauziraj automatsko ažuriranje (LIVE)', toastStay: 'Poruke ostaju dok ih ne zatvorim', reset: 'Vrati', close: 'Zatvori', skip: 'Idi na sadržaj' },
 };
 const prefs = {
   get theme() { return store.get('theme', 'system'); }, set theme(v) { store.set('theme', v); },
 };
+const lookNow = () => { const lk = store.get('look', 'panel'); return ['glass', 'premium', 'classic'].includes(lk) ? lk : 'panel'; };
 function applyPrefs() {
   const r = document.documentElement;
   const th = store.get('theme', 'system');
   r.setAttribute('data-theme', th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
-  const lk = store.get('look', 'minimal');
-  // 2.0.2: Minimal by default (the Glass markup with the skin-min class); Glass, Premium (2.0) and Klasike (the 1.9 look) stay selectable
-  r.setAttribute('data-look', lk === 'classic' || lk === 'premium' ? lk : 'glass');
-  r.classList.toggle('skin-min', lk !== 'glass' && lk !== 'classic' && lk !== 'premium');
+  // 3.1.0: Panel by default (it took the place of Minimale: an old stored "minimal" opens it); Glass, Premium (2.0) and Klasike (the 1.9 look)
+  // stay selectable. Panel has its own style sheet (css-panel) and the others theirs (css-old): only one of the two is on.
+  const lk = lookNow(), panel = lk === 'panel';
+  r.setAttribute('data-look', lk);
+  for (const x of document.querySelectorAll('style.css-old')) x.disabled = panel;
+  $('css-panel').disabled = !panel;
+  if (!panel && !$('oldfonts')) document.head.append(el('link', { id: 'oldfonts', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap' })); // the older looks' web font; Panel brings its own files
   const z = store.get('textsize', '0');
   r.classList.toggle('a11y-t1', z === '1'); r.classList.toggle('a11y-t2', z === '2'); r.classList.toggle('a11y-t3', z === '3');
   for (const k of ['spacing', 'targets', 'cb', 'focus']) r.classList.toggle('a11y-' + k, store.get(k, '0') === '1');
@@ -2749,7 +3063,7 @@ function applyPrefs() {
 }
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (store.get('theme', 'system') === 'system') applyPrefs(); }); } catch { /* old browser */ }
 // ---- The Settings page (a page of its own, opened by the gear and by the menu): language, appearance, accessibility (and its extras), security. Every choice applies at once.
-function settingsBody() {
+function settingsBody(...more) {
   const L = A11Y[helpLang()];
   const radios = (name, key, options, def) => el('fieldset', {}, el('legend', {}, name), el('div', { class: 'opts' }, ...options.map(([val, label]) => {
     const input = el('input', { type: 'radio', name: key, value: val }); input.checked = store.get(key, def) === val;
@@ -2763,8 +3077,9 @@ function settingsBody() {
     input.onchange = () => { store.set('lang', k); applyPrefs(); render(); };
     return el('label', { class: 'opt' }, input, HELP[k].name);
   })));
-  const lookRadios = radios(L.dlook, 'look', [['minimal', L.minimal], ['glass', L.glass], ['premium', L.premium], ['classic', L.classic]], 'minimal');
-  for (const i of lookRadios.querySelectorAll('input')) { const f = i.onchange; i.onchange = () => { f(); render(); }; } // the Glass look has its own toolbar and home layout
+  if (store.get('look', '') === 'minimal') store.set('look', 'panel');
+  const lookRadios = radios(L.dlook, 'look', [['panel', L.panel], ['glass', L.glass], ['premium', L.premium], ['classic', L.classic]], 'panel');
+  for (const i of lookRadios.querySelectorAll('input')) { const f = i.onchange; i.onchange = () => { f(); render(); }; } // Panel and Glass have their own toolbar and home layout
   const lookCard = card(L.look, lookRadios, radios(L.theme, 'theme', [['system', L.system], ['light', L.light], ['dark', L.dark]], 'system'), radios(L.size, 'textsize', [['0', L.s0], ['1', L.s1], ['2', L.s2], ['3', L.s3]], '0'));
   const accessCard = card(L.access, el('div', { class: 'switches' }, sw(L.contrast, 'contrast'), sw(L.motion, 'motion'), sw(L.font, 'font'), sw(L.links, 'links')));
   const extrasCard = card(L.extra, el('div', { class: 'switches' }, sw(L.cb, 'cb'), sw(L.spacing, 'spacing'), sw(L.targets, 'targets'), sw(L.focus, 'focus'), sw(L.toastStay, 'toastStay'),
@@ -2820,7 +3135,9 @@ function settingsBody() {
   const contactCard = card('Kontakto Administratorin',
     el('div', { class: 'tiles' }, contactLink('phone', 'WhatsApp', '+383 44 508 769', 'https://wa.me/38344508769'), contactLink('mail', 'Email', 'rogestnetwork@gmail.com', 'mailto:rogestnetwork@gmail.com')));
   const reset = el('button', { type: 'button', class: 'btn ghost' }, L.reset);
-  reset.onclick = () => { for (const k of ['theme', 'textsize', 'contrast', 'motion', 'font', 'links', 'spacing', 'targets', 'cb', 'focus', 'toastStay']) store.set(k, k === 'theme' ? 'system' : '0'); store.set('look', 'premium'); if (store.get('pause', '0') === '1') setPause(false); applyPrefs(); render(); };
+  reset.onclick = () => { for (const k of ['theme', 'textsize', 'contrast', 'motion', 'font', 'links', 'spacing', 'targets', 'cb', 'focus', 'toastStay']) store.set(k, k === 'theme' ? 'system' : '0'); store.set('look', 'panel'); if (store.get('pause', '0') === '1') setPause(false); applyPrefs(); render(); };
+  if (isPanel()) return el('div', { class: 'settings' }, el('div', { class: 'grid2' }, el('div', { class: 'stack' }, langCard, lookCard, securityCard, contactCard),
+    el('div', { class: 'stack' }, accessCard, extrasCard, ...more, card(L.reset, el('p', { class: 'desc', style: 'margin-bottom:12px' }, 'Pamja dhe qasja kthehen si në fillim. Gjuha, fjalëkalimi dhe njoftimet nuk preken.'), reset))));
   return el('div', { class: 'settings' }, el('div', { class: 'grid2' }, el('div', { class: 'stack' }, langCard, lookCard, securityCard), el('div', { class: 'stack' }, accessCard, extrasCard, contactCard)), el('div', { class: 'row' }, reset));
 }
 applyPrefs();
@@ -2973,9 +3290,9 @@ function view(s) {
   }, 'gpop-ctl'); };
   const controls = el('div', { class: 'row' }, openBtn, controlMenu());
   const searchBtn = () => { const b = el('button', { type: 'button', class: 'hsearch', 'aria-label': t('Kërko...') + ' (Ctrl K)' }, icon('search'), el('span', {}, 'Kërko...'), el('kbd', {}, 'Ctrl K')); b.onclick = openPalette; return b; };
-  const header = (title, sub, extra) => el('div', { class: 'top' }, el('div', {}, el('h1', {}, title), sub ? el('p', {}, sub) : ''), el('div', { class: 'tr' }, searchBtn(), extra || ''));
+  const header = (title, sub, extra) => el('div', { class: 'top' }, el('div', {}, el('h1', {}, title), sub ? el('p', {}, sub) : ''), el('div', { class: 'tr' }, isPanel() ? '' : searchBtn(), extra || ''));
   // one of the four record pages (2.9.0: each its own menu item): its title, its line and buttons, then its content
-  const recPage = (sub, extra, ...body) => el('div', {}, header((RECORD_TABS.find((x) => x[0] === state.section) || ['', 'Regjistrat'])[1], sub, extra), ...body);
+  const recPage = (sub, extra, ...body) => (isPanel() ? recPanel(sub, extra, ...body) : el('div', {}, header((RECORD_TABS.find((x) => x[0] === state.section) || ['', 'Regjistrat'])[1], sub, extra), ...body));
 
   const [importBtn, importInput] = fileButton('Importo databazën...', '.sql', async (f) => {
     const text = ['IMPORT I PLOTË në "' + s.name + '":', '- bëhet backup automatik;', '- FSHIHEN të gjitha tabelat që ekzistojnë tani;', '- ngarkohet "' + f.name + '" (' + fmtSize(f.size) + ');', '- ekzekutohen migrimet që mungojnë.', '', 'Vazhdoj?'].join(NL);
@@ -3035,7 +3352,7 @@ function view(s) {
     ...(a.domains && a.domains.length
       ? a.domains.map((d, i) => { const rm = el('button', { type: 'button', class: 'iconbtn' }, 'Hiq'); rm.onclick = () => removeAddress(d.url); return el('tr', {}, el('td', { class: 'k' }, i === 0 ? 'Adresa' : ''), el('td', {}, link(d.url), d.temporary ? el('span', { class: 'sub', style: 'margin-left:8px' }, 'përkohshme') : ''), el('td', { class: 'a' }, d.ok ? pill('ok', 'hapet') : pill('bad', 'nuk hapet'), ' ', rm)); })
       : [el('tr', {}, el('td', { class: 'k' }, 'Adresa'), el('td', {}, a.tunnel ? 'zbulohet vetë' : el('span', { style: 'color:var(--muted)' }, 'pa adresë publike')), el('td', { class: 'a' }))]),
-    el('tr', {}, el('td', { class: 'k' }, 'Tuneli Cloudflare'), el('td', {}, !a.tunnel ? 'nuk është lidhur' : a.tunnelOk ? 'lidhur' : 'procesi punon, asnjë adresë nuk hapet'), el('td', { class: 'a' }, a.tunnel ? (a.tunnelOk ? pill('ok', 'aktiv') : pill('bad', 'nuk hapet')) : pill('warn', 'jo aktiv'), ' ', (() => { const b = el('button', { type: 'button', class: 'btn sm', 'aria-haspopup': 'dialog' }, 'Ndrysho'); b.disabled = busy; b.onclick = changeAddress; return b; })())));
+    el('tr', {}, el('td', { class: 'k' }, 'Tuneli Cloudflare'), el('td', {}, !a.tunnel ? 'nuk është lidhur' : a.tunnelOk ? 'lidhur' : 'procesi punon, asnjë adresë nuk hapet'), el('td', { class: 'a' }, a.tunnel ? (a.tunnelOk ? pill('ok', 'aktiv') : pill('bad', 'nuk hapet')) : pill('warn', 'jo aktiv'), ' ', (() => { const b = el('button', { type: 'button', class: isPanel() ? 'iconbtn' : 'btn sm', 'aria-haspopup': 'dialog' }, 'Ndrysho'); b.disabled = busy; b.onclick = changeAddress; return b; })())));
 
   const spark = () => { const max = Math.max(1, ...h.history); return el('div', { class: 'spark', title: 'Shpejtësia e fundit (ms)' }, ...h.history.map((v) => el('i', v ? { style: 'height:' + Math.max(8, Math.round((v / max) * 100)) + '%', title: v + ' ms' } : { class: 'down', title: 'pa përgjigje' }))); };
   const kh = (ic, title, tone) => el('div', { class: 'kh' }, el('span', { class: 'kic ' + (tone || 'off') }, icon(ic)), el('h2', {}, title));
@@ -3205,7 +3522,7 @@ function view(s) {
       el('div', { class: 'gio' }, el('div', { class: 'gio-t' }, el('span', {}, 'Download ', el('b', {}, fmtSize(sys.totalR || 0))), el('span', {}, 'Upload ', el('b', {}, fmtSize(sys.totalW || 0))), el('small', {}, 'që nga ndezja')), areaChart(list.map((x) => x.r + x.w))));
   };
   const kApp = () => (isGlass() ? gAppKpi() : appKpi()), kSys = (sys) => (isGlass() ? gSysKpi(sys) : sysKpi(sys)), kIo = (sys) => (isGlass() ? gIoKpi(sys) : ioKpi(sys));
-  state.repaint = () => { const old = document.getElementById('kpi-app'); if (old) old.replaceWith(kApp()); const sysOld = document.getElementById('kpi-sys'); const cur = state.data && state.data.instances.find((i) => i.id === s.id); if (sysOld && cur) sysOld.replaceWith(kSys(cur.system)); const ioOld = document.getElementById('kpi-io'); if (ioOld && cur) ioOld.replaceWith(kIo(cur.system)); const dot = document.querySelector('.inst .dot'); if (dot) dot.className = 'dot ' + (h.ok ? 'on' : 'off'); };
+  state.repaint = () => { if (isPanel()) return panelRepaint(); const old = document.getElementById('kpi-app'); if (old) old.replaceWith(kApp()); const sysOld = document.getElementById('kpi-sys'); const cur = state.data && state.data.instances.find((i) => i.id === s.id); if (sysOld && cur) sysOld.replaceWith(kSys(cur.system)); const ioOld = document.getElementById('kpi-io'); if (ioOld && cur) ioOld.replaceWith(kIo(cur.system)); const dot = document.querySelector('.inst .dot'); if (dot) dot.className = 'dot ' + (h.ok ? 'on' : 'off'); };
   const gKv = (rows) => el('dl', { class: 'gkv' }, ...rows.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
   const gDbCard = () => {
     const okDb = h.database === 'connected';
@@ -3237,15 +3554,16 @@ function view(s) {
     return el('div', { class: 'card gc' }, gHead('grid', 'Aplikacioni', pill(h.ok ? 'ok' : 'bad', h.ok ? 'Aktiv' : 'Fikur')), el('div', { class: 'grows' }, ...rows), el('div', { class: 'row gact' }, open, copy));
   };
   const gListRow = (ic, tone, title, sub, fn, dis) => { const b = el('button', { type: 'button', class: 'glrow' }, el('span', { class: 'gtile ' + tone }, icon(ic)), el('span', { class: 'glrow-t' }, el('b', {}, title), el('small', {}, sub)), icon('chevR')); b.disabled = !!dis; b.onclick = fn; return b; };
-  const gQuickCard = () => {
+  const gQuickList = () => {
     const errs = (state.data && state.data.errors && state.data.errors.day) || 0, b0 = s.backups[0];
-    return el('div', { class: 'card gc' }, gHead('bolt', 'Veprime të shpejta'), el('div', { class: 'glist' },
+    return el('div', { class: 'glist' },
       gListRow('box', 'ok', 'Backup', b0 ? 'i fundit ' + fmtTime(b0.time) + (b0.check ? '' : ' · i dëmtuar') : 'asnjë backup ende', () => backupBtn.click(), busy),
       s.update ? gListRow('refresh', 'pend', 'Përditëso në ' + newV, '', () => updBtn.click(), busy) : gListRow('tag', 'info', 'Versionet', 'instaluar ' + verText, () => versionsBtn.click(), busy),
       gListRow('term', 'info', 'Log-u', '', () => go('log')),
       gListRow('clock', 'off', 'Historiku', '', () => go('history')),
-      gListRow('alert', errs ? 'warn' : 'ok', 'Gabimet', errs + ' në 24 orë', () => go('errors'))));
+      gListRow('alert', errs ? 'warn' : 'ok', 'Gabimet', errs + ' në 24 orë', () => go('errors')));
   };
+  const gQuickCard = () => el('div', { class: 'card gc' }, gHead('bolt', 'Veprime të shpejta'), gQuickList());
   // Node.js comes from the "programs of the system" read (/api/tools, kept 10 minutes by the server); the card shows "po lexohet..." until it arrives.
   const toolsOf = () => (state.tools = state.tools || {})[s.id];
   const gHealthCard = () => {
@@ -3283,7 +3601,7 @@ function view(s) {
       el('div', { class: 'gcards3' }, gDbCard(), gVerCard(), gAccessCard()),
       el('div', { class: 'gcards3' }, gQuickCard(), gHealthCard(), gRecentCard()));
   };
-  pages.home = () => (isGlass() ? homeGlass() : homeClassic());
+  pages.home = () => (isPanel() ? homePanel() : isGlass() ? homeGlass() : homeClassic());
   const homeClassic = () => el('div', {},
     header(s.name, 'Kryesore', controls),
     dashJustUpdated(),
@@ -3309,15 +3627,17 @@ function view(s) {
   // ---- the settings and secrets page
   const SECRET = /PASS|SECRET|TOKEN|KEY/i;
   const FRIENDLY = { PORT: 'Porta e aplikacionit', APP_ORIGIN: 'Adresa e aplikacionit', DB_HOST: 'Databaza: serveri', DB_PORT: 'Databaza: porta', DB_NAME: 'Databaza: emri', DB_USER: 'Databaza: përdoruesi', DB_PASSWORD: 'Databaza: fjalëkalimi', APP_SECRET: 'Çelësi i aplikacionit (APP_SECRET)', SETUP_TOKEN: 'Token i /setup' };
+  // the typewriter face only for paths, names of files and versions in the default look; everywhere in the older ones
+  const valCls = (v) => (!isPanel() || /[\\/]|^v?\d+(\.\d+)+/.test(String(v)) ? 'val mono' : 'val');
   const secretRow = (id, label, value, secret) => {
     const k = s.id + ':' + id; const shown = !!state.shown[k];
-    const v = el('span', { class: 'val mono' + (secret && !shown ? ' secret' : '') }, !secret || shown ? value : '••••••••••');
+    const v = el('span', { class: valCls(value) + (secret && !shown ? ' secret' : '') }, !secret || shown ? value : '••••••••••');
     const eye = secret ? el('button', { type: 'button', class: 'iconbtn' }, shown ? 'Fshih' : 'Shfaq') : '';
     if (secret) eye.onclick = () => { state.shown[k] = !shown; render(); };
     const cp = el('button', { type: 'button', class: 'iconbtn' }, 'Kopjo'); cp.onclick = () => copyText(value);
     return el('tr', {}, el('td', { class: 'k' }, label), el('td', {}, v), el('td', { class: 'a' }, eye, cp));
   };
-  const plainRow = (label, value, copy) => { const cp = el('button', { type: 'button', class: 'iconbtn' }, 'Kopjo'); cp.onclick = () => copyText(String(value)); return el('tr', {}, el('td', { class: 'k' }, label), el('td', {}, el('span', { class: 'val mono' }, String(value))), el('td', { class: 'a' }, copy === false ? '' : cp)); };
+  const plainRow = (label, value, copy) => { const cp = el('button', { type: 'button', class: 'iconbtn' }, 'Kopjo'); cp.onclick = () => copyText(String(value)); return el('tr', {}, el('td', { class: 'k' }, label), el('td', {}, el('span', { class: valCls(value) }, String(value))), el('td', { class: 'a' }, copy === false ? '' : cp)); };
   const LOC = (state.data && state.data.location) || {};
   const COLO = { SOF: 'Sofje', FRA: 'Frankfurt', VIE: 'Vienë', MUC: 'Mynih', ZRH: 'Cyrih', MIL: 'Milano', ATH: 'Athinë', BUD: 'Budapest', OTP: 'Bukuresht', SKP: 'Shkup', TIA: 'Tiranë', PRG: 'Pragë', WAW: 'Varshavë', AMS: 'Amsterdam', LHR: 'Londër', CDG: 'Paris', MAD: 'Madrid', IST: 'Stamboll', MRS: 'Marsejë', BEG: 'Beograd', ZAG: 'Zagreb', LJU: 'Lubjanë', SJJ: 'Sarajevë', TGD: 'Podgoricë' };
   const regionName = (code) => { try { return new Intl.DisplayNames([helpLang() === 'sr' ? 'sr-Latn' : helpLang() === 'en' ? 'en' : 'sq'], { type: 'region' }).of(code) + ' (' + code + ')'; } catch { return code; } };
@@ -3349,7 +3669,7 @@ function view(s) {
     refresh.onclick = () => { delete state.secrets[s.id]; render(); };
     const showAll = el('button', { type: 'button', class: 'btn ghost' }, 'Shfaq të gjitha');
     showAll.onclick = () => { const all = sec ? [...sec.env.filter((e) => SECRET.test(e.key)).map((e) => e.key)] : []; const on = !all.every((x) => state.shown[s.id + ':' + x]); for (const x of all) state.shown[s.id + ':' + x] = on; render(); };
-    const top = header('Të dhënat', '',el('div', { class: 'row' }, showAll, refresh));
+    const top = header('Të dhënat', isPanel() ? 'Adresat, instalimi dhe vlerat e skedarit .env.' : '',el('div', { class: 'row' }, showAll, refresh));
     if (!sec) {
       if (sec === undefined) {
         state.secrets[s.id] = null;
@@ -3366,6 +3686,7 @@ function view(s) {
     const used = new Set(['PORT', 'APP_ORIGIN', 'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'APP_SECRET', 'SETUP_TOKEN']);
     const others = sec.env.filter((e) => !used.has(e.key));
     const conn = envMap.DB_NAME ? 'mysql -h ' + (envMap.DB_HOST || '127.0.0.1') + ' -P ' + (envMap.DB_PORT || '3306') + ' -u ' + (envMap.DB_USER || 'root') + ' -p ' + envMap.DB_NAME : '';
+    if (isPanel()) return envPanel(top, sec, envMap, used, others, conn);
     return el('div', {}, top,
       el('div', { class: 'card' }, el('h2', {}, 'Adresat'), addressTable()),
       installCard(),
@@ -3707,7 +4028,7 @@ function view(s) {
     if (!await confirmAsync('A je i sigurt? Çinstalimi heq HRSystem nga ky kompjuter dhe nuk kthehet.')) return;
     await call('uninstall', '', 'Dritarja e çinstalimit u hap. Vazhdo atje.');
   };
-  pages.actions = () => el('div', {}, header('Veprime', '', ''),
+  pages.actions = () => el('div', {}, header('Veprime', isPanel() ? 'Veprimet dhe cilësimet e aplikacionit, databazës dhe lidhjeve.' : '', ''),
     pinBanner(),
     s.ownerMissing ? ownerBanner() : '',
     // Two explicit columns of grouped lists (one on a narrow window), the danger group across the bottom.
@@ -3745,33 +4066,39 @@ function view(s) {
       'Veprime që ndryshojnë ose zëvendësojnë të dhëna. Para secilit bëhet backup dhe të pyet përsëri.', 'g-danger'));
 
   // ---- backups
-  pages.backup = () => el('div', {}, header('Backup-et', s.backups.length + ' kopje' + (s.backups.length ? ' · gjithsej ' + fmtSize(s.backups.reduce((n, b) => n + b.size, 0)) : ''), el('div', { class: 'row' }, backupBtn)),
+  const backupActs = (b) => {
+    const dl = el('a', { class: 'btn ghost sm', href: '/api/backup-file?id=' + encodeURIComponent(s.id) + '&name=' + encodeURIComponent(b.name), download: b.name }, 'Shkarko');
+    const restore = el('button', { type: 'button', class: 'btn ghost sm' }, 'Rikthe');
+    restore.disabled = busy;
+    restore.onclick = async () => {
+      if (!await confirmAsync('Rikthej databazën nga ' + b.name + (b.version ? ' (versioni ' + b.version + ')' : '') + '?' + NL + 'Bëhet fillimisht një backup i gjendjes së tanishme; pastaj FSHIHEN të gjitha tabelat dhe ngarkohet ky backup.')) return;
+      if (await call('backup-restore', '&name=' + encodeURIComponent(b.name), 'Rikthimi filloi...')) { go('log'); load(); }
+    };
+    const test = el('button', { type: 'button', class: 'btn ghost sm', title: 'E ngarkon backup-in në një databazë të përkohshme dhe e kontrollon; pastaj e fshin.' }, 'Testo');
+    test.disabled = busy;
+    test.onclick = async () => { if (await call('backup-test', '&name=' + encodeURIComponent(b.name), 'Testi filloi...')) { go('log'); load(); } };
+    const show = el('button', { type: 'button', class: 'btn ghost sm' }, 'Hap');
+    show.onclick = () => call('open-folder', '&name=' + encodeURIComponent(b.name));
+    const del = el('button', { type: 'button', class: 'btn danger sm' }, 'Fshi');
+    del.disabled = busy;
+    del.onclick = async () => {
+      if (!await confirmAsync('Fshij backup-in ' + b.name + ' (' + fmtSize(b.size) + ')?' + NL + (s.backups.length === 1 ? 'Është i vetmi backup. ' : '') + 'Kjo nuk kthehet pas.')) return;
+      const j = await call('backup-delete', '&name=' + encodeURIComponent(b.name));
+      if (j) { toast('Backup-i u fshi (mbeten ' + j.left + ').'); load(); }
+    };
+    return { dl, test, restore, show, del };
+  };
+  const backupPage = () => el('div', {}, header('Backup-et', s.backups.length + ' kopje' + (s.backups.length ? ' · gjithsej ' + fmtSize(s.backups.reduce((n, b) => n + b.size, 0)) : ''), el('div', { class: 'row' }, backupBtn)),
     el('div', { class: 'card' }, el('ul', { class: 'list' }, ...(s.backups.length ? s.backups.map((b) => {
-      const dl = el('a', { class: 'btn ghost sm', href: '/api/backup-file?id=' + encodeURIComponent(s.id) + '&name=' + encodeURIComponent(b.name), download: b.name }, 'Shkarko');
-      const restore = el('button', { type: 'button', class: 'btn ghost sm' }, 'Rikthe');
-      restore.disabled = busy;
-      restore.onclick = async () => {
-        if (!await confirmAsync('Rikthej databazën nga ' + b.name + (b.version ? ' (versioni ' + b.version + ')' : '') + '?' + NL + 'Bëhet fillimisht një backup i gjendjes së tanishme; pastaj FSHIHEN të gjitha tabelat dhe ngarkohet ky backup.')) return;
-        if (await call('backup-restore', '&name=' + encodeURIComponent(b.name), 'Rikthimi filloi...')) { go('log'); load(); }
-      };
-      const test = el('button', { type: 'button', class: 'btn ghost sm', title: 'E ngarkon backup-in në një databazë të përkohshme dhe e kontrollon; pastaj e fshin.' }, 'Testo');
-      test.disabled = busy;
-      test.onclick = async () => { if (await call('backup-test', '&name=' + encodeURIComponent(b.name), 'Testi filloi...')) { go('log'); load(); } };
-      const show = el('button', { type: 'button', class: 'btn ghost sm' }, 'Hap');
-      show.onclick = () => call('open-folder', '&name=' + encodeURIComponent(b.name));
-      const del = el('button', { type: 'button', class: 'btn danger sm' }, 'Fshi');
-      del.disabled = busy;
-      del.onclick = async () => {
-        if (!await confirmAsync('Fshij backup-in ' + b.name + ' (' + fmtSize(b.size) + ')?' + NL + (s.backups.length === 1 ? 'Është i vetmi backup. ' : '') + 'Kjo nuk kthehet pas.')) return;
-        const j = await call('backup-delete', '&name=' + encodeURIComponent(b.name));
-        if (j) { toast('Backup-i u fshi (mbeten ' + j.left + ').'); load(); }
-      };
+      const { dl, test, restore, show, del } = backupActs(b);
       return el('li', {}, el('div', { class: 'p' }, el('b', {}, fmtTime(b.time) + ' · ' + fmtSize(b.size) + (b.version ? ' · versioni ' + b.version : '')), el('span', {}, b.name)), el('div', { class: 'row' }, b.check ? pill('ok', 'OK') : pill('bad', 'Dëmtuar'), b.tested ? (b.tested.ok ? pill('ok', 'I provuar') : pill('bad', 'Testi dështoi')) : '', dl, test, restore, show, del));
     }) : [el('li', {}, el('span', { class: 'empty' }, 'Nuk ka backup ende.'))]))));
 
+  pages.backup = () => (isPanel() ? backupPanel() : backupPage());
+
   // 2.9.0: one row per folder: an icon, the name with its full path under it (wraps, never cut), the state, then Kopjo and Hap; on a phone the
   // state and the buttons go under the path. The folders come first (what the page is for), the off-PC copy after them.
-  pages.files = () => el('div', {}, header('Vendndodhja', '', ''),
+  pages.files = () => el('div', {}, header('Vendndodhja', isPanel() ? 'Ku ruhen programi, databaza dhe backup-et në këtë kompjuter.' : '', ''),
     el('div', { class: 'stack' },
       el('div', { class: 'card' }, el('div', { class: 'card-h' }, el('h2', {}, 'Folderët e instalimit'), s.paths.length ? el('span', { class: 'sub' }, s.paths.filter((e) => e.exists).length + ' / ' + s.paths.length) : ''),
         s.paths.length ? el('ul', { class: 'flist' }, ...s.paths.map((e) => {
@@ -3784,14 +4111,15 @@ function view(s) {
             el('span', { class: 'kic ' + (e.exists ? 'ok' : 'off') }, icon('folder')),
             el('div', { class: 'frow-t' }, el('b', {}, e.label), el('code', { class: 'frow-p' }, e.path)),
             el('div', { class: 'frow-a' }, el('span', { class: 'frow-s' }, pill(e.exists ? 'ok' : 'bad', e.exists ? 'Aksesohet' : 'Nuk ekziston')), cp, b));
-        })) : el('div', { class: 'empty' }, 'Nuk ka folderë për t\'u shfaqur.'))));
+        })) : el('div', { class: 'empty' }, 'Nuk ka folderë për t\'u shfaqur.')), isPanel() ? offsiteCard() : ''));
 
   pages.help = () => {
     const lang = helpLang(), t = HELP[lang];
+    if (isPanel()) return helpPanel(lang, t);
     return el('div', { lang }, header(t.title, t.sub, ''),
       ...t.sections.map(([title, items]) => el('div', { class: 'card' }, el('h2', {}, title), el('ul', { class: 'guide' }, ...items.map((x) => el('li', {}, x))))));
   };
-  pages.settings = () => el('div', {}, header(A11Y[helpLang()].title, '', ''), settingsBody());
+  pages.settings = () => el('div', {}, header(A11Y[helpLang()].title, isPanel() ? A11Y[helpLang()].sub : '', ''), isPanel() ? settingsBody(notifyCard()) : settingsBody());
   // ---- error logs: the dashboard's own runtime errors, the application's log and the updater's log
   pages.errors = () => {
     const src = state.errSource || 'dashboard';
@@ -3819,6 +4147,7 @@ function view(s) {
     const dl = el('a', { class: 'btn ghost', href: '/api/errors-file?id=' + encodeURIComponent(s.id) + '&source=' + encodeURIComponent(src), download: '' }, 'Shkarko');
     const clear = el('button', { type: 'button', class: 'btn danger' }, 'Pastro gabimet'); clear.style.display = src === 'dashboard' ? '' : 'none';
     clear.onclick = async () => { if (await confirmAsync('Pastroj listën e gabimeve të dashboard-it?')) { if (await call('errors-clear', '', 'U pastrua.')) { await load(); render(); } } };
+    if (isPanel()) { for (const b of tabs.children) b.className = 'chip'; tabs.className = 'chips'; return recPage('', el('div', { class: 'row' }, refresh, dl, clear), el('div', { class: 'ptools' }, filter, tabs), body); }
     return recPage('',el('div', { class: 'row' }, refresh, dl, clear), tabs, el('div', { class: 'row', style: 'margin:12px 0' }, filter), body);
   };
   // ---- bug reports that people send from the program (Profili > Rreth Aplikacionit > Raporto nje gabim). The dashboard only reads them; the owner's decisions
@@ -3839,7 +4168,7 @@ function view(s) {
       fetch('/api/bugs?id=' + encodeURIComponent(s.id)).then((r) => r.json()).then((j) => { state.bugs = { ...j, id: s.id }; }).catch((e) => { state.bugs = { id: s.id, items: [], counts: { new: 0, progress: 0, solved: 0, roadmap: 0 }, error: 'Nuk u lexua: ' + e.message }; })
         .finally(() => { state.bugsBusy = false; state.bugsAt = Date.now(); if (state.section === 'bugs') render(); });
     }
-    const tabs = el('div', { class: 'row', role: 'tablist', 'aria-label': 'Gjendja' }, ...BUG_TABS.map(([k, l]) => {
+    const tabs = el('div', { class: 'row', role: 'tablist', 'aria-label': 'Gjendja' }, ...BUG_TABS.filter(([k]) => !isPanel() || k !== 'roadmap').map(([k, l]) => {
       const n = data && data.counts ? data.counts[k] : 0;
       const b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), class: k === tab ? 'btn sm' : 'btn ghost sm' }, l + (n ? ' (' + n + ')' : ''));
       b.onclick = () => { state.bugTab = k; render(); };
@@ -3863,7 +4192,8 @@ function view(s) {
       // What people wrote (name, store, message, page, phone) is added as text nodes: the language switch never translates it.
       const raw = (v) => document.createTextNode(String(v));
       const meta = (x) => { const parts = [x.page && el('span', {}, 'Faqja: ', raw(x.page)), x.version && el('span', {}, 'Versioni: ', raw(x.version)), x.device && raw(x.device)].filter(Boolean); return parts.flatMap((p, i) => (i ? [' · ', p] : [p])); };
-      body = list.length ? el('div', {}, ...list.map((x) => el('div', { class: 'card' },
+      if (isPanel() && list.length) body = el('div', {}, ...list.map((x) => bugPanel(x, raw, BUG_ROLES, BUG_MOVES, move)));
+      else body = list.length ? el('div', {}, ...list.map((x) => el('div', { class: 'card' },
         el('div', { class: 'row', style: 'justify-content:space-between;align-items:baseline;gap:8px' },
           el('div', {}, el('b', {}, raw(x.reporter || '?')), ' ', pill('mute', BUG_ROLES[x.role] || x.role || '?'), x.store ? el('span', { class: 'sub' }, ' · ', raw(x.store)) : ''),
           el('span', { class: 'sub' }, fmtTime(x.created, true))),
@@ -3873,15 +4203,177 @@ function view(s) {
         : el('div', { class: 'card' }, el('div', { class: 'empty' }, tab === 'new' ? 'Asnjë raport i ri.' : tab === 'progress' ? 'Asnjë gabim në përpunim.' : tab === 'solved' ? 'Asnjë gabim i zgjidhur ende.' : 'Roadmap-i është bosh. Kalo këtu një raport kur do ta bësh më vonë.'));
     }
     const refresh = el('button', { type: 'button', class: 'btn ghost' }, 'Rifresko'); refresh.onclick = () => { state.bugsAt = 0; render(); };
+    if (isPanel()) { for (const b of tabs.children) b.className = 'chip'; tabs.className = 'chips'; return recPage('', refresh, tab === 'roadmap' ? '' : el('div', { class: 'ptools' }, tabs), body); }
     return recPage('',refresh, tabs, el('div', { style: 'margin-top:12px' }, body));
   };
-  pages.history = () => recPage('', '',
+  pages.history = () => (isPanel() ? historyPanel() : historyPage());
+  const historyPage = () => recPage('', '',
     el('div', { class: 'card' }, (s.history && s.history.length) ? el('table', { class: 'kv' }, ...s.history.map((x) => el('tr', {}, el('td', { class: 'k' }, fmtTime(x.at, true)), el('td', {}, el('b', {}, jobName(x.title) + (byOf(x) ? ' · ' + byOf(x) : '')), x.detail ? el('div', { class: 'sub' }, x.detail) : ''), el('td', { class: 'a' }, x.ok ? pill('ok', 'OK') : pill('bad', 'Gabim'))))) : el('div', { class: 'empty' }, 'Ende pa veprime.')));
   pages.log = () => {
     const j = s.job;
     const diag = el('a', { class: 'btn ghost sm', href: '/api/diagnostics?id=' + encodeURIComponent(s.id), download: '' }, 'Shkarko diagnostikën');
+    if (isPanel()) return logPanel(j, diag);
     return recPage(j ? j.title + (byOf(j) ? ' · ' + byOf(j) : '') + ' · ' + (j.state === 'running' ? 'po vazhdon...' : j.state === 'ok' ? 'SUKSES' : 'GABIM') : 'Veprimi i fundit', diag,
       el('div', { class: 'card' }, j ? (() => { const p = el('pre', { class: 'log', 'data-id': s.id }); fillLog(p, j.lines); return p; })() : el('div', { class: 'empty' }, 'Asnjë veprim ende (përditësim, SQL, import, tunel).')));
+  };
+
+  // ================= 3.1.0 Panel look: the same data and the same buttons as above, in another arrangement
+  const pp = (tone, ...kids) => el('span', { class: 'pill ' + tone }, ...kids);
+  const sizeOf = (n) => (n >= 1073741824 ? gbf(n) : fmtSize(n));
+  const dotPill = (tone, ...kids) => el('span', { class: 'pill dotted ' + tone }, ...kids);
+  const curSys = () => { const c = state.data && state.data.instances.find((i) => i.id === s.id); return (c && c.system) || s.system || {}; };
+  // the errors of the last 24 hours, one bar per hour (the dashboard's own list, read at most once a minute)
+  const errHours = () => {
+    const c = state.errHist || (state.errHist = { at: 0, hours: Array(24).fill(0) });
+    if (Date.now() - c.at > 60000 && !c.busy) {
+      c.busy = true;
+      fetch('/api/errors?id=' + encodeURIComponent(s.id) + '&source=dashboard&limit=1000').then((r) => r.json()).then((j) => {
+        const hours = Array(24).fill(0);
+        for (const e of j.entries || []) { const k = Math.floor((Date.now() - Date.parse(e.at)) / 3600000); if (k >= 0 && k < 24) hours[23 - k] += 1; }
+        c.hours = hours;
+      }).catch(() => { /* the number alone is shown */ }).finally(() => { c.busy = false; c.at = Date.now(); panelRepaint(); });
+    }
+    return c.hours;
+  };
+  const pMetrics = () => {
+    const hist = h.history || [], top = Math.max(40, ...hist) * 1.15, sys = curSys(), res = resSamples(s.id), errs = (state.data && state.data.errors && state.data.errors.day) || 0, cpuTop = Math.max(10, ...res.map((x) => x[1])) * 1.1;
+    const met = (label, value, unit, chart) => el('div', { class: 'pmet' }, el('span', {}, label), el('b', {}, value, unit ? el('small', {}, ' ' + unit) : ''), chart);
+    return el('div', { class: 'pmets', id: 'p-mets' },
+      met('Koha e përgjigjes', h.ok ? String(h.ms) : '-', h.ok ? 'ms' : '', lineSvg(hist.map((v, i) => (v ? [hist.length < 2 ? 1 : i / (hist.length - 1), v / top] : null)), 'pspark', 150, 30)),
+      met('Gabime në 24 orë', String(errs), '', barSvg(errHours(), 'pspark')),
+      met('Burimet e PC-së', (sys.cpu || 0) + '%', 'CPU · ' + Math.round((sys.ram || 0) / 1048576) + ' MB RAM', lineSvg(res.map((x, i) => [res.length < 2 ? 1 : i / (res.length - 1), x[1] / cpuTop]), 'pspark', 150, 30)));
+  };
+  const pStatus = () => el('div', { class: 'pstat', id: 'p-stat' }, el('span', {}, 'STATUSI'), el('b', {}, gDot(h.ok), h.ok ? 'Online' : 'Fikur'), el('p', {}, h.ok ? ['Përgjigjet për', ' ' + h.ms + ' ms'] : 'Aplikacioni nuk përgjigjet'));
+  const resChart = (idx, max) => {
+    const pts = [], now = Date.now(); let prev = 0;
+    for (const x of resSamples(s.id)) { if (prev && x[0] - prev > 150000) pts.push(null); pts.push([1 - (now - x[0]) / RES_MS, Math.min(1, x[idx] / max)]); prev = x[0]; }
+    return lineSvg(pts, 'pchart', 400, 84, true);
+  };
+  const pCharts = () => {
+    const sys = curSys(), res = resSamples(s.id), cpuMax = Math.min(100, Math.max(20, Math.ceil(Math.max(0, ...res.map((x) => x[1])) * 1.25 / 10) * 10)), ramNow = Math.round((sys.ram || 0) / 1048576), ramMax = Math.max(256, Math.ceil(Math.max(ramNow, ...res.map((x) => x[2])) * 1.25 / 256) * 256);
+    const one = (name, now, idx, max, unit) => el('div', {}, el('div', { class: 'pres-h' }, el('span', {}, name), el('b', {}, now)), resChart(idx, max), el('div', { class: 'paxis' }, el('span', {}, '1 orë më parë'), el('span', {}, 'maks. ' + max + unit), el('span', {}, 'Tani')));
+    return el('div', { id: 'p-res' }, el('div', { class: 'pres' }, one('CPU', (sys.cpu || 0) + '%', 1, cpuMax, '%'), one('RAM', ramNow + ' MB', 2, ramMax, ' MB')),
+      res.length && Date.now() - res[0][0] > 600000 ? '' : el('p', { class: 'sub', style: 'margin-top:8px' }, 'Grafiku mbushet sa kohë dashboard-i është i hapur.'));
+  };
+  const pNet = () => { const sys = curSys(); return el('span', { id: 'p-net' }, 'Rrjeti', ' ↓ ' + rate(sys.readBps || 0) + ' · ↑ ' + rate(sys.writeBps || 0)); };
+  // the live pulse redraws only these small parts, never a button
+  const panelRepaint = () => { for (const [id, fn] of [['p-mets', pMetrics], ['p-stat', pStatus], ['p-res', pCharts], ['p-net', pNet]]) { const old = document.getElementById(id); if (old) old.replaceWith(fn()); } };
+  const ptable = (cols, rows) => el('table', { class: 'ptable' }, el('thead', {}, el('tr', {}, ...cols.map((c) => el('th', { scope: 'col' }, c)))), el('tbody', {}, ...rows));
+  const checkPill = (b) => (b.check ? pill('ok', 'OK') : pill('bad', 'Dëmtuar'));
+  // a history line: an error, something to look at, or fine
+  const histPill = (x) => (!x.ok ? pill('bad', 'Gabim') : /kujdes|u anulua|raport i ri gabimi|kishte rënë/i.test(x.title + ' ' + (x.detail || '')) ? pill('warn', 'Kujdes') : pill('ok', 'OK'));
+  const nextBackup = () => { if (!ab.on) return el('b', {}, 'I fikur'); const d = new Date(); if (d.getHours() >= ab.hour) d.setDate(d.getDate() + 1); d.setHours(ab.hour, 0, 0, 0); return el('b', {}, fmtTime(d)); };
+  const offName = () => (off.mode === 'rn' && off.rnTokenSet ? 'RN Admin' : off.path || 'Pa folder');
+  const offPill = () => { const [tone, label] = off.mode === 'rn' && off.rnTokenSet ? rnState() : offState(); return pill(tone, label); };
+  const headLink = (label, fn) => { const b = el('button', { type: 'button', class: 'btn ghost sm' }, label); b.onclick = fn; return b; };
+  const homePanel = () => {
+    const b0 = s.backups[0], sys = s.system || {}, disk = sys.disk && sys.disk.data, free = disk && disk.total ? disk.free / disk.total : null, u = s.usage;
+    const act = (label, fn, dis, aria) => { const b = el('button', { type: 'button', class: 'iconbtn', ...(aria ? { 'aria-label': aria } : {}) }, label); b.disabled = !!dis; b.onclick = fn; return b; };
+    const sq = (label, text) => { const b = el('button', { type: 'button', class: 'iconbtn sq', 'aria-label': label, title: label }, icon('copy')); b.onclick = () => copyText(text); return b; };
+    const prow = (label, value, action) => el('div', { class: 'prow' }, el('div', {}, el('span', {}, label), value instanceof Node ? value : el('b', {}, value)), action || '');
+    const space = (label, n) => el('div', { class: 'pspace-r' }, el('span', {}, label), el('div', { class: 'pbar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + (u && u.total ? Math.max(0, Math.min(100, n / u.total * 100)) : 0).toFixed(1) + '%' })), el('b', {}, u ? sizeOf(n) : '...'));
+    const asOn = asList.filter((x) => x.on).length;
+    const health = [
+      ['Programi', dotPill(inst && !inst.error ? 'ok' : 'bad', verText + ' · ' + (s.channel || 'stable'))],
+      ['Databaza', h.database === 'connected' ? dotPill('ok', 'Lidhur') : pill('bad', h.database || 'offline')],
+      ['Përditësimet', s.update ? pp('warn', 'Ka version të ri', ' · ' + newV) : lat && lat.error ? pill('warn', 'Nuk u kontrollua') : dotPill('ok', 'I përditësuar')],
+      ['Backup automatik', ab.on ? dotPill('ok', 'Çdo natë në', ' ' + two(ab.hour) + ':00') : pill('warn', 'I fikur')],
+      ['Tuneli Cloudflare', !a.tunnel ? pill('mute', 'Jo aktiv') : a.tunnelOk ? dotPill('ok', 'Aktiv') : pill('bad', 'Nuk hapet')],
+      ['Nisja me Windows', !asList.length ? pill('mute', 'Nuk është vendosur') : asOn === asList.length ? dotPill('ok', 'Aktive') : pill('warn', asOn + ' / ' + asList.length)],
+    ];
+    return el('div', {}, header('Kryesore', 'Gjendja e aplikacionit në këtë kompjuter.', controlMenu()),
+      dashJustUpdated(), updateNotice(), pinBanner(), s.ownerMissing ? ownerBanner() : '',
+      el('div', { class: 'phome' },
+        el('div', { class: 'stack' },
+          el('section', { class: 'card' }, el('div', { class: 'pover-h' }, el('h2', {}, document.createTextNode(brandName(s.name))), openBtn), pMetrics(),
+            el('div', { class: 'pills' }, h.ok ? dotPill('ok', 'Online', sys.appSince ? [' ', 'që nga', ' ' + fmtTime(sys.appSince)] : '') : pill('bad', 'Aplikacioni nuk përgjigjet'),
+              b0 ? pp(b0.check ? 'mute' : 'bad', 'Backup i fundit', ' ' + fmtTime(b0.time)) : pill('warn', 'asnjë backup ende'), s.update ? pp('warn', 'Version i ri', ' ' + newV) : '')),
+          el('section', { class: 'card' }, el('h2', {}, 'Shëndeti i instalimit'), el('div', { class: 'phealth' }, ...health.map(([k, v]) => el('div', {}, el('span', {}, k), v)))),
+          el('section', { class: 'card' }, el('h2', {}, 'Burimet'), pCharts(),
+            el('div', { class: 'pspace' }, space('Programi', u ? u.program : 0), space('Databaza', u ? u.db : 0), space('Backup-et', u ? u.backups : 0),
+              el('div', { class: 'pspace-f' }, free === null ? '' : el('span', free < 0.15 ? { style: 'color:var(--' + (free < 0.05 ? 'bad' : 'warn') + ')' } : {}, 'Disku:', ' ' + Math.round(free * 100) + '% ', 'i lirë'), pNet()))),
+          el('section', { class: 'card flush' }, el('div', { class: 'card-h' }, el('h2', {}, 'Backup-et e fundit'), headLink('Shiko të gjitha', () => go('backup'))),
+            s.backups.length ? ptable(['Skedari', 'Versioni', 'Madhësia', 'Kontrolli'], s.backups.slice(0, 4).map((b) => el('tr', {}, el('td', { class: 'wide' }, el('span', { class: 'f' }, b.name), el('span', { class: 'sub' }, fmtTime(b.time))), el('td', { class: 'n mono', 'data-l': t('Versioni') }, b.version || '-'), el('td', { class: 'n' }, fmtSize(b.size)), el('td', {}, checkPill(b))))) : el('div', { class: 'empty' }, 'Nuk ka backup ende.')),
+          el('section', { class: 'card flush' }, el('div', { class: 'card-h' }, el('h2', {}, 'Ndodhi së fundi'), headLink('Shiko historikun', () => go('history'))),
+            (s.history || []).length ? el('div', {}, ...s.history.slice(0, 6).map((x) => el('div', { class: 'pev' }, el('time', {}, fmtTime(x.at)), el('div', {}, jobName(x.title) + (byOf(x) ? ' · ' + byOf(x) : ''), x.detail ? el('small', {}, String(x.detail).slice(0, 90)) : ''), histPill(x)))) : el('div', { class: 'empty' }, 'Ende pa veprime.'))),
+        el('div', { class: 'stack' }, pStatus(),
+          el('section', { class: 'card prows', 'aria-label': 'Të dhënat' },
+            prow('Adresa', el('b', {}, link(mainUrl)), sq(t('Kopjo adresën'), mainUrl)),
+            prow('Databaza', (s.database && s.database.name) || '-', act('phpMyAdmin', pmaOpen, !s.local || busy, 'Hap databazën (phpMyAdmin)')),
+            prow('Versioni', el('b', { class: 'mono' }, verText + (s.update ? ' → ' + newV : '')), s.update ? act('Përditëso', () => updBtn.click(), busy) : ''),
+            prow('Backup-i tjetër', nextBackup(), act('Ndrysho', () => go('actions'))),
+            prow('Kopje jashtë PC-së', offName(), act('Menaxho', () => openOffsite())),
+            prow('Instaluar në', el('b', { class: 'mono' }, ((s.paths || []).find((p) => p.key === 'root') || {}).path || '-'), sq(t('Kopjo rrugën'), ((s.paths || []).find((p) => p.key === 'root') || {}).path || ''))),
+          el('section', { class: 'card' }, el('h2', {}, 'Veprime të shpejta'), gQuickList()))));
+  };
+  // Të dhënat: every value of the .env in one card, hidden until "Shfaq"
+  const envPanel = (top, sec, envMap, used, others, conn) => {
+    const rows = [...used].filter((k) => envMap[k] !== undefined).map((k) => secretRow(k, FRIENDLY[k] || k, envMap[k], SECRET.test(k)));
+    if (conn) rows.push(secretRow('conn', 'Lidhja me databazën', conn, false));
+    for (const e of others) rows.push(secretRow(e.key, e.key, e.value, SECRET.test(e.key)));
+    return el('div', {}, top, el('div', { class: 'card' }, el('h2', {}, 'Adresat'), addressTable()), installCard(),
+      el('div', { class: 'card' }, el('h2', {}, 'Vlerat e .env dhe çelësat'), el('p', { class: 'desc', style: 'margin:-6px 0 8px' }, 'Fjalëkalimet dhe çelësat janë të fshehur derisa të shtypësh "Shfaq". Mos ia dërgo askujt.'), el('table', { class: 'kv env' }, ...rows)));
+  };
+  // Backup-et: how a backup was made is read from the history (a night backup has the night job's hour); unknown ones say "-"
+  const backupMade = (b) => {
+    const at = Date.parse(b.time), d = new Date(at), mine = (s.history || []).some((x) => x.title === 'Backup' && x.detail === b.name);
+    if ((ab.last && ab.last.name === b.name) || (mine && d.getHours() === ab.hour && d.getMinutes() < 5)) return 'Automatik';
+    if (mine) return 'Me dorë';
+    return (s.history || []).some((x) => x.title === 'Perditesim' && x.at >= at && x.at - at < 1800000) ? 'Para përditësimit' : '-';
+  };
+  const backupPanel = () => {
+    const b0 = s.backups[0], total = s.backups.reduce((n, b) => n + b.size, 0), l = off.last;
+    const sum = (label, value, sub, tail) => el('div', { class: 'card' }, el('span', { class: 'l' }, label), el('b', { class: 'v' }, value), sub ? el('span', { class: 'sub' }, sub) : '', tail || '');
+    backupBtn.className = 'btn';
+    return el('div', {}, header('Backup-et', 'Kopjet e databazës në këtë kompjuter dhe jashtë tij.', backupBtn),
+      el('div', { class: 'psum' },
+        sum('Backup i fundit', b0 ? fmtTime(b0.time) : 'asnjë', b0 ? fmtSize(b0.size) : '', b0 ? checkPill(b0) : pill('warn', 'mungon')),
+        sum('Në këtë PC', [String(s.backups.length), ' ', 'kopje'], s.usage ? ['gjithsej', ' ' + sizeOf(s.usage.backups)] : ['gjithsej', ' ' + fmtSize(total)], el('span', { class: 'sub' }, ab.on ? ['Çdo natë në', ' ' + two(ab.hour) + ':00', ' · ', 'ruhen', ' ' + ab.keep] : 'Backup-i automatik është i fikur')),
+        sum('Kopje jashtë PC-së', offName(), l && l.at ? ['Kopja e fundit:', ' ' + fmtTime(l.at)] : '', el('div', { class: 'row' }, offPill(), smallBtn('Menaxho', () => openOffsite())))),
+      el('div', { class: 'card flush' }, s.backups.length ? ptable(['Skedari', 'Versioni', 'Madhësia', 'Kontrolli', 'Si u bë', 'Veprime'], s.backups.map((b) => {
+        const { dl, test, restore, show, del } = backupActs(b);
+        return el('tr', {}, el('td', { class: 'wide' }, el('span', { class: 'f' }, b.name), el('span', { class: 'sub' }, fmtTime(b.time))), el('td', { class: 'n mono', 'data-l': t('Versioni') }, b.version || '-'), el('td', { class: 'n' }, fmtSize(b.size)),
+          el('td', {}, el('div', { class: 'pills' }, checkPill(b), b.tested ? (b.tested.ok ? pill('ok', 'I provuar') : pill('bad', 'Testi dështoi')) : '')), el('td', { class: 'n', 'data-l': '' }, backupMade(b)), el('td', { class: 'wide' }, el('div', { class: 'acts' }, dl, test, restore, show, del)));
+      })) : el('div', { class: 'empty' }, 'Nuk ka backup ende.')));
+  };
+  // Regjistrat: one page with four tabs; each tab keeps its old key (log, errors, bugs), Roadmap is the last list of the reports
+  const recPanel = (sub, extra, ...body) => {
+    const rc = recordCounts(s), road = state.bugTab === 'roadmap';
+    const tab = (on, label, n, fn) => { const b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(on) }, label, n ? el('span', { class: 'count' }, String(n)) : ''); b.onclick = fn; return b; };
+    const bugs = (to) => () => { state.bugTab = to; if (state.section === 'bugs') render(); else go('bugs'); };
+    return el('div', {}, header('Regjistrat', sub || 'Çfarë bëri sistemi, gabimet dhe raportet e punonjësve.', extra),
+      el('div', { class: 'ptabs', role: 'tablist', 'aria-label': 'Regjistrat' }, tab(state.section === 'log', 'Log-u', 0, () => go('log')), tab(state.section === 'errors', 'Gabimet', rc.errors, () => go('errors')),
+        tab(state.section === 'bugs' && !road, 'Gabimet e raportuara', rc.bugs, bugs('new')), tab(state.section === 'bugs' && road, 'Roadmap', 0, bugs('roadmap'))), ...body);
+  };
+  const logPanel = (j, diag) => {
+    diag.className = 'btn ghost';
+    const pre = el('pre', { class: 'log', 'data-id': s.id, 'data-filter': '', tabindex: '0', 'aria-label': 'Log-u' });
+    const paint = () => { const job = s.job || j; fillLog(pre, job.lines); if (!pre.childNodes.length) pre.append(el('span', { class: 'ln' }, 'Asnjë rezultat.')); };
+    const filter = el('input', { type: 'search', placeholder: 'Kërko në log...', 'aria-label': 'Kërko në log...', value: state.logFilter || '' });
+    filter.oninput = () => { state.logFilter = filter.value; paint(); };
+    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Niveli' }, ...[['', 'Të gjitha'], ['warn', 'Kujdes'], ['err', 'Gabime']].map(([k, l]) => { const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String((state.logLevel || '') === k) }, l); b.onclick = () => { state.logLevel = k; for (const c of chips.children) c.setAttribute('aria-pressed', String(c === b)); paint(); }; return b; }));
+    if (j) paint();
+    return recPanel('', diag, j ? el('div', { class: 'ptools' }, filter, chips) : '',
+      el('div', { class: 'card' }, j ? [el('div', { class: 'card-h' }, el('h2', {}, jobName(j.title) + (byOf(j) ? ' · ' + byOf(j) : '')), j.state === 'running' ? pill('warn', 'po vazhdon...') : j.state === 'ok' ? pill('ok', 'SUKSES') : pill('bad', 'GABIM')), pre] : el('div', { class: 'empty' }, 'Asnjë veprim ende (përditësim, SQL, import, tunel).')));
+  };
+  const bugPanel = (x, raw, roles, moves, move) => el('article', { class: 'card pbug' },
+    el('div', { class: 'pbug-h' }, el('div', { class: 'row' }, el('b', {}, raw(x.reporter || '?')), pill('mute', roles[x.role] || x.role || '?')), el('time', { class: 'sub' }, fmtTime(x.created))),
+    el('p', { class: 'pbug-m' }, raw(x.message)),
+    el('dl', {}, ...[['Pika', x.store], ['Faqja', x.page], ['Telefoni', x.device], ['Versioni', x.version]].filter((p) => p[1]).map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, raw(v))))),
+    el('div', { class: 'row' }, ...moves[x.status].map(([to, label]) => { const b = el('button', { type: 'button', class: to === 'solved' ? 'btn sm' : 'btn ghost sm' }, label); b.onclick = () => move(x, to); return b; })));
+  const historyPanel = () => {
+    const KINDS = [['', 'Të gjitha', () => true], ['backup', 'Backup', (x) => /backup|kopja jashtë|eksport|import/i.test(x.title)], ['update', 'Përditësime', (x) => /perditesim|përditësim|version|instalimi i|u instalua|dashboard-i u|repo/i.test(x.title)], ['tunnel', 'Tuneli', (x) => /tunel|cloudflare|adres/i.test(x.title)], ['err', 'Gabime', (x) => !x.ok]];
+    const cur = KINDS.find((k) => k[0] === (state.histKind || '')) || KINDS[0], list = (s.history || []).filter(cur[2]);
+    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Filtro' }, ...KINDS.map(([k, l]) => { const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(k === cur[0]) }, l); b.onclick = () => { state.histKind = k; render(); const on = document.querySelector('.chip[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }; return b; }));
+    return el('div', {}, header('Historiku', 'Backup-et, përditësimet dhe ndryshimet, më e reja lart.', ''), el('div', { class: 'ptools' }, chips),
+      el('div', { class: 'card flush' }, list.length ? ptable(['Koha', 'Veprimi', 'Rezultati'], list.map((x) => el('tr', {}, el('td', { class: 'n wide' }, fmtTime(x.at, true)), el('td', {}, el('b', {}, jobName(x.title) + (byOf(x) ? ' · ' + byOf(x) : '')), x.detail ? el('div', { class: 'sub' }, x.detail) : ''), el('td', {}, histPill(x))))) : el('div', { class: 'empty' }, (s.history || []).length ? 'Asnjë rezultat.' : 'Ende pa veprime.')));
+  };
+  const helpPanel = (lang, g) => {
+    const open = state.helpOpen || (state.helpOpen = new Set([0]));
+    const langs = el('div', { class: 'chips', role: 'group', 'aria-label': A11Y[lang].lang }, ...Object.keys(HELP).map((k) => { const b = el('button', { type: 'button', class: 'chip', lang: k, 'aria-pressed': String(k === lang) }, HELP[k].name); b.onclick = () => { store.set('lang', k); applyPrefs(); render(); const on = document.querySelector('.chip[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }; return b; }));
+    return el('div', { lang }, header(g.title, g.sub, langs), el('div', { class: 'phelp' }, ...g.sections.map(([title, items], i) => {
+      const d = el('details', {}, el('summary', {}, el('span', {}, title), icon('chevD')), el('ul', { class: 'guide' }, ...items.map((x) => el('li', {}, x)))); d.open = open.has(i); d.ontoggle = () => { if (d.open) open.add(i); else open.delete(i); }; return d;
+    })));
   };
 
   const paletteActions = [
@@ -3981,14 +4473,21 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipHide();
 window.addEventListener('scroll', tipHide, true);
 // Log lines are coloured by level (error red, warning amber, the rest plain) and carry a word as well, so colour is never the only cue.
 const LV_ERR = /\b(error|gabim|exception|fail|failed|fatal|ERR)\b|deshtoi|dështoi/i, LV_WARN = /\b(warn|warning|kujdes|deprecated)\b/i;
+// The search box and the level buttons above the log (Panel look): which lines are shown. They stay in force while the live log grows.
+function logMatch(l) {
+  const q = (state.logFilter || '').toLowerCase(), lv = state.logLevel || '';
+  return (!q || String(l).toLowerCase().includes(q)) && (!lv || (lv === 'err' ? LV_ERR.test(l) : !LV_ERR.test(l) && LV_WARN.test(l)));
+}
 function fillLog(pre, lines) {
-  const list = (lines && lines.length) ? lines : ['...'];
+  let list = (lines && lines.length) ? lines : ['...'];
+  if (pre.hasAttribute('data-filter')) list = list.filter(logMatch);
   pre.replaceChildren(...list.map((l) => { const lv = LV_ERR.test(l) ? 'err' : LV_WARN.test(l) ? 'warn' : 'info'; const n = document.createElement('span'); n.className = 'ln ' + lv; if (lv !== 'info') { const m = document.createElement('span'); m.className = 'lvl'; m.textContent = lv === 'err' ? t('GABIM') : t('KUJDES'); n.append(m); } n.append(t(String(l))); return n; }));
 }
 // ---------------------------------------------------------------- 2.0.1 Glass look (owner, 2026-10-30, after his reference picture)
 // The default look: a top toolbar (search, theme, notifications, account), a glass side menu that becomes a drawer on a phone, and its own
 // home layout. Premium (2.0) and Klasike keep their own markup; everything here runs only when <html data-look="glass">.
 const isGlass = () => document.documentElement.getAttribute('data-look') === 'glass';
+const isPanel = () => document.documentElement.getAttribute('data-look') === 'panel'; // 3.1.0, the default look
 const brandName = (name) => String(name || '').trim() || 'HRSystem';
 const sectionLabel = (key) => { const x = NAV_ITEMS.find((n) => n[0] === key); return x ? navLabel(x[0], x[1]) : 'Kryesore'; };
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -4049,6 +4548,18 @@ function noticeItems(s, j) {
   for (const x of (s.history || []).slice(0, 5)) out.push({ urgent: false, tone: x.ok ? 'on' : 'off', title: jobName(x.title), sub: fmtTime(x.at, true), go: () => go('history') });
   return out;
 }
+function bellButton(s, j) {
+  const notes = noticeItems(s, j), urgent = notes.filter((n) => n.urgent).length;
+  return popover(el('button', { type: 'button', class: 'gico gbell', 'aria-label': 'Njoftimet' + (urgent ? ' (' + urgent + ')' : ''), title: 'Njoftimet' }, icon('bell'), urgent ? el('span', { class: 'gdot', 'aria-hidden': 'true' }, String(urgent)) : ''), (close) =>
+    el('div', { class: 'gmenu gnotes', role: 'menu', 'aria-label': 'Njoftimet' },
+      el('div', { class: 'gpop-h' }, el('b', {}, 'Njoftimet'), el('span', {}, urgent ? urgent + ' presin vëmendjen tënde' : 'Asgjë nuk pret')),
+      ...(notes.length ? notes.map((n) => {
+        const b = el('button', { type: 'button', role: 'menuitem', class: 'gnote' + (n.urgent ? ' urgent' : '') }, el('i', { class: 'gsd ' + n.tone }), el('span', { class: 'gnote-t' }, el('b', {}, n.title), n.sub ? el('small', {}, n.sub) : ''), icon('chevR'));
+        b.onclick = () => { close(); n.go(); };
+        return b;
+      }) : [el('p', { class: 'gempty' }, 'Nuk ka njoftime.')]),
+      (() => { const all = el('button', { type: 'button', role: 'menuitem', class: 'gall' }, 'Shiko historikun'); all.onclick = () => { close(); go('history'); }; return all; })()), 'gpop-notes');
+}
 function glassBar(s, j) {
   const L = A11Y[helpLang()];
   const menuBtn = el('button', { type: 'button', class: 'gico gmenubtn', 'aria-label': 'Menuja', title: 'Menuja', 'aria-expanded': String(!!state.drawer) }, icon('menu'));
@@ -4066,16 +4577,7 @@ function glassBar(s, j) {
         return b;
       }));
   }, 'gpop-sm');
-  const notes = noticeItems(s, j), urgent = notes.filter((n) => n.urgent).length;
-  const bell = popover(el('button', { type: 'button', class: 'gico gbell', 'aria-label': 'Njoftimet' + (urgent ? ' (' + urgent + ')' : ''), title: 'Njoftimet' }, icon('bell'), urgent ? el('span', { class: 'gdot', 'aria-hidden': 'true' }, String(urgent)) : ''), (close) =>
-    el('div', { class: 'gmenu gnotes', role: 'menu', 'aria-label': 'Njoftimet' },
-      el('div', { class: 'gpop-h' }, el('b', {}, 'Njoftimet'), el('span', {}, urgent ? urgent + ' presin vëmendjen tënde' : 'Asgjë nuk pret')),
-      ...(notes.length ? notes.map((n) => {
-        const b = el('button', { type: 'button', role: 'menuitem', class: 'gnote' + (n.urgent ? ' urgent' : '') }, el('i', { class: 'gsd ' + n.tone }), el('span', { class: 'gnote-t' }, el('b', {}, n.title), n.sub ? el('small', {}, n.sub) : ''), icon('chevR'));
-        b.onclick = () => { close(); n.go(); };
-        return b;
-      }) : [el('p', { class: 'gempty' }, 'Nuk ka njoftime.')]),
-      (() => { const all = el('button', { type: 'button', role: 'menuitem', class: 'gall' }, 'Shiko historikun'); all.onclick = () => { close(); go('history'); }; return all; })()), 'gpop-notes');
+  const bell = bellButton(s, j);
   const sec = j.security || {};
   const out = sec.password ? (() => { const b = el('button', { type: 'button', class: 'gico', 'aria-label': 'Dil nga dashboard-i', title: 'Dil nga dashboard-i' }, icon('key')); b.onclick = async () => { await fetch('/api/dashboard-logout?id=' + encodeURIComponent(state.cur), { method: 'POST', headers: { 'X-Manager-Key': KEY } }).catch(() => {}); location.reload(); }; return b; })() : '';
   const name = brandName(s.name);
@@ -4092,17 +4594,83 @@ function glassBar(s, j) {
 // The side menu as a drawer on a phone (the button in the toolbar opens it; a tap outside, Escape or a page choice closes it).
 function applyDrawer() {
   const app = document.querySelector('.app'); if (!app) return;
-  const on = !!state.drawer && isGlass();
+  const on = !!state.drawer && (isGlass() || isPanel());
   app.classList.toggle('drawer', on);
   const b = document.querySelector('.gmenubtn'); if (b) b.setAttribute('aria-expanded', String(on));
   let scrim = document.querySelector('.gscrim');
   if (!scrim) { scrim = el('div', { class: 'gscrim', 'aria-hidden': 'true' }); scrim.onclick = () => { state.drawer = false; applyDrawer(); }; app.append(scrim); }
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.drawer) { state.drawer = false; applyDrawer(); const b = document.querySelector('.gmenubtn'); if (b) b.focus(); } });
+// ---------------------------------------------------------------- 3.1.0 Panel look (the default)
+// A navy bar over the whole width (logo, LIVE, bell, gear) and a white menu with the search on top. On a phone the menu is the same drawer as in
+// Glass (applyDrawer). The pages of this look are the *Panel functions of view(); everything else (buttons, calls, dialogs) is shared.
+const PANEL_NAV = [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'list'], ['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder'], ['records', 'Regjistrat', 'term'], ['history', 'Historiku', 'clock'], null, ['help', '', 'help'], ['settings', '', 'gear']];
+const isRecTab = (key) => key !== 'history' && isRecord(key); // Regjistrat holds the log, the errors and the reports; Historiku is its own page here
+function panelShell(side, s, j, { refresh, tog }) {
+  const rc = recordCounts(s), red = rc.errors + rc.bugs;
+  const search = el('button', { type: 'button', class: 'psearch', 'data-tip': t('Kërko') + ' (Ctrl K)', 'aria-label': t('Kërko...') + ' (Ctrl K)' }, icon('search'), el('span', { class: 'lbl' }, 'Kërko (Ctrl K)'));
+  search.onclick = openPalette;
+  const nav = el('nav', { class: 'nav', 'aria-label': 'Menuja' }, ...PANEL_NAV.map((x) => {
+    if (!x) return el('hr');
+    const [key, label, ic] = x, lab = navLabel(key, label), cur = key === 'records' ? isRecTab(state.section) : state.section === key, n = key === 'records' ? red : 0;
+    const b = el('button', { type: 'button', class: cur ? 'on' : '', 'data-tip': t(lab), 'aria-label': t(lab) + (n ? ' (' + n + ')' : ''), ...(cur ? { 'aria-current': 'page' } : {}) },
+      icon(ic), el('span', { class: 'lbl' }, lab), n ? el('span', { class: 'count', 'aria-hidden': 'true', title: 'Gabime në 24 orë dhe raporte të reja' }, String(n)) : '');
+    b.onclick = () => { const k = recordTab(); go(key === 'records' ? (isRecTab(k) ? k : 'log') : key); };
+    return b;
+  }));
+  refresh.className = 'pside-r'; refresh.title = t('Rifresko'); refresh.lastChild.remove();
+  side.replaceChildren(search, nav, el('div', { class: 'pside-f' }, el('div', { class: 'pside-v' }, el('span', {}, el('b', {}, 'Dashboard ' + (j.dashboardVersion || '')), el('small', {}, 'Krijuar nga', ' Rogest Network')), refresh), tog));
+  if (popClose) return; // an open bell or menu is not closed under the owner's eyes
+  const menuBtn = el('button', { type: 'button', class: 'gico gmenubtn', 'aria-label': 'Menuja', title: 'Menuja', 'aria-expanded': String(!!state.drawer) }, icon('menu'));
+  menuBtn.onclick = () => { state.drawer = !state.drawer; applyDrawer(); };
+  const L = A11Y[helpLang()], onSet = state.section === 'settings';
+  const gear = el('button', { type: 'button', class: 'gico', 'aria-label': L.open, title: L.open, ...(onSet ? { 'aria-current': 'page' } : {}) }, icon('gear')); gear.onclick = () => go('settings');
+  const old = $('ptop'), af = document.activeElement, keep = old && old.contains(af) ? [...old.querySelectorAll('button')].indexOf(af) : -1;
+  const bar = el('header', { class: 'ptop', id: 'ptop' }, menuBtn,
+    el('div', { class: 'ptop-b' }, el('img', { src: '/brand/mark.svg', alt: '', width: '30', height: '30' }), el('span', {}, 'HRSystem', el('span', {}, ' Dashboard'))),
+    el('span', { class: 'live' + (liveOn || paused() ? '' : ' off'), id: 'livebadge' }, el('i'), el('b', { id: 'livetext' }, paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE')),
+    el('div', { class: 'ptop-r' }, bellButton(s, j), gear));
+  if (old) old.replaceWith(bar); else document.querySelector('.app').before(bar);
+  if (keep >= 0) bar.querySelectorAll('button')[keep].focus({ preventScroll: true });
+}
+// CPU and RAM of the last hour: the server gives only the present value, so this browser keeps each answer it gets (about two a minute while the
+// dashboard is open) for one hour. Minutes when no page was open are a gap in the line, never a guess.
+const RES_MS = 3600000;
+function resSamples(id) { try { return (JSON.parse(localStorage.getItem('res:' + id) || '[]') || []).filter((x) => x[0] > Date.now() - RES_MS); } catch { return []; } }
+function resRecord(j) {
+  for (const i of j.instances) {
+    if (!i.system) continue;
+    const list = resSamples(i.id), last = list[list.length - 1];
+    if (last && Date.now() - last[0] < 14000) continue;
+    list.push([Date.now(), i.system.cpu || 0, Math.round((i.system.ram || 0) / 1048576)]);
+    try { localStorage.setItem('res:' + i.id, JSON.stringify(list)); } catch { /* private window */ }
+  }
+}
+// A line (with its soft area) over a fixed width: points = [x 0..1, y 0..1] or null for a gap.
+function lineSvg(points, cls, w, hh, grid) {
+  const mk = (tag, at) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(at)) n.setAttribute(k, v); return n; };
+  const svg = mk('svg', { class: cls, viewBox: '0 0 ' + w + ' ' + hh, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  if (grid) for (const y of [1, hh / 2, hh - 1]) svg.append(mk('line', { class: 'pg', x1: 0, x2: w, y1: y, y2: y }));
+  const runs = [[]];
+  for (const p of points) { if (!p) runs.push([]); else runs[runs.length - 1].push([+(p[0] * w).toFixed(1), +(hh - 2 - p[1] * (hh - 6)).toFixed(1)]); }
+  for (const r of runs) {
+    if (!r.length) continue;
+    if (r.length === 1) r.push([Math.min(w, r[0][0] + 1), r[0][1]]);
+    const d = 'M' + r.map((p) => p.join(' ')).join('L');
+    svg.append(mk('path', { class: 'pa', d: d + 'L' + r[r.length - 1][0] + ' ' + hh + 'L' + r[0][0] + ' ' + hh + 'Z' }), mk('path', { class: 'pl', d }));
+  }
+  return svg;
+}
+function barSvg(vals, cls) {
+  const max = Math.max(1, ...vals), n = vals.length, svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('class', cls); svg.setAttribute('viewBox', '0 0 ' + n * 5 + ' 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  vals.forEach((v, i) => { const r = document.createElementNS(SVGNS, 'rect'), hh = v ? Math.max(5, v / max * 28) : 2; r.setAttribute('class', v ? 'pb' : 'pb z'); r.setAttribute('x', i * 5 + 0.5); r.setAttribute('width', 4); r.setAttribute('y', 30 - hh); r.setAttribute('height', hh); svg.append(r); });
+  return svg;
+}
 function go(section) {
   if (section === 'records') section = recordTab();
   if (isRecord(section)) store.set('recTab', section);
-  const changed = state.section !== section; state.section = section; store.set('section', section); state.drawer = false; render(); applyDrawer(); if (changed && state.booted) pageIn('enter'); }
+  const changed = state.section !== section; state.section = section; store.set('section', section); state.drawer = false; render(); applyDrawer(); if (changed && isPanel()) window.scrollTo(0, 0); if (changed && state.booted) pageIn('enter'); }
 function render() {
   const j = state.data;
   if (!j) return;
@@ -4120,7 +4688,7 @@ function render() {
   state.palette = v.actions || [];
   const select = el('select', { 'aria-label': 'Instalimi' }, ...j.instances.map((i) => { const o = el('option', { value: i.id }, i.name); if (i.id === s.id) o.selected = true; return o; }));
   select.onchange = () => { state.cur = select.value; store.set('cur', state.cur); render(); };
-  const glass = isGlass();
+  const glass = isGlass(), panel = isPanel();
   // 2.9.0: the menu in groups (a heading per group; a thin line between groups in the collapsed rail). Each item carries its name for the
   // rail's tooltip (data-tip); Backup-et shows how many copies there are, Gabimet and Gabimet e raportuara their red numbers.
   const col = sideCollapsed(), rc = recordCounts(s);
@@ -4161,11 +4729,12 @@ function render() {
     if (!popClose) { const bar = glassBar(s, j), old = $('gtop'); if (old) old.replaceWith(bar); else $('main').prepend(bar); }
   } else {
     const old = $('gtop'); if (old) old.remove();
-    state.drawer = false;
+    if (!panel) state.drawer = false;
   }
+  if (panel) panelShell(side, s, j, { refresh, tog }); else { const bar = $('ptop'); if (bar) bar.remove(); }
   applyDrawer();
   // Premium and Klasike: the same grouped menu (Cilësimet is its last item since 2.9.0), the toggle at the bottom as in the default look
-  if (!glass) side.replaceChildren(
+  if (!glass && !panel) side.replaceChildren(
     el('div', { class: 'head' }, el('div', { class: 'brandrow' }, el('div', { class: 'brand', 'data-tip': s.name }, brandMark(), el('div', {}, el('b', {}, s.name), el('span', {}, 'Dashboard'))))),
     j.instances.length > 1 ? el('div', { class: 'inst' }, select) : '', // the list is only for several installations on one PC
     nav,
@@ -4311,7 +4880,7 @@ async function load(quiet) {
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'Gabim');
     if (!state.booted) bootBar.set(82);
-    state.data = j;
+    state.data = j; resRecord(j);
     // Quiet refresh (every 30 s): if nothing meaningful changed (the speed, the clock and the log do not count) the page is NOT redrawn, so reading,
     // scrolling and an open list are never interrupted; a change while a field or list is in use waits until it is released.
     const sig = stateSig(j), same = state.sig === sig; state.sig = sig;

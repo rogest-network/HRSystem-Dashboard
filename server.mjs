@@ -312,13 +312,14 @@ async function moveToProductRepo(inst) {
 const OLD_NUMBERS = { '2.3.0': '2.0.4', '2.3.1': '2.0.5', '2.3.2': '2.0.6', '2.3.3': '2.0.7', '2.3.4': '2.0.8', '2.3.5': '2.0.9' };
 const OLD_210_ASSETS = ['915985793:', '915988811:'];
 // 2.1.1 is a real version again since 2026-12-22: it counts as the old 2.0.3 only when its build marker is an old asset (uploaded
-// before 2026-12-22); the new 2.1.1, or one without a marker, keeps its number.
+// before 2026-12-22); the new 2.1.1, or one without a marker, keeps its number. The numbers 2.3.0 to 2.3.5 are used again too: they are
+// old only without a marker or with an old one.
 function oldBuild(build) {
   const at = String(build || '').split(':').slice(1).join(':');
   return Boolean(at) && at < '2026-12-22';
 }
 function mappedVersion(raw, build) {
-  if (OLD_NUMBERS[raw]) return OLD_NUMBERS[raw];
+  if (OLD_NUMBERS[raw] && (!build || oldBuild(build))) return OLD_NUMBERS[raw];
   if (raw === '2.1.1' && oldBuild(build)) return '2.0.3';
   if (raw === '2.1.0' && build && OLD_210_ASSETS.some((p) => String(build).startsWith(p))) return '2.0.2';
   return raw;
@@ -2263,8 +2264,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.1.0';
+const DASH_VERSION = '3.1.1';
 const DASH_NOTES = [
+  { version: '3.1.1', date: '2026-12-29', notes: [
+    'Versioni 2.3.0 i programit njihet si version i ri; përditësimi dhe backup-i i natës vazhdojnë rregullisht.',
+  ] },
   { version: '3.1.0', date: '2026-12-26', notes: [
     'Pamje e re e dashboard-it: korniza blu e errët, faqja e çelët me karta të bardha, menyja me kërkim dhe një faqe Kryesore me gjithçka në një shikim.',
     'Regjistrat janë një faqe me skeda (Log-u, Gabimet, Gabimet e raportuara, Roadmap); Historiku ka filtra.',

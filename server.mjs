@@ -2269,11 +2269,14 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.4.0';
+const DASH_VERSION = '3.5.0';
 const DASH_NOTES = [
-  { version: '3.4.0', date: '2026-12-30', notes: [
+  { version: '3.5.0', date: '2026-12-30', notes: [
     'Licenca: çelësi vendoset këtu dhe vlen edhe për programin. Shihen lloji, data e skadimit dhe kontrolli i fundit.',
     'Përditësimet vijnë vetëm me licencë të vlefshme.',
+  ] },
+  { version: '3.4.0', date: '2026-12-30', notes: [
+    'Raportet e gabimeve i dërgon vetë dashboard-i te Rogest Network, me emrin e kompanisë dhe të pikës. Nuk duhet asnjë çelës.',
   ] },
   { version: '3.3.0', date: '2026-12-30', notes: [
     'Gabimet e raportuara i merr Rogest Network. Këtu shihen data, faqja dhe statusi: I ri, Në punë ose I rregulluar.',
@@ -2577,9 +2580,9 @@ async function updateAvailableCheck(inst) {
   notify(inst, 'Ka version të ri', 'Versioni ' + l.version + ' është gati (instaluar: ' + ((i && i.name) || '?') + ').' + (a.updateToo ? ' Do të instalohet vetë në orën ' + String(a.hour).padStart(2, '0') + ':00.' : ' Përditësoje nga dashboard-i.') + (text ? NOTE_NL + NOTE_NL + 'Çfarë ka të re:' + NOTE_NL + text : ''), 'info');
   addHistory(inst, { title: 'Ka version të ri', ok: true, detail: l.version });
 }
-// ---- bug reports ("Raporto një gabim" in the program, table bug_reports). The program sends them to Rogest Network, which sets their state
-// (column rn_state, migration 0059). The dashboard only READS the table (mysql command line, one JSON object per row, local database only) and
-// shows date, page and state: never the text or the person. New reports are announced on the phone once (`bugs.notifiedAt`), without the text.
+// ---- bug reports ("Raporto një gabim" in the program, table bug_reports). Sent from here to Rogest Network (bugsSync), which sets their state
+// (column rn_state, migration 0059). Read with the mysql command line, one JSON object per row, local database only. The page shows date, page
+// and state: never the text or the person. New reports are announced on the phone once (`bugs.notifiedAt`), without the text.
 // Reports from before 0059 were never sent; the choice made here for them (`bugs.states`, until 3.2.0) is still shown.
 const bugChecked = new Map(); // inst.id -> time of the last look at the table
 const OLD_BUG_STATES = { progress: 'working', roadmap: 'working', solved: 'fixed' };
@@ -2591,10 +2594,50 @@ async function readBugReports(inst) {
     out = await mysqlQuery(cfg, sql('`rn_state`'), cfg.DB_NAME, true)
       .catch((e) => { if (/unknown column/i.test(String(e.message))) return mysqlQuery(cfg, sql('NULL'), cfg.DB_NAME, true); throw e; }); // a program from before 0059
   } catch (e) { if (/doesn't exist/i.test(String(e.message))) return { items: [], missing: true }; throw e; }
+  return { items: jsonRows(out), missing: false };
+}
+// Batch mode doubles every backslash of the JSON text; two backslashes become one again.
+function jsonRows(out) {
   const items = [];
-  // Batch mode doubles every backslash of the JSON text; two backslashes become one again.
   for (const line of String(out || '').split(/\r?\n/)) { if (!line.trim()) continue; try { items.push(JSON.parse(line.replace(/\\\\/g, '\\'))); } catch { /* a damaged line is skipped */ } }
-  return { items, missing: false };
+  return items;
+}
+// The reports go to RN Admin (v3.4.0): every 5 minutes, 1 hour after a failure, only when something waits or is still open. No key: each
+// installation makes one random id for itself, kept in its database (row `bugs_install`), and says the company's name. Sent: company, store,
+// role, page, text, phone / browser, version, time. Never the person's name or id. A program from before 0059 has nothing to send.
+const BUGS_URL = process.env.HR_BUGS_URL || 'https://admin.rogestnetwork.com/?rn_bugs=sync';
+const BUG_ID = /^[0-9a-f]{24}$/;
+const bugFailed = new Map(); // inst.id -> time of the last failure
+async function bugsSync(inst) {
+  if (Date.now() - (bugFailed.get(inst.id) || 0) < 3600000) return;
+  const cfg = readEnv(path.join(inst.root, '.env'));
+  const ask = (sql) => mysqlQuery(cfg, sql, cfg.DB_NAME, true);
+  try {
+    for (let round = 0; round < 25; round++) { // 20 reports a round
+      let reports;
+      try {
+        reports = jsonRows(await ask("SELECT JSON_OBJECT('id',`id`,'role',`reporter_role`,'store',`location_name`,'page',`page`,'message',`message`,'device',`device`,'app_version',`app_version`,'created',DATE_FORMAT(`created`,'%Y-%m-%dT%H:%i:%sZ')) FROM `bug_reports` WHERE `rn_state`='wait' ORDER BY `created` LIMIT 20"));
+      } catch (e) { if (/unknown column|doesn't exist/i.test(String(e.message))) return; throw e; }
+      // A fixed one may be opened again: it is asked about for 30 days more.
+      const open = jsonRows(await ask("SELECT JSON_OBJECT('id',`id`,'state',`rn_state`) FROM `bug_reports` WHERE `rn_state` IN ('new','working') OR (`rn_state`='fixed' AND `created` > UTC_TIMESTAMP(3) - INTERVAL 30 DAY) ORDER BY `created` DESC LIMIT 200")).filter((x) => BUG_ID.test(x.id));
+      if (!reports.length && !open.length) return;
+      const install = (await ask("INSERT IGNORE INTO `hrsystem_developer_settings` (`setting_key`,`setting_value`) VALUES ('bugs_install','" + crypto.randomUUID() + "'); SELECT `setting_value` FROM `hrsystem_developer_settings` WHERE `setting_key`='bugs_install'")).trim();
+      const r = await fetch(BUGS_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ company: inst.name, install, version: (installed(inst) || {}).name || '', reports, ask: open.map((x) => x.id) }),
+      });
+      const j = r.ok ? await r.json() : null;
+      if (!j || !j.ok) throw new Error('RN Admin: ' + r.status);
+      const saved = reports.map((x) => x.id).filter((id) => BUG_ID.test(id) && Array.isArray(j.saved) && j.saved.includes(id));
+      const set = (state, ids) => ask("UPDATE `bug_reports` SET `rn_state`='" + state + "' WHERE `id` IN ('" + ids.join("','") + "')");
+      if (saved.length) await set('new', saved);
+      for (const state of ['new', 'working', 'fixed']) {
+        const ids = open.filter((x) => j.status && j.status[x.id] === state && x.state !== state).map((x) => x.id);
+        if (ids.length) await set(state, ids);
+      }
+      if (reports.length < 20 || !saved.length) return;
+    }
+  } catch (e) { bugFailed.set(inst.id, Date.now()); logError('Raportet e gabimeve te Rogest Network', new Error(String((e && e.message) || e).slice(0, 160))); }
 }
 async function bugsOf(inst) {
   const { items, missing } = await readBugReports(inst), old = (readSettings(inst).bugs || {}).states || {};
@@ -2604,6 +2647,7 @@ async function bugsOf(inst) {
 async function bugsCheck(inst) {
   if (Date.now() - (bugChecked.get(inst.id) || 0) < 300000) return;
   bugChecked.set(inst.id, Date.now());
+  await bugsSync(inst);
   const { items, missing } = await readBugReports(inst);
   if (missing) return;
   const cur = readSettings(inst), bugs = cur.bugs && typeof cur.bugs === 'object' ? cur.bugs : {};

@@ -2269,8 +2269,12 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.5.0';
+const DASH_VERSION = '3.6.0';
 const DASH_NOTES = [
+  { version: '3.6.0', date: '2026-12-30', notes: [
+    'Raportet e gabimeve nisen menjëherë, brenda pak sekondash.',
+    'Licenca kontrollohet çdo 15 minuta (me programin 2.4.1).',
+  ] },
   { version: '3.5.0', date: '2026-12-30', notes: [
     'Licenca: çelësi vendoset këtu dhe vlen edhe për programin. Shihen lloji, data e skadimit dhe kontrolli i fundit.',
     'Përditësimet vijnë vetëm me licencë të vlefshme.',
@@ -2602,42 +2606,77 @@ function jsonRows(out) {
   for (const line of String(out || '').split(/\r?\n/)) { if (!line.trim()) continue; try { items.push(JSON.parse(line.replace(/\\\\/g, '\\'))); } catch { /* a damaged line is skipped */ } }
   return items;
 }
-// The reports go to RN Admin (v3.4.0): every 5 minutes, 1 hour after a failure, only when something waits or is still open. No key: each
+// The reports go to RN Admin (v3.4.0): within seconds after one is saved (v3.6.0, bugSignalTick), and every 5 minutes while something waits or is
+// still open (not "fixed"). A failed try leaves the report waiting for the next 5 minutes; after a 429 nothing is sent before Retry-After. No key: each
 // installation makes one random id for itself, kept in its database (row `bugs_install`), and says the company's name. Sent: company, store,
 // role, page, text, phone / browser, version, time. Never the person's name or id. A program from before 0059 has nothing to send.
 const BUGS_URL = process.env.HR_BUGS_URL || 'https://admin.rogestnetwork.com/?rn_bugs=sync';
 const BUG_ID = /^[0-9a-f]{24}$/;
-const bugFailed = new Map(); // inst.id -> time of the last failure
-async function bugsSync(inst) {
-  if (Date.now() - (bugFailed.get(inst.id) || 0) < 3600000) return;
-  const cfg = readEnv(path.join(inst.root, '.env'));
-  const ask = (sql) => mysqlQuery(cfg, sql, cfg.DB_NAME, true);
-  try {
-    for (let round = 0; round < 25; round++) { // 20 reports a round
-      let reports;
-      try {
-        reports = jsonRows(await ask("SELECT JSON_OBJECT('id',`id`,'role',`reporter_role`,'store',`location_name`,'page',`page`,'message',`message`,'device',`device`,'app_version',`app_version`,'created',DATE_FORMAT(`created`,'%Y-%m-%dT%H:%i:%sZ')) FROM `bug_reports` WHERE `rn_state`='wait' ORDER BY `created` LIMIT 20"));
-      } catch (e) { if (/unknown column|doesn't exist/i.test(String(e.message))) return; throw e; }
-      // A fixed one may be opened again: it is asked about for 30 days more.
-      const open = jsonRows(await ask("SELECT JSON_OBJECT('id',`id`,'state',`rn_state`) FROM `bug_reports` WHERE `rn_state` IN ('new','working') OR (`rn_state`='fixed' AND `created` > UTC_TIMESTAMP(3) - INTERVAL 30 DAY) ORDER BY `created` DESC LIMIT 200")).filter((x) => BUG_ID.test(x.id));
-      if (!reports.length && !open.length) return;
-      const install = (await ask("INSERT IGNORE INTO `hrsystem_developer_settings` (`setting_key`,`setting_value`) VALUES ('bugs_install','" + crypto.randomUUID() + "'); SELECT `setting_value` FROM `hrsystem_developer_settings` WHERE `setting_key`='bugs_install'")).trim();
-      const r = await fetch(BUGS_URL, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ company: inst.name, install, version: (installed(inst) || {}).name || '', reports, ask: open.map((x) => x.id) }),
-      });
-      const j = r.ok ? await r.json() : null;
-      if (!j || !j.ok) throw new Error('RN Admin: ' + r.status);
-      const saved = reports.map((x) => x.id).filter((id) => BUG_ID.test(id) && Array.isArray(j.saved) && j.saved.includes(id));
-      const set = (state, ids) => ask("UPDATE `bug_reports` SET `rn_state`='" + state + "' WHERE `id` IN ('" + ids.join("','") + "')");
-      if (saved.length) await set('new', saved);
-      for (const state of ['new', 'working', 'fixed']) {
-        const ids = open.filter((x) => j.status && j.status[x.id] === state && x.state !== state).map((x) => x.id);
-        if (ids.length) await set(state, ids);
-      }
-      if (reports.length < 20 || !saved.length) return;
+const BUGS_MS = Number(process.env.HR_BUGS_MS) || 300000;
+const bugRuns = new Map(); // inst.id -> { running, again, until (ms, after a 429), failed (the last try) }
+const bugRun = (inst) => { if (!bugRuns.has(inst.id)) bugRuns.set(inst.id, { running: null, again: false, until: 0, failed: false }); return bugRuns.get(inst.id); };
+// RN Admin's Retry-After: seconds or a date; 5 minutes when it says nothing that can be read.
+const retryAfter = (v) => { const t = String(v || '').trim(); if (/^\d{1,9}$/.test(t)) return Number(t) * 1000; const at = t ? Date.parse(t) : NaN; return Number.isNaN(at) ? 300000 : Math.max(0, at - Date.now()); };
+// One sender at a time for an installation; a report saved meanwhile is sent in one more round. Only fixed words go to the log: an error of the
+// database command would carry the SQL, and with it the installation id.
+function bugsSync(inst, saved = false) { // saved: called because a report was saved, so with nothing waiting there is nothing to ask
+  const s = bugRun(inst);
+  if (s.running) { s.again = true; return s.running; }
+  if (Date.now() < s.until) return Promise.resolve();
+  s.running = (async () => {
+    try {
+      let only = saved;
+      do { s.again = false; await bugsSend(inst, s, only); only = true; } while (s.again && Date.now() >= s.until);
+      s.failed = false;
+    } catch (e) {
+      if (!s.failed) logError('Raportet e gabimeve te Rogest Network', new Error(e && e.rn ? 'RN Admin: ' + e.rn : e && e.db ? 'databaza nuk përgjigjet' : 'nuk ka lidhje'));
+      s.failed = true; // one line until it works again
     }
-  } catch (e) { bugFailed.set(inst.id, Date.now()); logError('Raportet e gabimeve te Rogest Network', new Error(String((e && e.message) || e).slice(0, 160))); }
+  })().finally(() => { s.running = null; });
+  return s.running;
+}
+// The program writes <install folder>\bug-report.txt (a time, nothing else) when a report is saved. Looked at every 2 s; the sending waits
+// 2 s more, so reports made close together go in one request.
+const bugSignals = new Map(); // inst.id -> time of the file seen last
+function bugSignalTick() {
+  for (const inst of instances()) {
+    if (!inst.root) continue;
+    let at = 0;
+    try { at = fs.statSync(path.join(inst.root, 'bug-report.txt')).mtimeMs; } catch { /* no report yet, or an older program */ }
+    const before = bugSignals.get(inst.id);
+    bugSignals.set(inst.id, at);
+    if (before !== undefined && at && at !== before) setTimeout(() => { bugsSync(inst, true); }, 2000).unref();
+  }
+}
+setInterval(() => { try { bugSignalTick(); } catch { /* next time */ } }, 2000).unref();
+async function bugsSend(inst, s, onlyWaiting) {
+  const cfg = readEnv(path.join(inst.root, '.env'));
+  const ask = async (sql) => { try { return await mysqlQuery(cfg, sql, cfg.DB_NAME, true); } catch (e) { throw Object.assign(new Error('db'), { db: true, old: /unknown column|doesn't exist/i.test(String(e.message)) }); } };
+  for (let round = 0; round < 25; round++) { // 20 reports a round
+    let reports;
+    try {
+      reports = jsonRows(await ask("SELECT JSON_OBJECT('id',`id`,'role',`reporter_role`,'store',`location_name`,'page',`page`,'message',`message`,'device',`device`,'app_version',`app_version`,'created',DATE_FORMAT(`created`,'%Y-%m-%dT%H:%i:%sZ')) FROM `bug_reports` WHERE `rn_state`='wait' ORDER BY `created` LIMIT 20"));
+    } catch (e) { if (e.old) return; throw e; } // a program from before 0059
+    // A fixed one may be opened again: it is asked about with the others for 30 days more, but alone it is no reason to ask.
+    const open = jsonRows(await ask("SELECT JSON_OBJECT('id',`id`,'state',`rn_state`) FROM `bug_reports` WHERE `rn_state` IN ('new','working') OR (`rn_state`='fixed' AND `created` > UTC_TIMESTAMP(3) - INTERVAL 30 DAY) ORDER BY `created` DESC LIMIT 200")).filter((x) => BUG_ID.test(x.id));
+    if (!reports.length && (onlyWaiting || !open.some((x) => x.state !== 'fixed'))) return;
+    const install = (await ask("INSERT IGNORE INTO `hrsystem_developer_settings` (`setting_key`,`setting_value`) VALUES ('bugs_install','" + crypto.randomUUID() + "'); SELECT `setting_value` FROM `hrsystem_developer_settings` WHERE `setting_key`='bugs_install'")).trim();
+    const r = await fetch(BUGS_URL, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ company: inst.name, install, version: (installed(inst) || {}).name || '', reports, ask: open.map((x) => x.id) }),
+    });
+    if (r.status === 429) s.until = Date.now() + Math.max(1000, retryAfter(r.headers.get('retry-after')));
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    if (!j || !j.ok) throw Object.assign(new Error('refused'), { rn: r.status });
+    const saved = reports.map((x) => x.id).filter((id) => BUG_ID.test(id) && Array.isArray(j.saved) && j.saved.includes(id));
+    const set = (state, ids) => ask("UPDATE `bug_reports` SET `rn_state`='" + state + "' WHERE `id` IN ('" + ids.join("','") + "')");
+    if (saved.length) await set('new', saved);
+    for (const state of ['new', 'working', 'fixed']) {
+      const ids = open.filter((x) => j.status && j.status[x.id] === state && x.state !== state).map((x) => x.id);
+      if (ids.length) await set(state, ids);
+    }
+    if (reports.length < 20 || !saved.length) return;
+  }
 }
 async function bugsOf(inst) {
   const { items, missing } = await readBugReports(inst), old = (readSettings(inst).bugs || {}).states || {};
@@ -2645,7 +2684,7 @@ async function bugsOf(inst) {
 }
 // Every 5 minutes: ONE message for the reports that arrived since the last look (the first look only remembers the newest one).
 async function bugsCheck(inst) {
-  if (Date.now() - (bugChecked.get(inst.id) || 0) < 300000) return;
+  if (Date.now() - (bugChecked.get(inst.id) || 0) < BUGS_MS) return;
   bugChecked.set(inst.id, Date.now());
   await bugsSync(inst);
   const { items, missing } = await readBugReports(inst);
@@ -2865,7 +2904,7 @@ async function watchTick() {
     }
   }
 }
-setInterval(() => { watchTick().catch(() => {}); }, 30000).unref();
+setInterval(() => { watchTick().catch(() => {}); }, Number(process.env.HR_BUGS_TICK_MS) || 30000).unref();
 
 // ---- off-PC copy: every .sql of the backup folder is copied to a folder the owner chooses (external disk, network share, a cloud-synced folder)
 // Two modes (v2.10.0): 'folder' (the default, unchanged) and 'rn' = every complete .sql backup is gzipped and sent to the RN Admin panel
@@ -3568,7 +3607,8 @@ async function licenceAllows(inst) {
 async function needLicence(inst) { if (!(await licenceAllows(inst))) throw new Error(LICENCE_STOP); }
 // The installation this dashboard belongs to (on a development PC the first one of the list).
 const ownInstance = () => { const all = instances().filter((i) => i.root); return all.find((i) => i.root.toLowerCase() === path.dirname(HERE).toLowerCase()) || all[0] || null; };
-// Once a day (the program does the same; whoever is first writes the time), after a failure again in an hour.
+// The program asks every 15 minutes and writes the answer into the rows read here, so updates stop and go on with it. This is only the backup
+// for a program that is older or does not run: when nobody asked for a day, after a failure again in an hour.
 async function licenceDaily() {
   for (const inst of instances()) {
     if (!inst.root) continue;

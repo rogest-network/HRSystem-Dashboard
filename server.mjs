@@ -3425,7 +3425,7 @@ async function appCacheClear(inst) {
 const LICENCE_PUBLIC_KEY = '3vC+5GvQsLCu5dCy5q7V9fD7vwHnBPOVWXJkKiawZ/g=';
 const LICENCE_URL = 'https://admin.rogestnetwork.com/?rn_license=check';
 const LICENCE_STOP = 'Përditësimet janë ndalur: licenca ka skaduar. Kontaktoni Rogest Network.';
-const LIC_DAY = 86400000, LIC_WARN = 30, LIC_GRACE = 14, LIC_NO_KEY = 14; // the same days as the program (server/domain/licence.mjs)
+const LIC_DAY = 86400000, LIC_WARN = 30, LIC_GRACE = 7, LIC_NO_KEY = 14; // the same days as the program (server/domain/licence.mjs)
 const licDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 const licToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date());
 const licKey = (v) => { const k = String(v || '').trim().toUpperCase(); return /^HRS(-[A-Z0-9]{4}){3}$/.test(k) ? k : ''; };
@@ -3453,7 +3453,7 @@ function licenceStateOf(lic, today, started) {
   if (left >= 0) return { state: left > LIC_WARN ? 'active' : 'warning', reason: '', daysLeft: left };
   return -left <= LIC_GRACE ? { state: 'grace', reason: 'expired', daysLeft: LIC_GRACE + left } : { state: 'readonly', reason: 'expired', daysLeft: 0 };
 }
-// Updates: a licence for life, or a yearly one BEFORE its expiry day (the 14 days of the program do not count here).
+// Updates: a licence for life, or a yearly one BEFORE its expiry day (the 7 days of the program do not count here).
 const licenceUpdates = (lic, today) => !!lic && lic.status === 'active' && (lic.plan === 'life' || lic.exp > today);
 
 async function licenceSql(inst, sql) {

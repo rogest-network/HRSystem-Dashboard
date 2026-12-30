@@ -90,7 +90,7 @@ test('a licence for life: saved for the program, updates go on, the key is maske
   await update(true);
   assert.notEqual((await post('dashboard-update?id=t')).body.error, STOP); // past the licence: "not installed" on a copy
 });
-test('yearly: updates until the day before the expiry day; blocked from that day on, also in the 14 days of the program', async () => {
+test('yearly: updates until the day before the expiry day; blocked from that day on, also in the 7 days of the program', async () => {
   answer = { ...answer, code: 500 };
   await store({ plan: 'year', exp: day(60) }); await update(true);
   await store({ plan: 'year', exp: day(1) }); await update(true);

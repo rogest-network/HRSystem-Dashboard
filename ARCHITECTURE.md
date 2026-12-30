@@ -2,7 +2,7 @@
 
 Audience: a future Claude session. Read this whole file before touching anything in `manager/`.
 `README.md` (same folder) is the user-facing feature list in Albanian. This file is the engineering truth.
-Describes v3.1.1. If you change behaviour, update this file in the same change.
+Describes v3.2.0. If you change behaviour, update this file in the same change.
 
 ---------------------------------------------------------------------------
 
@@ -93,10 +93,12 @@ POST (all need the key; `?id=<instance>` selects the instance, 404 if unknown):
 
 ---------------------------------------------------------------------------
 
-## 5a. The Panel look (v3.1.0, the default)
+## 5a. The Panel look (v3.1.0; the only look since v3.2.0)
 
-- `data-look="panel"`; stored `look` = `panel` | `glass` | `premium` | `classic` (`lookNow()`; an old stored `minimal` or an unknown value opens Panel, which took the place of Minimale, so the `skin-min` rules are no longer used). `isPanel()` next to `isGlass()`.
-- **Two style sheets, one on at a time:** Panel has its own complete `<style id="css-panel">`; the older looks keep theirs (`<style class="css-old">`, two blocks). The small script right after them and `applyPrefs()` set `.disabled`, so a rule of one never reaches the other. The web font link of the older looks is added only when one of them is chosen: Panel makes no external request.
+- `data-look="panel"` is fixed; a stored choice of an older look is ignored. Settings offer only the theme: system, light, dark. The style sheets of Minimale, Glass, Premium and Klasike were removed in v3.2.0; `isPanel()` is always true and `isGlass()` always false, so the markup branches of those looks (described in older notes below) no longer run and can be removed later.
+- **One style sheet:** `<style id="css-panel">` holds every rule. **Dark = real black** (v3.2.0): frame, menu and page `#000`, cards `#0D0D0D`, lines `#262626`, neutral greys, white main button; colour only for state (green, amber, red) and the logo. Never add a blue-tinted dark colour.
+- **Full width (v3.2.0):** `.page` has no maximum width; the content fills everything beside the menu.
+- **Regjistrat in the menu (v3.2.0):** the item opens in place (`.nsub`, `aria-expanded`) with Log-u, Gabimet, Gabimet e raportuara, Roadmap; a click on the open item folds it (`state.recFold`). A collapsed menu shows only the icon; the tabs on the page stay.
 - **Shell:** `panelShell()` builds `header.ptop#ptop` (menu button on a phone, logo, LIVE badge, `bellButton()` shared with Glass, gear) and the side (`.psearch`, `PANEL_NAV`, version + refresh, `.sidetoggle`). An open bell is never rebuilt. The frame is `body::after`; the window itself scrolls. The phone drawer is the one of Glass (`applyDrawer()`). There is no installation switch in this menu (Ctrl+K has it).
 - **Regjistrat** is one menu item: `recPanel()` draws the tabs over the same pages `log`, `errors`, `bugs` (Roadmap = `bugs` with `state.bugTab = 'roadmap'`); Historiku is its own item. The log's search and level buttons (`logMatch()`) also hold for the live log.
 - **Pages:** the `*Panel` functions of `view()` (`homePanel`, `envPanel`, `backupPanel`, `logPanel`, `bugPanel`, `historyPanel`, `helpPanel`). They only arrange: every button, call and dialog comes from the shared helpers (`backupActs()`, `updBtn`, `offsiteCard()`, `notifyCard()`, ...). Veprime and Vendndodhja use the shared markup, styled by css-panel.

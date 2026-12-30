@@ -2045,7 +2045,7 @@ async function dashboardState(force) {
 let dashUpdating = false;
 async function updateDashboard() {
   const own = ownInstance();
-  if (own) await needLicence(own); // no valid licence: no update of the dashboard either (3.3.0)
+  if (own) await needLicence(own); // no valid licence: no update of the dashboard either (3.5.0)
   if (!INSTALLED_EARLY()) throw new Error('Ky dashboard nuk është i instaluar (po punon nga folderi i zhvillimit): përditësohet vetëm ai i instaluar.');
   if (dashUpdating) throw new Error('Përditësimi po vazhdon, prit pak.');
   dashUpdating = true;
@@ -2226,7 +2226,7 @@ async function autoBackupTick() {
     if ((running && running.state === 'running') || backupBusy.has(inst.id)) continue; // busy: tried again the next minute
     const record = { date: today, hour: auto.hour, at: new Date().toISOString() };
     const kind = auto.updateToo ? updateKindPinned(inst, installed(inst), await latestCached(inst).catch(() => null)) : null;
-    // 3.3.0: without a valid licence nothing is updated; the backup of the night is still made (below)
+    // 3.5.0: without a valid licence nothing is updated; the backup of the night is still made (below)
     if (kind && (await licenceAllows(inst))) {
       // the update makes the backup (its first step): one backup, then the new version
       saveAutoResult(inst, record, 'update_started');
@@ -3451,7 +3451,7 @@ async function appCacheClear(inst) {
   return { ok: true, at };
 }
 
-// ======================= The licence (3.3.0) =======================
+// ======================= The licence (3.5.0) =======================
 // RN Admin signs a token for this installation (plan 'year' with an expiry date, or 'life'). The key and the token are rows of the program's own table
 // hrsystem_developer_settings (licence_*), the same ones the program reads and writes, so both use one key; the dashboard works them out itself, so it
 // also serves a program that is older than the licence. Without a valid licence nothing is updated (program or dashboard); nothing is ever removed or

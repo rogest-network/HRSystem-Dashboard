@@ -2274,6 +2274,7 @@ const DASH_NOTES = [
   { version: '3.3.0', date: '2026-12-30', notes: [
     'Licenca: çelësi vendoset këtu dhe vlen edhe për programin. Shihen lloji, data e skadimit dhe kontrolli i fundit.',
     'Përditësimet vijnë vetëm me licencë të vlefshme.',
+    'Gabimet e raportuara i merr Rogest Network. Këtu shihen data, faqja dhe statusi: I ri, Në punë ose I rregulluar.',
   ] },
   { version: '3.2.0', date: '2026-12-30', notes: [
     'Faqja përdor krejt gjerësinë e ekranit.',
@@ -2574,46 +2575,34 @@ async function updateAvailableCheck(inst) {
   notify(inst, 'Ka version të ri', 'Versioni ' + l.version + ' është gati (instaluar: ' + ((i && i.name) || '?') + ').' + (a.updateToo ? ' Do të instalohet vetë në orën ' + String(a.hour).padStart(2, '0') + ':00.' : ' Përditësoje nga dashboard-i.') + (text ? NOTE_NL + NOTE_NL + 'Çfarë ka të re:' + NOTE_NL + text : ''), 'info');
   addHistory(inst, { title: 'Ka version të ri', ok: true, detail: l.version });
 }
-// ---- bug reports ("Raporto një gabim" in the program, migration 0015). The dashboard only READS the table (mysql command line, one JSON object per row,
-// local database only); the owner's own decisions (in progress / solved / roadmap) are kept in dashboard-settings.json under `bugs.states`, never written
-// to the application's database. No entry for a report = "reported". New reports are announced on the phone once (`bugs.notifiedAt`).
-const BUG_STATES = ['progress', 'solved', 'roadmap'];
-const bugNew = new Map(); // inst.id -> how many reports are still "reported" (for the menu badge)
+// ---- bug reports ("Raporto një gabim" in the program, table bug_reports). The program sends them to Rogest Network, which sets their state
+// (column rn_state, migration 0059). The dashboard only READS the table (mysql command line, one JSON object per row, local database only) and
+// shows date, page and state: never the text or the person. New reports are announced on the phone once (`bugs.notifiedAt`), without the text.
+// Reports from before 0059 were never sent; the choice made here for them (`bugs.states`, until 3.2.0) is still shown.
 const bugChecked = new Map(); // inst.id -> time of the last look at the table
+const OLD_BUG_STATES = { progress: 'working', roadmap: 'working', solved: 'fixed' };
 async function readBugReports(inst) {
   const cfg = readEnv(path.join(inst.root, '.env'));
-  const sql = "SELECT JSON_OBJECT('id',`id`,'reporter',`reporter_name`,'role',`reporter_role`,'store',`location_name`,'page',`page`,'message',`message`,'device',`device`,'version',`app_version`,'created',DATE_FORMAT(`created`,'%Y-%m-%dT%H:%i:%s.%fZ')) FROM `bug_reports` ORDER BY `created` DESC LIMIT 500";
+  const sql = (state) => "SELECT JSON_OBJECT('id',`id`,'page',`page`,'state'," + state + ",'created',DATE_FORMAT(`created`,'%Y-%m-%dT%H:%i:%s.%fZ')) FROM `bug_reports` ORDER BY `created` DESC LIMIT 500";
   let out;
-  try { out = await mysqlQuery(cfg, sql, cfg.DB_NAME, true); } catch (e) { if (/doesn't exist/i.test(String(e.message))) return { items: [], missing: true }; throw e; }
+  try {
+    out = await mysqlQuery(cfg, sql('`rn_state`'), cfg.DB_NAME, true)
+      .catch((e) => { if (/unknown column/i.test(String(e.message))) return mysqlQuery(cfg, sql('NULL'), cfg.DB_NAME, true); throw e; }); // a program from before 0059
+  } catch (e) { if (/doesn't exist/i.test(String(e.message))) return { items: [], missing: true }; throw e; }
   const items = [];
   // Batch mode doubles every backslash of the JSON text; two backslashes become one again.
   for (const line of String(out || '').split(/\r?\n/)) { if (!line.trim()) continue; try { items.push(JSON.parse(line.replace(/\\\\/g, '\\'))); } catch { /* a damaged line is skipped */ } }
   return { items, missing: false };
 }
-function bugStatesOf(inst) { const b = readSettings(inst).bugs; return b && b.states && typeof b.states === 'object' ? b.states : {}; }
 async function bugsOf(inst) {
-  const { items, missing } = await readBugReports(inst), states = bugStatesOf(inst);
-  const list = items.map((x) => ({ ...x, status: BUG_STATES.includes((states[x.id] || {}).status) ? states[x.id].status : 'new', changed: (states[x.id] || {}).at || null }));
-  const counts = { new: 0, progress: 0, solved: 0, roadmap: 0 };
-  for (const x of list) counts[x.status] += 1;
-  bugNew.set(inst.id, counts.new);
-  return { items: list, counts, missing };
+  const { items, missing } = await readBugReports(inst), old = (readSettings(inst).bugs || {}).states || {};
+  return { items: items.map((x) => ({ ...x, state: x.state || OLD_BUG_STATES[(old[x.id] || {}).status] || 'none' })), missing };
 }
-function setBugStatus(inst, report, status) {
-  if (!/^[0-9a-f]{24}$/.test(String(report))) throw new Error('Raporti nuk është i vlefshëm.');
-  if (status !== 'new' && !BUG_STATES.includes(status)) throw new Error('Gjendja nuk është e vlefshme.');
-  const cur = readSettings(inst), bugs = cur.bugs && typeof cur.bugs === 'object' ? cur.bugs : {};
-  const states = bugs.states && typeof bugs.states === 'object' ? bugs.states : {};
-  if (status === 'new') delete states[report]; else states[report] = { status, at: new Date().toISOString() };
-  if (Object.keys(states).length > 5000) throw new Error('Shumë raporte të shënuara.');
-  cur.bugs = { ...bugs, states };
-  settingsWrite(inst, cur);
-}
-// Every 5 minutes: refresh the badge and send ONE message for the reports that arrived since the last look (the first look only remembers the newest one).
+// Every 5 minutes: ONE message for the reports that arrived since the last look (the first look only remembers the newest one).
 async function bugsCheck(inst) {
   if (Date.now() - (bugChecked.get(inst.id) || 0) < 300000) return;
   bugChecked.set(inst.id, Date.now());
-  const { items, missing } = await bugsOf(inst);
+  const { items, missing } = await readBugReports(inst);
   if (missing) return;
   const cur = readSettings(inst), bugs = cur.bugs && typeof cur.bugs === 'object' ? cur.bugs : {};
   const newest = items.length ? items[0].created : null;
@@ -2621,9 +2610,9 @@ async function bugsCheck(inst) {
   const fresh = items.filter((x) => x.created > bugs.notifiedAt).reverse();
   if (!fresh.length) return;
   cur.bugs = { ...bugs, notifiedAt: newest }; settingsWrite(inst, cur);
-  const first = fresh[0];
-  notify(inst, 'Raport gabimi nga ' + (first.reporter || '?'), (first.store ? first.store + ': ' : '') + String(first.message || '').replace(/\s+/g, ' ').slice(0, 160) + (fresh.length > 1 ? NOTE_NL + '(+' + (fresh.length - 1) + ' raporte të tjera)' : ''), 'info');
-  addHistory(inst, { title: 'Raport i ri gabimi', ok: true, detail: (first.reporter || '?') + (fresh.length > 1 ? ' +' + (fresh.length - 1) : '') });
+  const what = String(fresh[0].page || '?').slice(0, 120) + (fresh.length > 1 ? ' +' + (fresh.length - 1) : '');
+  notify(inst, 'Raport gabimi', what, 'info');
+  addHistory(inst, { title: 'Raport i ri gabimi', ok: true, detail: what });
 }
 // ---- critical checks (owner, 2026-11-17: "if the server goes down ... send a notification immediately; everything critical immediately"), v2.6.0:
 // the application (and through its /api/health the database) is asked every 10 s; a failed answer is asked twice more, 3 s apart, and when all
@@ -3559,7 +3548,7 @@ async function status(inst) {
     licenceView(inst),
     fetch(inst.local + '/api/setup', { signal: AbortSignal.timeout(5000), cache: 'no-store' }).then((r) => r.json()).catch(() => null),
   ]);
-  return { id: inst.id, name: inst.name, licence, url: access_domain_or_local(access, inst), autoBackup: autoBackupOf(inst), autostart: inst.root ? await autostartState(inst).catch(() => []) : [], tokenSet, paths: pathsOf(inst, env), access, ownerMissing: !!(setupState && setupState.ready === true), canUninstall: !!uninstallerOf(inst), pinned: pinOf(inst), database: { name: env.DB_NAME || '', host: env.DB_HOST || '', port: env.DB_PORT || '' }, repo: inst.repo || null, channel: inst.channel || null, local: !!inst.root, note: inst.note || '', health: h, installed: i, latest: l, update, backups: withVersions(inst, listBackups(inst).slice(0, 8)).map((b) => ({ ...b, check: checkBackup(inst, b) })), system: sys, usage: usageOf(inst), history: (readSettings(inst).history || []).slice(-100).reverse(), notify: notifyOf(inst), bugsNew: bugNew.get(inst.id) || 0, offsite: offsiteOf(inst), phpmyadmin: inst.root ? pmaStatus(inst) : null, appCacheAt: inst.root ? appCacheAt(inst) : 0, job: jobs.get(inst.id) || null };
+  return { id: inst.id, name: inst.name, licence, url: access_domain_or_local(access, inst), autoBackup: autoBackupOf(inst), autostart: inst.root ? await autostartState(inst).catch(() => []) : [], tokenSet, paths: pathsOf(inst, env), access, ownerMissing: !!(setupState && setupState.ready === true), canUninstall: !!uninstallerOf(inst), pinned: pinOf(inst), database: { name: env.DB_NAME || '', host: env.DB_HOST || '', port: env.DB_PORT || '' }, repo: inst.repo || null, channel: inst.channel || null, local: !!inst.root, note: inst.note || '', health: h, installed: i, latest: l, update, backups: withVersions(inst, listBackups(inst).slice(0, 8)).map((b) => ({ ...b, check: checkBackup(inst, b) })), system: sys, usage: usageOf(inst), history: (readSettings(inst).history || []).slice(-100).reverse(), notify: notifyOf(inst), offsite: offsiteOf(inst), phpmyadmin: inst.root ? pmaStatus(inst) : null, appCacheAt: inst.root ? appCacheAt(inst) : 0, job: jobs.get(inst.id) || null };
 }
 
 // ---- Start with Windows (owner, 2026-10-22): the owner can stop or enable the automatic start of each part, or all at once ----
@@ -3834,7 +3823,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/bugs') {
       const inst = find(url.searchParams.get('id'));
       if (!inst || !inst.root) return send(res, 404, { error: 'Instalimi nuk u gjet.' });
-      try { needLocal(inst); return send(res, 200, await bugsOf(inst)); } catch (e) { logError('Raportet e gabimeve', e); return send(res, 200, { items: [], counts: { new: 0, progress: 0, solved: 0, roadmap: 0 }, error: 'Raportet nuk u lexuan: ' + String(e.message).slice(0, 160) }); }
+      try { needLocal(inst); return send(res, 200, await bugsOf(inst)); } catch (e) { logError('Raportet e gabimeve', e); return send(res, 200, { items: [], error: 'Raportet nuk u lexuan: ' + String(e.message).slice(0, 160) }); }
     }
     if (req.method === 'GET' && url.pathname === '/api/tools') {
       if (!find(url.searchParams.get('id'))) return send(res, 404, { error: 'Instalimi nuk u gjet.' });
@@ -3894,14 +3883,6 @@ const server = http.createServer(async (req, res) => {
         let body = ''; for await (const c of req) { body += c; if (body.length > 2000) break; }
         let j = {}; try { j = JSON.parse(body); } catch { /* none */ }
         return send(res, 200, setNotify(inst, j.on, j.target, j.daily, j.hour, j.events));
-      }
-      if (url.pathname === '/api/bug-status') {
-        needLocal(inst);
-        let body = ''; for await (const c of req) { body += c; if (body.length > 2000) break; }
-        let j = {}; try { j = JSON.parse(body); } catch { /* none */ }
-        setBugStatus(inst, j.report, j.status);
-        const counts = (await bugsOf(inst)).counts;
-        return send(res, 200, { ok: true, counts });
       }
       if (url.pathname === '/api/notify-test') {
         needLocal(inst);

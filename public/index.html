@@ -421,6 +421,7 @@ const TR_LIST = [
   ["ditë deri te skadimi.", "days until it expires.", "dana do isteka."],
   ["Të lejuara", "Allowed", "Dozvoljena"],
   ["Të ndalura", "Stopped", "Zaustavljena"],
+  ["Cilësimet hapen vetëm nga ingranazhi lart, nuk janë më në menu.", "Settings open only from the gear at the top; they are no longer in the menu.", "Podešavanja se otvaraju samo preko zupčanika gore, više nisu u meniju."],
   ["Logoja e re e HRSystem.", "The new HRSystem logo.", "Novi logo HRSystem-a."],
   ["Regjistrat janë gjithmonë të hapura në menu dhe secila është faqe më vete.", "The records are always open in the menu and each one is a page of its own.", "Zapisi su uvek otvoreni u meniju i svaki je posebna stranica."],
   ["Kërkimi është lart, në mes.", "The search is at the top, in the middle.", "Pretraga je gore, u sredini."],
@@ -3002,7 +3003,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.dr
 // ---------------------------------------------------------------- 3.1.0 Panel look (the default)
 // A navy bar over the whole width (logo, LIVE, bell, gear) and a white menu with the search on top. On a phone the menu is the same drawer as in
 // Glass (applyDrawer). The pages of this look are the *Panel functions of view(); everything else (buttons, calls, dialogs) is shared.
-const PANEL_NAV = [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'list'], ['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder'], ['records', 'Regjistrat', 'term'], ['history', 'Historiku', 'clock'], ['licence', 'Licenca', 'key'], null, ['help', '', 'help'], ['settings', '', 'gear']];
+const PANEL_NAV = [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'list'], ['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder'], ['records', 'Regjistrat', 'term'], ['history', 'Historiku', 'clock'], ['licence', 'Licenca', 'key'], null, ['help', '', 'help']]; // the settings open from the gear in the top bar
 const isRecTab = (key) => key !== 'history' && isRecord(key); // Regjistrat holds the log, the errors and the reports; Historiku is its own page here
 function panelShell(side, s, j, { refresh, tog }) {
   const rc = recordCounts(s), red = rc.errors;

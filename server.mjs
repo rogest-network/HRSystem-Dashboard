@@ -2269,8 +2269,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.7.1';
+const DASH_VERSION = '3.7.2';
 const DASH_NOTES = [
+  { version: '3.7.2', date: '2026-12-30', notes: [
+    'Cilësimet hapen vetëm nga ingranazhi lart, nuk janë më në menu.',
+  ] },
   { version: '3.7.1', date: '2026-12-30', notes: [
     'Logoja e re e HRSystem.',
   ] },

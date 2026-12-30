@@ -2269,11 +2269,13 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.3.0';
+const DASH_VERSION = '3.4.0';
 const DASH_NOTES = [
-  { version: '3.3.0', date: '2026-12-30', notes: [
+  { version: '3.4.0', date: '2026-12-30', notes: [
     'Licenca: çelësi vendoset këtu dhe vlen edhe për programin. Shihen lloji, data e skadimit dhe kontrolli i fundit.',
     'Përditësimet vijnë vetëm me licencë të vlefshme.',
+  ] },
+  { version: '3.3.0', date: '2026-12-30', notes: [
     'Gabimet e raportuara i merr Rogest Network. Këtu shihen data, faqja dhe statusi: I ri, Në punë ose I rregulluar.',
   ] },
   { version: '3.2.0', date: '2026-12-30', notes: [

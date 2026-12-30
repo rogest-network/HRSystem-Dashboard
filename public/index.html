@@ -53,7 +53,7 @@
   .ptop { position:sticky; top:0; z-index:40; height:var(--top); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,460px) minmax(0,1fr); align-items:center; gap:16px; padding:0 16px; background:var(--frame); color:#fff; } .ptop-l { display:flex; align-items:center; gap:12px; min-width:0; }
   .ptop :focus-visible { outline-color:#fff; }
   .ptop-b { display:flex; align-items:center; gap:10px; min-width:0; font-size:15px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
-  .ptop-b img { width:30px; height:30px; flex:none; } .ptop .live, .ptop .gico { flex:none; }
+  .ptop-b img { width:38px; height:38px; } .ptop-b .mark { flex:none; } .ptop .live, .ptop .gico { flex:none; }
   .ptop-r { justify-self:end; display:flex; align-items:center; gap:4px; }
   .live { display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 9px; border-radius:99px; border:1px solid rgba(255,255,255,.24); background:rgba(255,255,255,.08); color:#fff; font-size:11px; letter-spacing:.05em; }
   .live i { width:7px; height:7px; border-radius:50%; background:#32D583; } .live.off i { background:#F97066; }
@@ -257,7 +257,7 @@
   .jobt-i, .toast .ti { display:grid; place-items:center; flex:none; width:24px; height:24px; border:1px solid var(--okb); border-radius:50%; background:var(--okbg); color:var(--ok); font-size:13px; font-weight:700; line-height:1; } .jobt.bad .jobt-i, .toast.err .ti { border-color:var(--badb); background:var(--badbg); color:var(--bad); } .jobt-i.spin { border:2px solid var(--accent); border-right-color:transparent; background:none; animation:spin .8s linear infinite; }
   .jobt-t { flex:1; min-width:0; display:grid; gap:3px; } .jobt-t b { overflow-wrap:break-word; } .jobt-t small { color:var(--muted); font-size:12.5px; } .jobt-link { justify-self:start; min-height:28px; padding:0; border:0; background:none; color:var(--link); font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .jobt.run { align-items:center; } .jobt .progress { margin-top:5px; } .jobt-x { display:grid; place-items:center; flex:none; width:32px; height:32px; margin:-5px -6px 0 0; padding:0; border:0; border-radius:8px; background:none; color:var(--muted); cursor:pointer; } .jobt-x svg { width:16px; height:16px; }
   .toast { position:fixed; z-index:90; right:24px; bottom:24px; max-width:min(440px, calc(100vw - 24px)); opacity:0; transform:translateY(10px); pointer-events:none; cursor:pointer; overflow-wrap:anywhere; transition:opacity .15s, transform .15s; } .toast.show { opacity:1; transform:none; pointer-events:auto; transition:opacity .22s var(--ease), transform .22s var(--ease); } .toast.err { border-color:var(--badb); } .toast > span:last-child { padding-top:1px; } body:has(#jobdock .jobt) .toast { bottom:140px; }
-  .boot { position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:#1B2B4B; color:#fff; } :root[data-theme='dark'] .boot { background:#000; } :root[data-theme='dark'] :is(.boot-name span, .boot-text) { color:#B3B3B3; } :root[data-theme='dark'] .boot .btn { color:#0A0A0A; } .boot-in { display:grid; justify-items:center; gap:14px; width:min(280px,80vw); text-align:center; } .boot-logo img { width:64px; height:64px; } .boot-name b { display:block; font-size:20px; letter-spacing:-.015em; } .boot-name span { color:#B9C6E2; font-size:13px; } .boot-bar { width:100%; height:4px; margin-top:6px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; } .boot-bar i { display:block; width:0; height:100%; border-radius:99px; background:#fff; transition:width .25s ease-out; } .boot-text { min-height:20px; color:#D7DFEF; font-size:13px; } .boot.fail .boot-text { color:#FECDCA; } .boot .btn { background:#fff; border-color:#fff; color:#1B2B4B; } .boot.done { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .2s, visibility 0s .2s; }
+  .boot { position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:#1B2B4B; color:#fff; } :root[data-theme='dark'] .boot { background:#000; } :root[data-theme='dark'] :is(.boot-name span, .boot-text) { color:#B3B3B3; } :root[data-theme='dark'] .boot .btn { color:#0A0A0A; } .boot-in { display:grid; justify-items:center; gap:14px; width:min(280px,80vw); text-align:center; } .boot-logo { width:200px; height:148px; } .boot-name span { color:#B9C6E2; font-size:13px; } .boot-bar { width:100%; height:4px; margin-top:6px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; } .boot-bar i { display:block; width:0; height:100%; border-radius:99px; background:#fff; transition:width .25s ease-out; } .boot-text { min-height:20px; color:#D7DFEF; font-size:13px; } .boot.fail .boot-text { color:#FECDCA; } .boot .btn { background:#fff; border-color:#fff; color:#1B2B4B; } .boot.done { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .2s, visibility 0s .2s; }
   .skip { position:fixed; left:-9999px; top:8px; z-index:110; padding:9px 14px; border-radius:9px; background:#fff; color:#1B2B4B; font-weight:600; } .skip:focus { left:12px; }
   /* ---- motion: short, only opacity and movement; switched off by "less motion" of the system or of Cilësimet */
   .nav { position:relative; } .nav button { position:relative; z-index:1; } .nglide { position:absolute; z-index:0; border-radius:9px; background:var(--cur); transform-origin:0 0; pointer-events:none; } .nav.gliding button.on { background:none !important; }
@@ -312,7 +312,7 @@
 </style>
 </head>
 <body>
-<div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><span class="boot-logo" id="bootlogo" aria-hidden="true"><img class="mk-l" src="/brand/mark.svg" alt="" width="56" height="56"><img class="mk-d" src="/brand/mark-dark.svg" alt="" width="56" height="56"></span><div class="boot-name"><b>HRSystem</b><span>Dashboard</span></div><div class="boot-bar" aria-hidden="true"><i class="real"></i></div><div class="boot-text" id="boottext"></div></div></div>
+<div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><img class="boot-logo" id="bootlogo" src="/brand/logo.svg" alt="HRSystem" width="200" height="148"><div class="boot-name"><span>Dashboard</span></div><div class="boot-bar" aria-hidden="true"><i class="real"></i></div><div class="boot-text" id="boottext"></div></div></div>
 <a class="skip" href="#page" id="skip">Kalo te përmbajtja</a>
 <div class="app">
   <aside class="side" id="side" aria-label="Menu"></aside>
@@ -421,6 +421,7 @@ const TR_LIST = [
   ["ditë deri te skadimi.", "days until it expires.", "dana do isteka."],
   ["Të lejuara", "Allowed", "Dozvoljena"],
   ["Të ndalura", "Stopped", "Zaustavljena"],
+  ["Logoja e re e HRSystem.", "The new HRSystem logo.", "Novi logo HRSystem-a."],
   ["Regjistrat janë gjithmonë të hapura në menu dhe secila është faqe më vete.", "The records are always open in the menu and each one is a page of its own.", "Zapisi su uvek otvoreni u meniju i svaki je posebna stranica."],
   ["Kërkimi është lart, në mes.", "The search is at the top, in the middle.", "Pretraga je gore, u sredini."],
   ["Faqja e licencës është më e qartë.", "The licence page is clearer.", "Stranica licence je jasnija."],
@@ -1132,8 +1133,8 @@ function el(tag, props = {}, ...kids) {
 const pill = (cls, text) => el('span', { class: 'pill ' + cls }, text);
 const speedClass = (ms) => ms < 400 ? 'ok' : ms < 1200 ? 'warn' : 'bad';
 
-// The HRSystem mark, 2.7.0 logo (owner, 2026-12-05): two SVG files in /brand/ (the same pictures as the loading screen's); the dark-theme copy has a
-// lighter square (#1E293B) so it stays visible on navy. CSS shows one of the two by the theme, so a theme switch needs no new render.
+// The HRSystem mark (3.7.1): two SVG files in /brand/, a navy square for the light theme and a black one for the dark. CSS shows one of the two by
+// the theme, so a theme switch needs no new render.
 const brandMark = () => el('span', { class: 'logo mark', 'aria-hidden': 'true' },
   el('img', { class: 'mk-l', src: '/brand/mark.svg', alt: '', width: '36', height: '36' }),
   el('img', { class: 'mk-d', src: '/brand/mark-dark.svg', alt: '', width: '36', height: '36' }));
@@ -3032,7 +3033,7 @@ function panelShell(side, s, j, { refresh, tog }) {
   const search = el('button', { type: 'button', class: 'psearch', title: t('Kërko') + ' (Ctrl K)', 'aria-label': t('Kërko...') + ' (Ctrl K)' }, icon('search'), el('span', {}, 'Kërko...'), el('kbd', { 'aria-hidden': 'true' }, 'Ctrl K'));
   search.onclick = openPalette;
   const bar = el('header', { class: 'ptop', id: 'ptop' }, el('div', { class: 'ptop-l' }, menuBtn,
-    el('div', { class: 'ptop-b' }, el('img', { src: '/brand/mark.svg', alt: '', width: '30', height: '30' }), el('span', {}, 'HRSystem', el('span', {}, ' Dashboard'))),
+    el('div', { class: 'ptop-b' }, brandMark(), el('span', {}, 'HRSystem', el('span', {}, ' Dashboard'))),
     el('span', { class: 'live' + (liveOn || paused() ? '' : ' off'), id: 'livebadge' }, el('i'), el('b', { id: 'livetext' }, paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE'))), search,
     el('div', { class: 'ptop-r' }, bellButton(s, j), gear));
   if (old) old.replaceWith(bar); else document.querySelector('.app').before(bar);

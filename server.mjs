@@ -3425,7 +3425,7 @@ async function appCacheClear(inst) {
 const LICENCE_PUBLIC_KEY = '3vC+5GvQsLCu5dCy5q7V9fD7vwHnBPOVWXJkKiawZ/g=';
 const LICENCE_URL = 'https://admin.rogestnetwork.com/?rn_license=check';
 const LICENCE_STOP = 'Përditësimet janë ndalur: licenca ka skaduar. Kontaktoni Rogest Network.';
-const LIC_DAY = 86400000, LIC_WARN = 30, LIC_GRACE = 14, LIC_NO_KEY = 30; // the same days as the program (server/domain/licence.mjs)
+const LIC_DAY = 86400000, LIC_WARN = 30, LIC_GRACE = 14, LIC_NO_KEY = 14; // the same days as the program (server/domain/licence.mjs)
 const licDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 const licToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date());
 const licKey = (v) => { const k = String(v || '').trim().toUpperCase(); return /^HRS(-[A-Z0-9]{4}){3}$/.test(k) ? k : ''; };

@@ -2044,6 +2044,8 @@ async function dashboardState(force) {
 }
 let dashUpdating = false;
 async function updateDashboard() {
+  const own = ownInstance();
+  if (own) await needLicence(own); // no valid licence: no update of the dashboard either (3.3.0)
   if (!INSTALLED_EARLY()) throw new Error('Ky dashboard nuk është i instaluar (po punon nga folderi i zhvillimit): përditësohet vetëm ai i instaluar.');
   if (dashUpdating) throw new Error('Përditësimi po vazhdon, prit pak.');
   dashUpdating = true;
@@ -2115,6 +2117,8 @@ async function autoUpdateDashboard() {
     const s = await dashboardState(true);
     if (!s) { dashCheckedHead = 'failed'; return; }
     if (!s.files) { dashCheckedHead = head; return; }
+    const own = ownInstance();
+    if (own && !(await licenceAllows(own))) { dashCheckedHead = 'failed'; return; } // no valid licence: looked at again every 5 minutes
     {
       const r = await updateDashboard();
       dashCheckedHead = head; // installed: this commit is done (a failed install throws and is tried again)
@@ -2222,7 +2226,8 @@ async function autoBackupTick() {
     if ((running && running.state === 'running') || backupBusy.has(inst.id)) continue; // busy: tried again the next minute
     const record = { date: today, hour: auto.hour, at: new Date().toISOString() };
     const kind = auto.updateToo ? updateKindPinned(inst, installed(inst), await latestCached(inst).catch(() => null)) : null;
-    if (kind) {
+    // 3.3.0: without a valid licence nothing is updated; the backup of the night is still made (below)
+    if (kind && (await licenceAllows(inst))) {
       // the update makes the backup (its first step): one backup, then the new version
       saveAutoResult(inst, record, 'update_started');
       try {
@@ -2264,8 +2269,12 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.2.0';
+const DASH_VERSION = '3.3.0';
 const DASH_NOTES = [
+  { version: '3.3.0', date: '2026-12-30', notes: [
+    'Licenca: çelësi vendoset këtu dhe vlen edhe për programin. Shihen lloji, data e skadimit dhe kontrolli i fundit.',
+    'Përditësimet vijnë vetëm me licencë të vlefshme.',
+  ] },
   { version: '3.2.0', date: '2026-12-30', notes: [
     'Faqja përdor krejt gjerësinë e ekranit.',
     'Një pamje e vetme, më e thjeshtë: pamjet Glass, Premium dhe Klasike u hoqën. Te Cilësimet mbeten Sistemi, Drita dhe Errët.',
@@ -3407,6 +3416,135 @@ async function appCacheClear(inst) {
   return { ok: true, at };
 }
 
+// ======================= The licence (3.3.0) =======================
+// RN Admin signs a token for this installation (plan 'year' with an expiry date, or 'life'). The key and the token are rows of the program's own table
+// hrsystem_developer_settings (licence_*), the same ones the program reads and writes, so both use one key; the dashboard works them out itself, so it
+// also serves a program that is older than the licence. Without a valid licence nothing is updated (program or dashboard); nothing is ever removed or
+// rolled back, and updates go on by themselves once the licence is valid again. The token is never logged and never sent to the page; the key is shown
+// masked. Both constants are fixed on purpose (the program has the same two in server/core/license-key.mjs): never read from the network or a setting.
+const LICENCE_PUBLIC_KEY = '3vC+5GvQsLCu5dCy5q7V9fD7vwHnBPOVWXJkKiawZ/g=';
+const LICENCE_URL = 'https://admin.rogestnetwork.com/?rn_license=check';
+const LICENCE_STOP = 'Përditësimet janë ndalur: licenca ka skaduar. Kontaktoni Rogest Network.';
+const LIC_DAY = 86400000, LIC_WARN = 30, LIC_GRACE = 14, LIC_NO_KEY = 30; // the same days as the program (server/domain/licence.mjs)
+const licDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+const licToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date());
+const licKey = (v) => { const k = String(v || '').trim().toUpperCase(); return /^HRS(-[A-Z0-9]{4}){3}$/.test(k) ? k : ''; };
+const licCache = new Map(); // inst.id -> { at, values }
+const licTried = new Map(); // inst.id -> time of the last question to RN Admin that failed
+// The signed content of a token, or null when the signature, the installation or a field is not right.
+function licenceToken(token, install) {
+  const p = String(token || '').split('.');
+  if (p.length !== 2 || !p[0] || !p[1] || !install) return null;
+  try {
+    const body = Buffer.from(p[0], 'base64url');
+    const key = crypto.createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(LICENCE_PUBLIC_KEY, 'base64').toString('base64url') }, format: 'jwk' });
+    if (!crypto.verify(null, body, key, Buffer.from(p[1], 'base64url'))) return null;
+    const d = JSON.parse(body.toString('utf8'));
+    if (!d || d.v !== 1 || d.install !== install || !['active', 'revoked'].includes(d.status)) return null;
+    return (d.plan === 'year' ? licDate(d.exp) : d.plan === 'life') ? d : null;
+  } catch { return null; }
+}
+function licenceStateOf(lic, today, started) {
+  const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / LIC_DAY);
+  if (!lic) { const left = licDate(started) ? LIC_NO_KEY - days(started, today) : null; return { state: left === null || left > 0 ? 'warning' : 'readonly', reason: 'missing', daysLeft: left === null ? null : Math.max(0, left) }; }
+  if (lic.status === 'revoked') return { state: 'readonly', reason: 'revoked', daysLeft: 0 };
+  if (lic.plan === 'life') return { state: 'active', reason: '', daysLeft: null };
+  const left = days(today, lic.exp);
+  if (left >= 0) return { state: left > LIC_WARN ? 'active' : 'warning', reason: '', daysLeft: left };
+  return -left <= LIC_GRACE ? { state: 'grace', reason: 'expired', daysLeft: LIC_GRACE + left } : { state: 'readonly', reason: 'expired', daysLeft: 0 };
+}
+// Updates: a licence for life, or a yearly one BEFORE its expiry day (the 14 days of the program do not count here).
+const licenceUpdates = (lic, today) => !!lic && lic.status === 'active' && (lic.plan === 'life' || lic.exp > today);
+
+async function licenceSql(inst, sql) {
+  // A failed command would carry the SQL (and with it the token) in its message: only this text goes on.
+  try { return await mysqlQuery(readEnv(path.join(inst.root, '.env')), sql, readEnv(path.join(inst.root, '.env')).DB_NAME, true); } catch { throw new Error('Databaza nuk përgjigjet, provoni prapë.'); }
+}
+async function licenceValues(inst, fresh) {
+  const c = licCache.get(inst.id);
+  if (!fresh && c && Date.now() - c.at < 60000) return c.values;
+  const out = await licenceSql(inst, "SELECT setting_key, setting_value FROM hrsystem_developer_settings WHERE setting_key LIKE 'licence\\_%'");
+  const values = Object.fromEntries(out.split(/\r?\n/).filter(Boolean).map((l) => { const i = l.indexOf('\t'); return [l.slice(8, i), l.slice(i + 1).trim()]; }));
+  licCache.set(inst.id, { at: Date.now(), values });
+  return values;
+}
+async function licenceSave(inst, values) {
+  const rows = Object.entries(values);
+  if (rows.some(([, v]) => !/^[A-Za-z0-9_.:-]*$/.test(v))) throw new Error('Vlerë e pavlefshme.'); // keys, tokens, ids and dates only: nothing to escape
+  await licenceSql(inst, 'INSERT INTO hrsystem_developer_settings (setting_key,setting_value) VALUES ' + rows.map(([k, v]) => `('licence_${k}','${v}')`).join(',') + ' ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
+  licCache.delete(inst.id);
+}
+// What the page may know.
+async function licenceView(inst, fresh) {
+  if (!inst.root) return null;
+  let v;
+  try { v = await licenceValues(inst, fresh); } catch { return { state: 'unknown', reason: '', updates: false, hasKey: null }; }
+  const lic = licenceToken(v.token, v.install), today = licToday();
+  return { ...licenceStateOf(lic, today, v.started), updates: licenceUpdates(lic, today), hasKey: !!v.key, key: v.key ? v.key.replace(/^HRS-\w{4}-\w{4}/, 'HRS-••••-••••') : '',
+    plan: lic ? lic.plan : null, exp: lic && lic.plan === 'year' ? lic.exp : null, company: lic ? lic.company || '' : '', checkedAt: v.checked_at || null, error: v.error || '' };
+}
+const licFail = (code, text) => Object.assign(new Error(text), { code });
+async function licenceAsk(inst, key, install) {
+  let r = null, j = null;
+  const env = readEnv(path.join(inst.root, '.env')), seen = Object.keys(readSettings(inst).domainsSeen || {}).sort()[0];
+  const host = String(seen || env.APP_ORIGIN || 'localhost').replace(/^https?:\/\//, '').slice(0, 190), i = installed(inst);
+  try {
+    r = await fetch(LICENCE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, install, host, version: (i && i.version) || '' }), signal: AbortSignal.timeout(10000) });
+    j = await r.json();
+  } catch { /* judged below */ }
+  if (r && r.status === 401) throw licFail('licence_key_unknown', 'Çelësi nuk ekziston.');
+  if (r && r.status === 409) throw licFail('licence_key_bound', 'Ky çelës përdoret në një server tjetër. Kontaktoni Rogest Network.');
+  if (r && r.status === 429) throw licFail('licence_rate', 'Shumë kërkesa. Provoni prapë pas pak.');
+  if (!r || !r.ok || !j || !j.ok) throw licFail('licence_offline', 'Nuk u lidh me serverin, provoni prapë.');
+  const lic = licenceToken(j.token, install);
+  if (!lic || lic.key !== key) throw licFail('licence_invalid', 'Përgjigjja e licencës nuk është e vlefshme.');
+  return { token: j.token, lic };
+}
+const licenceKeep = (inst, key, token) => licenceSave(inst, { key, token, checked_at: new Date().toISOString(), error: '' });
+// A key typed here: kept only when RN Admin answers with a licence that is valid today (as in the program).
+async function licenceEnter(inst, typed) {
+  const key = licKey(typed);
+  if (!key) throw new Error('Çelësi duhet të jetë si HRS-XXXX-XXXX-XXXX.');
+  let v = await licenceValues(inst, true);
+  if (!/^[0-9a-f-]{36}$/.test(v.install || '')) {
+    await licenceSql(inst, `INSERT IGNORE INTO hrsystem_developer_settings (setting_key,setting_value) VALUES ('licence_install','${crypto.randomUUID()}')`);
+    v = await licenceValues(inst, true);
+  }
+  const { token, lic } = await licenceAsk(inst, key, v.install);
+  if (lic.status === 'revoked') throw new Error('Kjo licencë është anuluar. Kontaktoni Rogest Network.');
+  if (lic.plan === 'year' && lic.exp < licToday()) throw new Error('Kjo licencë ka skaduar. Kontaktoni Rogest Network.');
+  await licenceKeep(inst, key, token);
+  return licenceView(inst, true);
+}
+// Asks again about the stored key. A failure is only noted: the old token, and with it the state, stays.
+async function licenceCheck(inst) {
+  const v = await licenceValues(inst, true);
+  if (!v.key) throw new Error('Nuk ka çelës të licencës.');
+  try { const { token } = await licenceAsk(inst, v.key, v.install); await licenceKeep(inst, v.key, token); licTried.delete(inst.id); }
+  catch (e) { licTried.set(inst.id, Date.now()); if (e.code) await licenceSave(inst, { error: e.code }).catch(() => {}); throw e; }
+  return licenceView(inst, true);
+}
+// May this installation take an update now? A stored key that no longer allows it is asked about once more first, so a renewal counts at once.
+async function licenceAllows(inst) {
+  let v = await licenceView(inst, true);
+  if (v && !v.updates && v.hasKey && Date.now() - (licTried.get(inst.id) || 0) > 300000) v = await licenceCheck(inst).catch(() => v);
+  return !!(v && v.updates);
+}
+async function needLicence(inst) { if (!(await licenceAllows(inst))) throw new Error(LICENCE_STOP); }
+// The installation this dashboard belongs to (on a development PC the first one of the list).
+const ownInstance = () => { const all = instances().filter((i) => i.root); return all.find((i) => i.root.toLowerCase() === path.dirname(HERE).toLowerCase()) || all[0] || null; };
+// Once a day (the program does the same; whoever is first writes the time), after a failure again in an hour.
+async function licenceDaily() {
+  for (const inst of instances()) {
+    if (!inst.root) continue;
+    const v = await licenceValues(inst, true).catch(() => null);
+    if (!v || !v.key || Date.now() - (Date.parse(v.checked_at) || 0) < LIC_DAY || Date.now() - (licTried.get(inst.id) || 0) < 3600000) continue;
+    await licenceCheck(inst).catch(() => {});
+  }
+}
+setTimeout(() => { licenceDaily().catch(() => {}); }, 20000).unref();
+setInterval(() => { licenceDaily().catch(() => {}); }, 15 * 60000).unref();
+
 async function status(inst) {
   const [h, l] = await Promise.all([health(inst), latestCached(inst)]);
   const i = installed(inst);
@@ -3416,11 +3554,12 @@ async function status(inst) {
   let env = {};
   try { env = readEnv(path.join(inst.root, '.env')); } catch { /* none */ }
   const tokenSet = !!(await token(inst).catch(() => ''));
-  const [access, setupState] = await Promise.all([
+  const [access, licence, setupState] = await Promise.all([
     accessOf(inst, env),
+    licenceView(inst),
     fetch(inst.local + '/api/setup', { signal: AbortSignal.timeout(5000), cache: 'no-store' }).then((r) => r.json()).catch(() => null),
   ]);
-  return { id: inst.id, name: inst.name, url: access_domain_or_local(access, inst), autoBackup: autoBackupOf(inst), autostart: inst.root ? await autostartState(inst).catch(() => []) : [], tokenSet, paths: pathsOf(inst, env), access, ownerMissing: !!(setupState && setupState.ready === true), canUninstall: !!uninstallerOf(inst), pinned: pinOf(inst), database: { name: env.DB_NAME || '', host: env.DB_HOST || '', port: env.DB_PORT || '' }, repo: inst.repo || null, channel: inst.channel || null, local: !!inst.root, note: inst.note || '', health: h, installed: i, latest: l, update, backups: withVersions(inst, listBackups(inst).slice(0, 8)).map((b) => ({ ...b, check: checkBackup(inst, b) })), system: sys, usage: usageOf(inst), history: (readSettings(inst).history || []).slice(-100).reverse(), notify: notifyOf(inst), bugsNew: bugNew.get(inst.id) || 0, offsite: offsiteOf(inst), phpmyadmin: inst.root ? pmaStatus(inst) : null, appCacheAt: inst.root ? appCacheAt(inst) : 0, job: jobs.get(inst.id) || null };
+  return { id: inst.id, name: inst.name, licence, url: access_domain_or_local(access, inst), autoBackup: autoBackupOf(inst), autostart: inst.root ? await autostartState(inst).catch(() => []) : [], tokenSet, paths: pathsOf(inst, env), access, ownerMissing: !!(setupState && setupState.ready === true), canUninstall: !!uninstallerOf(inst), pinned: pinOf(inst), database: { name: env.DB_NAME || '', host: env.DB_HOST || '', port: env.DB_PORT || '' }, repo: inst.repo || null, channel: inst.channel || null, local: !!inst.root, note: inst.note || '', health: h, installed: i, latest: l, update, backups: withVersions(inst, listBackups(inst).slice(0, 8)).map((b) => ({ ...b, check: checkBackup(inst, b) })), system: sys, usage: usageOf(inst), history: (readSettings(inst).history || []).slice(-100).reverse(), notify: notifyOf(inst), bugsNew: bugNew.get(inst.id) || 0, offsite: offsiteOf(inst), phpmyadmin: inst.root ? pmaStatus(inst) : null, appCacheAt: inst.root ? appCacheAt(inst) : 0, job: jobs.get(inst.id) || null };
 }
 
 // ---- Start with Windows (owner, 2026-10-22): the owner can stop or enable the automatic start of each part, or all at once ----
@@ -3821,12 +3960,18 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/versions') return send(res, 200, await versionsOf(inst));
       if (url.pathname === '/api/rollback') {
         const to = String(url.searchParams.get('to') || '');
-        if (url.searchParams.get('source') === 'repo') { if (!/^\d+\.\d+\.\d+$/.test(to)) return send(res, 400, { error: 'Version i pavlefshëm.' }); return send(res, 200, rollbackRepo(inst, to, url.searchParams.get('backup') || '')); }
+        if (url.searchParams.get('source') === 'repo') { if (!/^\d+\.\d+\.\d+$/.test(to)) return send(res, 400, { error: 'Version i pavlefshëm.' }); const now = installed(inst); if (!now || now.error || cmp(to, now.version) > 0) await needLicence(inst); return send(res, 200, rollbackRepo(inst, to, url.searchParams.get('backup') || '')); }
         return send(res, 200, rollbackLocal(inst, to, url.searchParams.get('backup') || ''));
       }
       if (url.pathname === '/api/app-cache-clear') return send(res, 200, await appCacheClear(inst));
       if (url.pathname === '/api/unpin') { needLocal(inst); savePin(inst, null); latestCache.delete(inst.id); return send(res, 200, { ok: true }); }
-      if (url.pathname === '/api/update') return send(res, 200, runUpdate(inst));
+      if (url.pathname === '/api/update') { needLocal(inst); await needLicence(inst); return send(res, 200, runUpdate(inst)); }
+      if (url.pathname === '/api/licence') { // { key } = save a new key, nothing = ask again about the stored one
+        needLocal(inst);
+        let body = ''; for await (const c of req) { body += c; if (body.length > 500) break; }
+        let j = {}; try { j = JSON.parse(body); } catch { /* none */ }
+        return send(res, 200, await (j.key !== undefined ? licenceEnter(inst, j.key) : licenceCheck(inst)));
+      }
       if (url.pathname === '/api/autostart') { needLocal(inst); return send(res, 200, { items: await setAutostart(inst, String(url.searchParams.get('item') || 'all'), url.searchParams.get('on') !== '0') }); }
       if (url.pathname === '/api/auto-backup') { needLocal(inst); const q = url.searchParams; return send(res, 200, setAutoBackup(inst, (q.get('backup') ?? q.get('on')) !== '0', q.has('hour') ? Number(q.get('hour')) : undefined, q.has('keep') ? Number(q.get('keep')) : undefined, q.has('update') ? q.get('update') !== '0' : undefined)); }
       if (url.pathname === '/api/dashboard-update') return send(res, 200, await updateDashboard());

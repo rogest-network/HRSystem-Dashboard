@@ -247,6 +247,7 @@
   kbd { padding:1px 6px; border:1px solid var(--line); border-radius:5px; background:var(--soft); color:var(--sec); font-size:11.5px; }
   .a11y-panel { width:min(520px,100%); max-height:calc(92vh / var(--z)); overflow:auto; padding:20px; } .a11y-panel h2 { margin-bottom:10px; } .a11y-panel .card { padding:0; border:0; box-shadow:none; } .a11y-panel .list li { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; padding:10px 0; border-top:1px solid var(--div); } .a11y-panel .list li:first-child { border-top:0; } .a11y-panel .list .p span { display:block; color:var(--muted); font-size:12.5px; }
   .dlg { width:min(460px,100%); max-height:calc(90vh / var(--z)); overflow:auto; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; padding:22px; } .dlg-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--accent-soft); color:var(--link); font-weight:700; } .dlg.danger .dlg-icon { background:var(--badbg); color:var(--bad); } .dlg-body { display:grid; gap:8px; padding-top:6px; min-width:0; } .dlg-body p { color:var(--sec); font-size:13.5px; overflow-wrap:anywhere; } .dlg-body p:first-child { color:var(--text); font-size:15px; font-weight:600; } .dlg-body input { width:100%; } .dlg-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .licform { display:grid; gap:6px; max-width:420px; } .licform label { color:var(--sec); font-size:13px; font-weight:500; } .licform input { width:100%; height:42px; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:16px; letter-spacing:.04em; } .licerr { min-height:20px; margin:0; color:var(--bad); font-size:13px; } .a11y-panel .licform { max-width:none; margin-top:14px; }
   .jobdock { position:fixed; z-index:75; right:24px; bottom:24px; display:grid; gap:8px; width:min(380px, calc(100vw - 24px)); pointer-events:none; } .jobdock > * { pointer-events:auto; }
   .jobt, .toast { display:flex; align-items:flex-start; gap:12px; padding:13px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); box-shadow:var(--pop); } .jobt { animation:rise .24s var(--ease) both; } .jobt.leaving { opacity:0; transform:translateY(8px); transition:opacity .15s, transform .15s; }
   .jobt-i, .toast .ti { display:grid; place-items:center; flex:none; width:24px; height:24px; border:1px solid var(--okb); border-radius:50%; background:var(--okbg); color:var(--ok); font-size:13px; font-weight:700; line-height:1; } .jobt.bad .jobt-i, .toast.err .ti { border-color:var(--badb); background:var(--badbg); color:var(--bad); } .jobt-i.spin { border:2px solid var(--accent); border-right-color:transparent; background:none; animation:spin .8s linear infinite; }
@@ -1016,6 +1017,22 @@ const TR_LIST = [
 TR_LIST.push(
   ["Pamje e re e dashboard-it: korniza blu e errët, faqja e çelët me karta të bardha, menyja me kërkim dhe një faqe Kryesore me gjithçka në një shikim.", "New look of the dashboard: a navy frame, a light page with white cards, a menu with search and a Home page with everything at a glance.", "Novi izgled dashboard-a: tamnoplavi okvir, svetla stranica sa belim karticama, meni sa pretragom i početna stranica sa svime na jednom mestu."],
   ["Regjistrat janë një faqe me skeda (Log-u, Gabimet, Gabimet e raportuara, Roadmap); Historiku ka filtra.", "Records are one page with tabs (Log, Errors, Reported errors, Roadmap); History has filters.", "Zapisi su jedna stranica sa karticama (Log, Greške, Prijavljene greške, Roadmap); Istorija ima filtere."],
+  ["Licenca", "Licence", "Licenca", true], ["Licenca mungon: vendose", "Licence missing: enter it", "Licenca nedostaje: unesi je"], ["Më vonë", "Later", "Kasnije", true], ["Ruaj dhe kontrollo", "Save and check", "Sačuvaj i proveri"], ["Kontrollo tani", "Check now", "Proveri sada", true],
+  ["Çelësi i licencës", "Licence key", "Ključ licence"], ["Vendos çelësin", "Enter the key", "Unesi ključ", true], ["Ndrysho çelësin", "Change the key", "Promeni ključ", true], ["Gjendja e licencës", "Licence status", "Stanje licence"],
+  ["Lloji", "Type", "Vrsta", true], ["Vjetore", "Yearly", "Godišnja", true], ["Pa afat", "No end date", "Bez roka", true], ["Data e skadimit", "Expiry date", "Datum isteka"], ["skadon më", "expires on", "ističe", true], ["Çelësi", "Key", "Ključ", true], ["Kontrolli i fundit", "Last check", "Poslednja provera"], ["Gabimi i fundit", "Last error", "Poslednja greška"],
+  ["Aktive", "Active", "Aktivna", true], ["Mungon", "Missing", "Nedostaje", true], ["E anuluar", "Cancelled", "Otkazana", true], ["Ka skaduar", "Expired", "Istekla", true], ["Skadon së shpejti", "Expires soon", "Uskoro ističe"], ["Nuk u lexua", "Could not be read", "Nije pročitano"],
+  ["Licenca u ruajt", "Licence saved", "Licenca je sačuvana"], ["Licenca u kontrollua.", "Licence checked.", "Licenca je proverena."],
+  ["Kompania", "Company", "Kompanija", true],
+  ["Vendos çelësin e licencës. Pa të, programi dhe dashboard-i nuk përditësohen.", "Enter the licence key. Without it the program and the dashboard are not updated.", "Unesi ključ licence. Bez njega se program i dashboard ne ažuriraju."],
+  ["Një çelës për programin dhe dashboard-in. Kontrollohet vetë një herë në ditë.", "One key for the program and the dashboard. Checked by itself once a day.", "Jedan ključ za program i dashboard. Proverava se sam jednom dnevno."],
+  ["Përditësimet janë ndalur: licenca ka skaduar. Kontaktoni Rogest Network.", "Updates are stopped: the licence has expired. Contact Rogest Network.", "Ažuriranja su zaustavljena: licenca je istekla. Kontaktirajte Rogest Network."],
+  ["Çelësi nuk ekziston.", "The key does not exist.", "Ključ ne postoji."], ["Ky çelës përdoret në një server tjetër. Kontaktoni Rogest Network.", "This key is used on another server. Contact Rogest Network.", "Ovaj ključ se koristi na drugom serveru. Kontaktirajte Rogest Network."],
+  ["Shumë kërkesa. Provoni prapë pas pak.", "Too many requests. Try again in a while.", "Previše zahteva. Pokušajte ponovo malo kasnije."], ["Nuk u lidh me serverin, provoni prapë.", "Could not reach the server, try again.", "Veza sa serverom nije uspela, pokušajte ponovo."],
+  ["Përgjigjja e licencës nuk është e vlefshme.", "The licence answer is not valid.", "Odgovor licence nije važeći."], ["Çelësi duhet të jetë si HRS-XXXX-XXXX-XXXX.", "The key must look like HRS-XXXX-XXXX-XXXX.", "Ključ mora biti kao HRS-XXXX-XXXX-XXXX."],
+  ["Kjo licencë është anuluar. Kontaktoni Rogest Network.", "This licence was cancelled. Contact Rogest Network.", "Ova licenca je otkazana. Kontaktirajte Rogest Network."], ["Kjo licencë ka skaduar. Kontaktoni Rogest Network.", "This licence has expired. Contact Rogest Network.", "Ova licenca je istekla. Kontaktirajte Rogest Network."],
+  ["Nuk ka çelës të licencës.", "There is no licence key.", "Nema ključa licence."], ["Databaza nuk përgjigjet, provoni prapë.", "The database does not answer, try again.", "Baza ne odgovara, pokušajte ponovo."],
+  ["Licenca: çelësi vendoset këtu dhe vlen edhe për programin. Shihen lloji, data e skadimit dhe kontrolli i fundit.", "Licence: the key is entered here and also counts for the program. The type, the expiry date and the last check are shown.", "Licenca: ključ se unosi ovde i važi i za program. Vide se vrsta, datum isteka i poslednja provera."],
+  ["Përditësimet vijnë vetëm me licencë të vlefshme.", "Updates come only with a valid licence.", "Ažuriranja stižu samo sa važećom licencom."],
   ["Faqja përdor krejt gjerësinë e ekranit.", "The page uses the full width of the screen.", "Stranica koristi celu širinu ekrana."],
   ["Një pamje e vetme, më e thjeshtë: pamjet Glass, Premium dhe Klasike u hoqën. Te Cilësimet mbeten Sistemi, Drita dhe Errët.", "One simpler look: the Glass, Premium and Classic looks were removed. System, Light and Dark stay in Settings.", "Jedan jednostavniji izgled: Glass, Premium i Klasični izgled su uklonjeni. U Podešavanjima ostaju Sistem, Svetla i Tamna."],
   ["Tema e errët është e zezë krejt, pa nuancë të kaltër.", "The dark theme is fully black, with no blue tint.", "Tamna tema je potpuno crna, bez plave nijanse."],
@@ -1265,6 +1282,7 @@ const HELP = {
       ['Regjistrat: Gabimet', ['Gabimet e vetë dashboard-it dhe regjistrat e aplikacionit. Katër skeda: Dashboard-i, Aplikacioni, Përditësimi dhe Dashboard (dalja); fusha Filtro kërkon brenda tyre.', 'Numri i kuq te Gabimet në menu është numri i gabimeve të 24 orëve të fundit.']],
       ['Regjistrat: Historiku dhe Log-u', ['Historiku: 200 veprimet e fundit (backup, përditësime, rikthime, ndalime, probleme, kopje jashtë PC-së).', 'Log-u: rezultati i veprimit të fundit. Shkarko diagnostikën jep një skedar .txt me gjendjen dhe fundin e log-eve (sekretet janë të fshehura), për t\'ia dërguar dikujt kur ka problem.']],
       ['Cilësimet (ingranazhi)', ['Gjuha e gjithë dashboard-it: Shqip, English ose Srpski. Tema: Sistemi, Drita ose Errët. Madhësia e shkrimit, kontrast i lartë, pa animacione, shkrim i lexueshëm, lidhje me nënvizim.', 'Fjalëkalimi i dashboard-it është opsional: vendose nëse kompjuteri përdoret nga disa persona. Harrove? Fshi skedarin manager\\dashboard.key.']],
+      ['Licenca', ['Çelësi (HRS-XXXX-XXXX-XXXX) vendoset një herë te Licenca dhe vlen për programin dhe dashboard-in. Faqja tregon llojin (Vjetore ose Pa afat), datën e skadimit dhe kontrollin e fundit; Kontrollo tani pyet menjëherë.', 'Kontrollohet vetë një herë në ditë. Dërgohen vetëm çelësi, numri i instalimit, adresa dhe versioni; asgjë për punonjësit.', 'Pa licencë të vlefshme (mungon, ka skaduar ose është anuluar) nuk përditësohet as programi as dashboard-i. Versioni i instaluar, të dhënat dhe backup-et mbeten; pas rinovimit përditësimet vazhdojnë vetë.']],
       ['Dashboard-i përditësohet vetë', ['Çdo minutë kontrollon repo-n e dashboard-it dhe merr ndryshimet; pas përditësimit faqja rifreskohet një herë. Kur dashboard-i rindizet, faqja e hapur rifreskohet vetë (nuk del "forbidden").']],
       ['Probleme të zakonshme', ['Dashboard-i nuk hapet: hap Dashboard.bat (kërkon Administrator).', 'Aplikacioni del Fikur: shtyp Start. Nëse kishte rënë vetë, shih Historikun.', 'Kalendari ose faqja nuk ngarkon në telefon: shih diagnostikën e rrjetit te aplikacioni.', 'Nuk të vijnë njoftimet: kontrollo që emri i temës është i njëjtë në telefon dhe në dashboard, pastaj Dërgo provë.', 'Gabimet e raportuara thotë që programi nuk e ka raportimin: programi i instaluar duhet të jetë 1.0.7 ose më i ri; përditësoje te Veprime.']],
     ],
@@ -1291,6 +1309,7 @@ const HELP = {
       ['Records: Errors', ['The dashboard\'s own errors and the application\'s logs. Four tabs: Dashboard, Application, Update and Dashboard (output); the Filter field searches inside them.', 'The red number on Errors in the menu is the number of errors in the last 24 hours.']],
       ['Records: History and Log', ['History: the last 200 actions (backups, updates, rollbacks, stops, problems, copies outside this PC).', 'Log: the result of the last action. Download diagnostics gives a .txt file with the state and the end of the logs (secrets hidden), to send to someone when there is a problem.']],
       ['Settings (the gear)', ['The language of the whole dashboard: Shqip, English or Srpski. Theme: System, Light or Dark. Text size, high contrast, no animations, readable font, underlined links.', 'The dashboard password is optional: set it if several people use the computer. Forgot it? Delete the file manager\\dashboard.key.']],
+      ['Licence', ['The key (HRS-XXXX-XXXX-XXXX) is entered once in Licence and counts for the program and the dashboard. The page shows the type (Yearly or No end date), the expiry date and the last check; Check now asks at once.', 'It is checked by itself once a day. Only the key, the installation number, the address and the version are sent; nothing about employees.', 'Without a valid licence (missing, expired or cancelled) neither the program nor the dashboard is updated. The installed version, the data and the backups stay; after a renewal the updates go on by themselves.']],
       ['The dashboard updates itself', ['Every minute it checks the dashboard repo and takes the changes; after an update the page reloads once. When the dashboard restarts, an open page reloads by itself (no "forbidden").']],
       ['Common problems', ['The dashboard does not open: run Dashboard.bat (needs Administrator).', 'The application shows Off: press Start. If it fell by itself, see the History.', 'The page does not load on the phone: see the network diagnostics in the application.', 'Notifications do not arrive: check that the topic name is the same on the phone and in the dashboard, then Send a test.', 'Reported bugs says the program does not have the reporting yet: the installed program must be 1.0.7 or newer; update it in Actions.']],
     ],
@@ -1317,6 +1336,7 @@ const HELP = {
       ['Zapisi: Greške', ['Greške samog dashboard-a i log-ovi aplikacije. Četiri kartice: Dashboard, Aplikacija, Ažuriranje i Dashboard (izlaz); polje Filtriraj traži unutar njih.', 'Crveni broj na Greškama u meniju je broj grešaka u poslednja 24 sata.']],
       ['Zapisi: Istorija i Log', ['Istorija: poslednjih 200 akcija (backup-i, ažuriranja, vraćanja, zaustavljanja, problemi, kopije van računara).', 'Log: rezultat poslednje akcije. Preuzmi dijagnostiku daje .txt datoteku sa stanjem i krajem log-ova (tajne su skrivene), da je pošalješ nekome kada ima problema.']],
       ['Podešavanja (zupčanik)', ['Jezik celog dashboard-a: Shqip, English ili Srpski. Tema: Sistem, Svetla ili Tamna. Veličina teksta, visok kontrast, bez animacija, čitljiv font, podvučeni linkovi.', 'Lozinka dashboard-a je opciona: postavi je ako računar koristi više osoba. Zaboravljena? Obriši datoteku manager\\dashboard.key.']],
+      ['Licenca', ['Ključ (HRS-XXXX-XXXX-XXXX) se unosi jednom na stranici Licenca i važi za program i dashboard. Stranica pokazuje vrstu (Godišnja ili Bez roka), datum isteka i poslednju proveru; Proveri sada pita odmah.', 'Proverava se sam jednom dnevno. Šalju se samo ključ, broj instalacije, adresa i verzija; ništa o zaposlenima.', 'Bez važeće licence (nedostaje, istekla je ili je otkazana) ne ažuriraju se ni program ni dashboard. Instalirana verzija, podaci i backup-i ostaju; posle obnove ažuriranja se nastavljaju sama.']],
       ['Dashboard se ažurira sam', ['Svakog minuta proverava repozitorijum dashboard-a i preuzima izmene; posle ažuriranja stranica se osveži jednom. Kada se dashboard restartuje, otvorena stranica se sama osveži (ne pojavljuje se "forbidden").']],
       ['Česti problemi', ['Dashboard se ne otvara: pokreni Dashboard.bat (traži administratora).', 'Aplikacija prikazuje Isključeno: pritisni Start. Ako je pala sama, pogledaj Istoriju.', 'Stranica se ne učitava na telefonu: pogledaj mrežnu dijagnostiku u aplikaciji.', 'Obaveštenja ne stižu: proveri da je ime teme isto na telefonu i u dashboard-u, zatim Pošalji probu.', 'Prijavljene greške kaže da program nema prijavljivanje: instalirani program mora biti 1.0.7 ili noviji; ažuriraj ga u Akcijama.']],
     ],
@@ -1430,7 +1450,7 @@ applyPrefs();
 // their own under "Regjistrat" (until 2.8 they were the tabs of one page). The old key "records" (a stored section, an old link) opens the one seen last.
 const NAV_GROUPS = [
   ['Pasqyra', [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'key']]],
-  ['Menaxhimi', [['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder']]],
+  ['Menaxhimi', [['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder'], ['licence', 'Licenca', 'key']]],
   ['Regjistrat', [['log', 'Log-u', 'term'], ['errors', 'Gabimet', 'alert'], ['bugs', 'Gabimet e raportuara', 'bug'], ['history', 'Historiku', 'clock']]],
   ['Ndihmë', [['help', 'Si ta përdorësh', 'help'], ['settings', 'Cilësimet', 'gear']]],
 ];
@@ -1445,6 +1465,57 @@ const state = { cur: store.get('cur', ''), section: startSection, data: null, se
 // The red numbers of the record pages (errors of the last 24 hours, new bug reports), shown on their menu items.
 const recordCounts = (s) => { const j = state.data || {}; return { errors: (j.errors && j.errors.day) || 0, bugs: (s && s.bugsNew) || 0 }; };
 const running = () => (state.data ? state.data.instances.filter((i) => i.job && i.job.state === 'running').map((i) => i.id) : []);
+
+// ---- 3.3.0 The licence: one key for the program and the dashboard. The screen at the first start without a key, the page "Licenca" of the menu.
+const LIC_STOP = 'Përditësimet janë ndalur: licenca ka skaduar. Kontaktoni Rogest Network.';
+const licMissing = (s) => !!(s.licence && s.licence.hasKey === false);
+const licBlocked = (s) => !!(s.licence && s.licence.state !== 'unknown' && !s.licence.updates);
+const licExp = (l) => (l.exp ? l.exp.split('-').reverse().join('.') : l.plan === 'life' ? 'Pa afat' : '-');
+const licPlan = (l) => (l.plan === 'life' ? 'Pa afat' : l.plan === 'year' ? 'Vjetore' : '-');
+const licState = (l) => (l.state === 'unknown' ? ['warn', 'Nuk u lexua'] : l.reason === 'missing' ? ['bad', 'Mungon'] : l.reason === 'revoked' ? ['bad', 'E anuluar'] : l.reason === 'expired' ? ['bad', 'Ka skaduar'] : l.state === 'active' ? ['ok', 'Aktive'] : ['warn', 'Skadon së shpejti']);
+const LIC_ERR = { licence_key_unknown: 'Çelësi nuk ekziston.', licence_key_bound: 'Ky çelës përdoret në një server tjetër. Kontaktoni Rogest Network.', licence_rate: 'Shumë kërkesa. Provoni prapë pas pak.', licence_offline: 'Nuk u lidh me serverin, provoni prapë.', licence_invalid: 'Përgjigjja e licencës nuk është e vlefshme.' };
+async function licSend(s, body) {
+  const r = await fetch('/api/licence?id=' + encodeURIComponent(s.id), { method: 'POST', headers: { 'X-Manager-Key': KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gabim');
+  return j;
+}
+// The key field with "Ruaj dhe kontrollo"; `extra` = more buttons beside it, `done` runs once the key is saved.
+function licForm(s, done, extra) {
+  const input = el('input', { type: 'text', id: 'lickey', placeholder: 'HRS-XXXX-XXXX-XXXX', maxlength: '18', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-describedby': 'licerr' });
+  const err = el('p', { class: 'licerr', id: 'licerr', role: 'alert' });
+  const ok = el('button', { type: 'submit', class: 'btn' }, 'Ruaj dhe kontrollo');
+  input.oninput = () => { input.value = input.value.toUpperCase(); err.textContent = ''; };
+  const form = el('form', { class: 'licform' }, el('label', { for: 'lickey' }, 'Çelësi i licencës'), input, err, el('div', { class: 'row' }, ok, extra || ''));
+  form.onsubmit = async (e) => {
+    e.preventDefault(); if (ok.disabled) return;
+    if (!/^HRS(-[A-Z0-9]{4}){3}$/.test(input.value.trim())) { err.textContent = t('Çelësi duhet të jetë si HRS-XXXX-XXXX-XXXX.'); input.focus(); return; }
+    ok.disabled = true; ok.classList.add('is-busy'); err.textContent = '';
+    try { const l = await licSend(s, { key: input.value.trim() }); s.licence = l; toast(t('Licenca u ruajt') + ' · ' + t(licPlan(l)) + (l.exp ? ' · ' + t('skadon më') + ' ' + licExp(l) : '')); input.blur(); done(); load(); }
+    catch (x) { err.textContent = t(x.message); ok.disabled = false; input.focus(); }
+    ok.classList.remove('is-busy');
+  };
+  return form;
+}
+// Before anything else while no key is saved. "Më vonë" closes it until the dashboard starts again (BOOT changes with every start).
+function licScreen(s) {
+  if (document.getElementById('licscreen') || !licMissing(s) || store.get('licLater', '') === BOOT) return;
+  const prev = document.activeElement;
+  const close = () => { document.removeEventListener('keydown', onKey, true); overlay.id = ''; leave(overlay); if (prev && prev.isConnected && prev.focus) prev.focus(); };
+  const later = el('button', { type: 'button', class: 'btn ghost' }, 'Më vonë'); later.onclick = () => { store.set('licLater', BOOT); close(); };
+  const panel = el('div', { class: 'a11y-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'lictitle' }, el('h2', { id: 'lictitle' }, 'Licenca'),
+    el('p', { class: 'desc' }, 'Vendos çelësin e licencës. Pa të, programi dhe dashboard-i nuk përditësohen.'), licForm(s, close, later));
+  const overlay = el('div', { class: 'a11y-overlay', id: 'licscreen' }, panel);
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); later.onclick(); return; }
+    if (e.key === 'k' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...panel.querySelectorAll('input, button')].filter((x) => !x.disabled), i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  };
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(overlay);
+  panel.querySelector('input').focus();
+}
 
 // ---------------------------------------------------------------- one installation
 function view(s) {
@@ -1714,7 +1785,11 @@ function view(s) {
   };
 
   // "A new version": until it is installed or closed (closed for THAT version; the next version shows again). The update button stays in Veprime.
+  // 3.3.0: without a valid licence nothing is updated; this line stands in place of the update notice and stays until the licence is renewed
+  const licNotice = () => (licBlocked(s) && (!licMissing(s) || s.update) ? el('div', { class: 'banner', role: 'status' }, el('p', {}, el('b', {}, LIC_STOP)), state.section === 'licence' ? '' : el('div', { class: 'row' }, (() => { const b = el('button', { type: 'button', class: 'btn ghost' }, 'Licenca'); b.onclick = () => go('licence'); return b; })())) : '');
+  const licButton = () => { if (!licMissing(s)) return ''; const b = el('button', { type: 'button', class: 'btn danger-solid' }, 'Licenca mungon: vendose'); b.onclick = () => go('licence'); return b; };
   const updateNotice = () => {
+    if (licBlocked(s)) return licNotice();
     if (!s.update) return '';
     const key = 'update:' + state.cur + ':' + s.update + ':' + newV;
     if (dismissals.has(key)) return '';
@@ -2397,6 +2472,19 @@ function view(s) {
             el('div', { class: 'frow-a' }, el('span', { class: 'frow-s' }, pill(e.exists ? 'ok' : 'bad', e.exists ? 'Aksesohet' : 'Nuk ekziston')), cp, b));
         })) : el('div', { class: 'empty' }, 'Nuk ka folderë për t\'u shfaqur.')), isPanel() ? offsiteCard() : ''));
 
+  // 3.3.0 Licenca: the state, "Kontrollo tani" and another key (the program's developer panel shows the same)
+  pages.licence = () => {
+    const l = s.licence || { state: 'unknown' }, [tone, label] = licState(l);
+    const now = el('button', { type: 'button', class: 'btn ghost' }, 'Kontrollo tani'); now.disabled = !l.hasKey;
+    now.onclick = async () => { try { s.licence = await licSend(s, {}); toast('Licenca u kontrollua.'); } catch (e) { toast('GABIM: ' + e.message, true); } await load(); };
+    const row = (k, v) => el('tr', {}, el('td', { class: 'k' }, k), el('td', {}, v instanceof Node ? v : el('span', { class: 'val' }, v)));
+    return el('div', {}, header('Licenca', 'Një çelës për programin dhe dashboard-in. Kontrollohet vetë një herë në ditë.', now), licNotice(),
+      el('div', { class: 'grid2' },
+        el('section', { class: 'card' }, el('h2', {}, 'Gjendja e licencës'), el('table', { class: 'kv' },
+          row('Gjendja', pill(tone, label)), row('Lloji', licPlan(l)), row('Data e skadimit', licExp(l)), row('Kompania', document.createTextNode(l.company || '-')), row('Çelësi', el('b', { class: 'mono' }, l.key || '-')),
+          row('Kontrolli i fundit', l.checkedAt ? fmtTime(l.checkedAt) : '-'), l.error ? row('Gabimi i fundit', LIC_ERR[l.error] || '-') : '')),
+        el('section', { class: 'card' }, el('h2', {}, l.hasKey ? 'Ndrysho çelësin' : 'Vendos çelësin'), licForm(s, () => {}))));
+  };
   pages.help = () => {
     const lang = helpLang(), t = HELP[lang];
     if (isPanel()) return helpPanel(lang, t);
@@ -2565,7 +2653,7 @@ function view(s) {
       ['Tuneli Cloudflare', !a.tunnel ? pill('mute', 'Jo aktiv') : a.tunnelOk ? dotPill('ok', 'Aktiv') : pill('bad', 'Nuk hapet')],
       ['Nisja me Windows', !asList.length ? pill('mute', 'Nuk është vendosur') : asOn === asList.length ? dotPill('ok', 'Aktive') : pill('warn', asOn + ' / ' + asList.length)],
     ];
-    return el('div', {}, header('Kryesore', 'Gjendja e aplikacionit në këtë kompjuter.', controlMenu()),
+    return el('div', {}, header('Kryesore', 'Gjendja e aplikacionit në këtë kompjuter.', [licButton(), controlMenu()]),
       dashJustUpdated(), updateNotice(), pinBanner(), s.ownerMissing ? ownerBanner() : '',
       el('div', { class: 'phome' },
         el('div', { class: 'stack' },
@@ -2824,7 +2912,8 @@ function noticeItems(s, j) {
   const out = [];
   const lat = s.latest, newV = lat && !lat.error ? lat.version : '';
   if (s.health && !s.health.ok) out.push({ urgent: true, tone: 'off', title: 'Aplikacioni nuk përgjigjet', sub: (s.access && s.access.local) || '', go: () => go('home') });
-  if (s.update) out.push({ urgent: true, tone: 'pend', title: s.update === 'build' ? 'Ka build të ri të versionit ' + newV : 'Ka version të ri të programit: ' + newV, sub: 'Përditësimi bëhet te Veprime', go: () => go('actions') });
+  if (licBlocked(s)) out.push({ urgent: true, tone: 'off', title: licMissing(s) ? 'Licenca mungon: vendose' : LIC_STOP, sub: '', go: () => go('licence') });
+  else if (s.update) out.push({ urgent: true, tone: 'pend', title: s.update === 'build' ? 'Ka build të ri të versionit ' + newV : 'Ka version të ri të programit: ' + newV, sub: 'Përditësimi bëhet te Veprime', go: () => go('actions') });
   const job = s.job;
   if (job && job.state === 'error' && job.ended && Date.now() - job.ended < 86400000) out.push({ urgent: true, tone: 'off', title: jobName(job.title) + ' dështoi', sub: fmtTime(job.ended, true), go: () => go('log') });
   if (s.bugsNew) out.push({ urgent: true, tone: 'warn', title: s.bugsNew + ' raporte të reja gabimi', sub: 'Nga punonjësit, te aplikacioni', go: () => go('bugs') });
@@ -2888,7 +2977,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.dr
 // ---------------------------------------------------------------- 3.1.0 Panel look (the default)
 // A navy bar over the whole width (logo, LIVE, bell, gear) and a white menu with the search on top. On a phone the menu is the same drawer as in
 // Glass (applyDrawer). The pages of this look are the *Panel functions of view(); everything else (buttons, calls, dialogs) is shared.
-const PANEL_NAV = [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'list'], ['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder'], ['records', 'Regjistrat', 'term'], ['history', 'Historiku', 'clock'], null, ['help', '', 'help'], ['settings', '', 'gear']];
+const PANEL_NAV = [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'list'], ['actions', 'Veprime', 'bolt'], ['backup', 'Backup-et', 'box'], ['files', 'Vendndodhja', 'folder'], ['records', 'Regjistrat', 'term'], ['history', 'Historiku', 'clock'], ['licence', 'Licenca', 'key'], null, ['help', '', 'help'], ['settings', '', 'gear']];
 const isRecTab = (key) => key !== 'history' && isRecord(key); // Regjistrat holds the log, the errors and the reports; Historiku is its own page here
 function panelShell(side, s, j, { refresh, tog }) {
   const rc = recordCounts(s), red = rc.errors + rc.bugs;
@@ -3066,6 +3155,7 @@ function render() {
   if (!dock) { dock = el('div', { id: 'jobdock', class: 'jobdock' }); document.body.append(dock); }
   dock.replaceChildren(...(done ? [done] : []));
   if (!state.booted) { state.booted = true; hideBoot(); }
+  licScreen(s);
 }
 
 // One status request at a time (a slow measurement must not pile up), and background refreshes stay silent when the dashboard is briefly unreachable (e.g. while it restarts itself).

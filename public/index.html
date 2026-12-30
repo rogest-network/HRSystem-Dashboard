@@ -50,11 +50,11 @@
   .mk-d { display:none !important; } :root[data-theme='dark'] .mk-l { display:none !important; } :root[data-theme='dark'] .mk-d { display:block !important; }
 
   /* ---- the frame: the top bar, and a fixed ring that keeps the 8 px gap and the rounded corners while the page scrolls */
-  .ptop { position:sticky; top:0; z-index:40; height:var(--top); display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--frame); color:#fff; }
+  .ptop { position:sticky; top:0; z-index:40; height:var(--top); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,460px) minmax(0,1fr); align-items:center; gap:16px; padding:0 16px; background:var(--frame); color:#fff; } .ptop-l { display:flex; align-items:center; gap:12px; min-width:0; }
   .ptop :focus-visible { outline-color:#fff; }
   .ptop-b { display:flex; align-items:center; gap:10px; min-width:0; font-size:15px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
   .ptop-b img { width:30px; height:30px; flex:none; } .ptop .live, .ptop .gico { flex:none; }
-  .ptop-r { margin-left:auto; display:flex; align-items:center; gap:4px; }
+  .ptop-r { justify-self:end; display:flex; align-items:center; gap:4px; }
   .live { display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 9px; border-radius:99px; border:1px solid rgba(255,255,255,.24); background:rgba(255,255,255,.08); color:#fff; font-size:11px; letter-spacing:.05em; }
   .live i { width:7px; height:7px; border-radius:50%; background:#32D583; } .live.off i { background:#F97066; }
   .gico { position:relative; width:38px; height:38px; display:grid; place-items:center; padding:0; border:0; border-radius:10px; background:none; color:#D7DFEF; cursor:pointer; transition:background-color .15s, color .15s; }
@@ -69,17 +69,16 @@
   /* ---- side menu */
   .side { position:sticky; top:var(--top); height:calc(100vh / var(--z) - var(--top) - var(--gap)); display:flex; flex-direction:column; gap:4px; padding:14px 12px 10px; background:var(--card); border-right:1px solid var(--line); border-radius:14px 0 0 14px; overflow-y:auto; scrollbar-width:thin; }
   .side > * { flex-shrink:0; }
-  .psearch { display:flex; align-items:center; gap:10px; width:100%; height:38px; padding:0 11px; margin-bottom:10px; border:1px solid var(--input); border-radius:9px; background:var(--card); color:var(--muted); font-size:13px; text-align:left; cursor:pointer; transition:border-color .15s; }
-  .psearch svg { width:17px; height:17px; flex:none; }
+  .psearch { display:flex; align-items:center; gap:10px; width:100%; height:36px; padding:0 8px 0 12px; border:1px solid rgba(255,255,255,.2); border-radius:9px; background:rgba(255,255,255,.09); color:#D7DFEF; font-size:13.5px; text-align:left; cursor:pointer; transition:background-color .15s, border-color .15s; }
+  .psearch svg { width:17px; height:17px; flex:none; } .psearch kbd { margin-left:auto; border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#D7DFEF; font-size:11px; }
   .nav { display:grid; gap:2px; }
   .nav hr { height:1px; margin:10px 4px; border:0; background:var(--div); }
   .nav button, .sidetoggle, .pside-r { display:flex; align-items:center; gap:11px; width:100%; min-height:38px; padding:0 11px; border:0; border-radius:9px; background:none; color:var(--sec); font-weight:500; text-align:left; cursor:pointer; transition:background-color .12s, color .12s; }
   .nav button svg, .sidetoggle svg, .pside-r svg { width:19px; height:19px; flex:none; }
   .nav button.on { background:var(--cur); color:var(--cur-t); font-weight:700; }
-  /* a group of the menu (Regjistrat) opens in place, its pages under it on a thin line */
-  .nav .nchev { width:15px; height:15px; margin-left:auto; color:var(--muted); transition:transform .18s var(--ease); } .nav .count + .nchev { margin-left:2px; } .nav button[aria-expanded='true'] .nchev { transform:rotate(180deg); }
-  .nsub { display:grid; gap:2px; margin:2px 0 4px 20px; padding-left:10px; border-left:1px solid var(--line); } .nav .nsub button { min-height:34px; font-size:13.5px; }
-  .app:not(.collapsed) .nav button.on[aria-expanded='true']:not(:hover) { background:none; } :root[data-theme='dark'] .side { background:#000; } :root[data-theme='dark'] .gico { color:#D4D4D4; }
+  /* Regjistrat: always open, its pages under it on a thin line */
+  .nsub { display:grid; gap:2px; margin:2px 0 4px 20px; padding-left:10px; border-left:1px solid var(--line); } .nav .nsub button { min-height:34px; font-size:13.5px; } .nav .nsub svg { display:none; } .nav .nhead.in { color:var(--text); font-weight:600; }
+  :root[data-theme='dark'] .side { background:#000; } :root[data-theme='dark'] .gico { color:#D4D4D4; }
   .nav .count { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:#D92D20; color:#fff; font-size:11.5px; font-weight:600; line-height:20px; text-align:center; }
   .pside-f { margin-top:auto; padding-top:10px; display:grid; gap:2px; }
   .pside-v { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 4px 4px 11px; color:var(--muted); font-size:12px; }
@@ -91,10 +90,10 @@
   @media (min-width:981px) {
     .app.collapsed .side { padding-inline:14px; }
     .app.collapsed .lbl, .app.collapsed .pside-v span { display:none; }
-    .app.collapsed .nav button, .app.collapsed .sidetoggle, .app.collapsed .psearch { position:relative; justify-content:center; padding-inline:0; }
+    .app.collapsed .nav button, .app.collapsed .sidetoggle { position:relative; justify-content:center; padding-inline:0; }
     .app.collapsed .pside-v { padding:0; justify-content:center; } .app.collapsed .pside-v .pside-r { width:100%; min-height:38px; }
     .app.collapsed .nav .count { position:absolute; top:1px; right:1px; min-width:17px; height:17px; padding:0 4px; font-size:10.5px; line-height:17px; }
-    .app.collapsed .nsub, .app.collapsed .nchev { display:none; }
+    .app.collapsed .nhead { display:none; } .app.collapsed .nsub { margin:0; padding:0; border:0; } .app.collapsed .nav .nsub button { min-height:38px; } .app.collapsed .nav .nsub svg { display:block; }
     .app.collapsed .sidetoggle svg { transform:rotate(180deg); }
   }
 
@@ -222,7 +221,6 @@
   .fold-path { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:var(--soft); font-family:var(--mono); font-size:13px; overflow-wrap:anywhere; } .fold-path.none { border-style:dashed; color:var(--muted); font-family:var(--font); }
   .fold-state { padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:var(--soft); color:var(--sec); font-size:13px; overflow-wrap:anywhere; } .fold-state.ok { background:var(--okbg); border-color:var(--okb); color:var(--ok); } .fold-state.warn { background:var(--warnbg); border-color:var(--warnb); color:var(--warn); } .fold-state.bad { background:var(--badbg); border-color:var(--badb); color:var(--bad); }
   .fold-actions { display:flex; gap:8px; flex-wrap:wrap; } .fold-note { color:var(--muted); font-size:12.5px; } .fold-state .fold-note { color:inherit; } .rn-lbl { font-size:13px; font-weight:500; } .rn-in { flex:1; min-width:0; width:100%; } .rn-more { font-size:13px; } .rn-more summary { cursor:pointer; color:var(--sec); min-height:28px; } .rn-more[open] { display:grid; gap:6px; }
-  .ptabs { display:flex; gap:4px; margin-bottom:16px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; } .ptabs button { display:inline-flex; align-items:center; gap:8px; flex:none; min-height:42px; padding:0 12px; border:0; border-bottom:2px solid transparent; background:none; color:var(--sec); font-weight:500; cursor:pointer; } .ptabs button:focus-visible { outline-offset:-3px; } .ptabs button[aria-selected='true'] { border-bottom-color:var(--accent); color:var(--text); font-weight:600; } .ptabs .count { min-width:20px; padding:0 6px; border-radius:99px; background:#D92D20; color:#fff; font-size:11.5px; font-weight:600; line-height:20px; text-align:center; }
   .ptools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; } .ptools input[type=search] { flex:1 1 220px; min-width:0; max-width:340px; } .chips { display:flex; gap:6px; flex-wrap:wrap; }
   .chip { min-height:34px; padding:4px 13px; border:1px solid var(--btn2-b); border-radius:99px; background:var(--btn2); color:var(--btn2-t); font-size:13px; font-weight:500; cursor:pointer; } .chip[aria-pressed='true'], .chip[aria-selected='true'] { background:var(--accent); border-color:var(--accent); color:var(--accent-text); }
   pre.log { margin:0; max-height:62vh; overflow:auto; padding:12px 0; border:1px solid var(--line); border-radius:9px; background:var(--soft); font:400 12.5px/1.65 var(--mono); font-feature-settings:"calt" 0; white-space:pre-wrap; overflow-wrap:anywhere; } .ln { display:block; padding:1px 14px; border-left:3px solid transparent; } .ln.err { border-left-color:#F04438; background:var(--badbg); color:var(--bad); } .ln.warn { border-left-color:#F79009; background:var(--warnbg); color:var(--warn); } .lvl { margin-right:8px; font-weight:700; font-size:11.5px; }
@@ -239,13 +237,20 @@
   .gmenu > button { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:7px 10px; border:0; border-radius:8px; background:none; text-align:left; cursor:pointer; } .gmenu > button svg { flex:none; width:16px; height:16px; color:var(--muted); } .gmenu > button:disabled { color:var(--muted); } .gmenu > button:focus-visible { outline-offset:-2px; }
   .gpop-h { padding:8px 10px; } .gpop-h b, .gpop-h span { display:block; } .gpop-h span { color:var(--muted); font-size:12.5px; } .gnote-t { flex:1; min-width:0; } .gnote-t b { display:block; font-weight:500; line-height:1.35; } .gnote.urgent .gnote-t b { font-weight:600; } .gnote-t small { display:block; color:var(--muted); font-size:12.5px; overflow-wrap:anywhere; } .gempty { padding:12px 10px; color:var(--muted); } .gmenu > .gall { justify-content:center; margin-top:4px; border-top:1px solid var(--div); border-radius:0 0 8px 8px; font-weight:600; }
   .gctl-btn svg { width:15px; height:15px; }
-  .cmdk-overlay, .a11y-overlay, .dlg-overlay { position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:16px; background:var(--veil); animation:fade .15s ease-out both; } .cmdk-overlay { place-items:start center; padding-top:12vh; } @keyframes fade { from { opacity:0; } }
+  .cmdk-overlay, .a11y-overlay, .dlg-overlay { position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:16px; background:var(--veil); animation:fade .15s ease-out both; } .cmdk-overlay { place-items:start center; padding-top:64px; } @keyframes fade { from { opacity:0; } }
   .cmdk-overlay.leaving, .a11y-overlay.leaving, .dlg-overlay.out { opacity:0; transition:opacity .14s ease-in; pointer-events:none; }
   .cmdk, .a11y-panel, .dlg { width:min(560px,100%); border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); box-shadow:var(--pop); animation:rise .2s var(--ease) both; } @keyframes rise { from { opacity:0; transform:translateY(8px) scale(.985); } }
   .cmdk { overflow:hidden; } .cmdk .in { display:flex; align-items:center; gap:10px; padding:6px 14px; border-bottom:1px solid var(--div); color:var(--muted); } .cmdk .in input { flex:1; min-width:0; height:42px; border:0 !important; padding:0 !important; font-size:16px; outline:none; } .cmdk ul { max-height:min(52vh,420px); overflow:auto; padding:6px; } .cmdk .gh { padding:10px 10px 4px; color:var(--muted); font-size:12px; font-weight:500; } .cmdk .it { display:flex; align-items:center; gap:11px; min-height:42px; padding:6px 10px; border-radius:8px; cursor:pointer; } .cmdk .it svg { color:var(--muted); flex:none; } .cmdk .it .g { margin-left:auto; color:var(--muted); font-size:12.5px; } .cmdk .it[aria-selected='true'] { background:var(--cur); color:var(--cur-t); font-weight:600; } .cmdk .none { padding:22px; text-align:center; color:var(--muted); } .cmdk .ft { display:flex; gap:16px; flex-wrap:wrap; padding:9px 14px; border-top:1px solid var(--div); color:var(--muted); font-size:12.5px; }
   kbd { padding:1px 6px; border:1px solid var(--line); border-radius:5px; background:var(--soft); color:var(--sec); font-size:11.5px; }
   .a11y-panel { width:min(520px,100%); max-height:calc(92vh / var(--z)); overflow:auto; padding:20px; } .a11y-panel h2 { margin-bottom:10px; } .a11y-panel .card { padding:0; border:0; box-shadow:none; } .a11y-panel .list li { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; padding:10px 0; border-top:1px solid var(--div); } .a11y-panel .list li:first-child { border-top:0; } .a11y-panel .list .p span { display:block; color:var(--muted); font-size:12.5px; }
   .dlg { width:min(460px,100%); max-height:calc(90vh / var(--z)); overflow:auto; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; padding:22px; } .dlg-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--accent-soft); color:var(--link); font-weight:700; } .dlg.danger .dlg-icon { background:var(--badbg); color:var(--bad); } .dlg-body { display:grid; gap:8px; padding-top:6px; min-width:0; } .dlg-body p { color:var(--sec); font-size:13.5px; overflow-wrap:anywhere; } .dlg-body p:first-child { color:var(--text); font-size:15px; font-weight:600; } .dlg-body input { width:100%; } .dlg-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .lichero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:20px 32px; padding:28px; border:1px solid #1B2B4B; border-radius:var(--r); background:#1B2B4B; color:#fff; } :root[data-theme='dark'] .lichero { background:#161616; border-color:#333; }
+  .lichero h2 { display:flex; align-items:center; gap:12px; font-size:34px; font-weight:600; line-height:1.2; letter-spacing:-.025em; } .lichero .gsd { width:12px; height:12px; background:#32D583; } .lichero .gsd.off { background:#F97066; } .lichero .gsd.warn { background:#FDB022; }
+  .lichero p { margin-top:6px; color:#D7DFEF; } .lichero .lichero-c { margin:0 0 14px; font-weight:500; } .lichero-d { text-align:right; } .lichero-d span { display:block; color:#B9C6E2; font-size:13px; } .lichero-d b { font-size:22px; letter-spacing:-.015em; font-variant-numeric:tabular-nums; } :root[data-theme='dark'] .lichero :is(p, .lichero-d span) { color:#B3B3B3; }
+  .licbar { grid-column:1 / -1; height:6px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; } .licbar i { display:block; height:100%; border-radius:99px; background:#fff; }
+  .licfacts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 24px; margin:16px 0; } .licfacts span { display:block; color:var(--muted); font-size:13px; } .licfacts b { font-size:16px; } .licfail { grid-column:1 / -1; color:var(--bad); font-size:13px; }
+  .lickeyrow { display:flex; align-items:center; justify-content:space-between; gap:12px 20px; flex-wrap:wrap; } .lickeyrow code { display:block; margin-top:3px; color:var(--sec); font-size:15px; letter-spacing:.03em; } .lickeyrow + .licform { margin-top:18px; }
+  @container (max-width:560px) { .lichero { grid-template-columns:minmax(0,1fr); padding:22px 20px; } .lichero h2 { font-size:28px; } .lichero-d { text-align:left; } .licfacts { grid-template-columns:minmax(0,1fr); } }
   .licform { display:grid; gap:6px; max-width:420px; } .licform label { color:var(--sec); font-size:13px; font-weight:500; } .licform input { width:100%; height:42px; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:16px; letter-spacing:.04em; } .licerr { min-height:20px; margin:0; color:var(--bad); font-size:13px; } .a11y-panel .licform { max-width:none; margin-top:14px; }
   .jobdock { position:fixed; z-index:75; right:24px; bottom:24px; display:grid; gap:8px; width:min(380px, calc(100vw - 24px)); pointer-events:none; } .jobdock > * { pointer-events:auto; }
   .jobt, .toast { display:flex; align-items:flex-start; gap:12px; padding:13px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); box-shadow:var(--pop); } .jobt { animation:rise .24s var(--ease) both; } .jobt.leaving { opacity:0; transform:translateY(8px); transition:opacity .15s, transform .15s; }
@@ -254,12 +259,20 @@
   .toast { position:fixed; z-index:90; right:24px; bottom:24px; max-width:min(440px, calc(100vw - 24px)); opacity:0; transform:translateY(10px); pointer-events:none; cursor:pointer; overflow-wrap:anywhere; transition:opacity .15s, transform .15s; } .toast.show { opacity:1; transform:none; pointer-events:auto; transition:opacity .22s var(--ease), transform .22s var(--ease); } .toast.err { border-color:var(--badb); } .toast > span:last-child { padding-top:1px; } body:has(#jobdock .jobt) .toast { bottom:140px; }
   .boot { position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:#1B2B4B; color:#fff; } :root[data-theme='dark'] .boot { background:#000; } :root[data-theme='dark'] :is(.boot-name span, .boot-text) { color:#B3B3B3; } :root[data-theme='dark'] .boot .btn { color:#0A0A0A; } .boot-in { display:grid; justify-items:center; gap:14px; width:min(280px,80vw); text-align:center; } .boot-logo img { width:64px; height:64px; } .boot-name b { display:block; font-size:20px; letter-spacing:-.015em; } .boot-name span { color:#B9C6E2; font-size:13px; } .boot-bar { width:100%; height:4px; margin-top:6px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; } .boot-bar i { display:block; width:0; height:100%; border-radius:99px; background:#fff; transition:width .25s ease-out; } .boot-text { min-height:20px; color:#D7DFEF; font-size:13px; } .boot.fail .boot-text { color:#FECDCA; } .boot .btn { background:#fff; border-color:#fff; color:#1B2B4B; } .boot.done { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .2s, visibility 0s .2s; }
   .skip { position:fixed; left:-9999px; top:8px; z-index:110; padding:9px 14px; border-radius:9px; background:#fff; color:#1B2B4B; font-weight:600; } .skip:focus { left:12px; }
-  .page.enter { animation:pagein .16s var(--ease) both; } .page.first { animation:pagein .28s var(--ease) both; } @keyframes pagein { from { opacity:0; } }
+  /* ---- motion: short, only opacity and movement; switched off by "less motion" of the system or of Cilësimet */
+  .nav { position:relative; } .nav button { position:relative; z-index:1; } .nglide { position:absolute; z-index:0; border-radius:9px; background:var(--cur); transform-origin:0 0; pointer-events:none; } .nav.gliding button.on { background:none !important; }
+  .app { transition:grid-template-columns .24s var(--ease); } .side { overflow-x:hidden; } .nav .lbl, .sidetoggle .lbl { white-space:nowrap; }
+  :is(.nav button, .sidetoggle, .pside-r, .psearch, .chip, .gico, .tile, label.opt, .rn-segb, .gmenu > button, .cmdk .it, .phelp summary, .jobt-x) { transition:background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .14s var(--ease); }
+  :is(.nav button, .psearch, .tile, label.opt, .gmenu > button):active:not(:disabled) { transform:scale(.985); } :is(.chip, .rn-segb, .gico, .pside-r, .jobt-x):active:not(:disabled) { transform:scale(.95); }
+  .gpop.leaving { transform:scale(.98) translateY(-3px); transition:opacity .13s ease-out, transform .13s ease-out; } :is(.cmdk-overlay, .a11y-overlay).leaving > *, .dlg-overlay.out > * { transform:translateY(4px) scale(.985); transition:transform .14s ease-out; }
+  .skel { animation:show .16s ease-out .12s both; }
+  @supports (interpolate-size:allow-keywords) { :root { interpolate-size:allow-keywords; } details::details-content { height:0; overflow:clip; opacity:0; transition:height .24s var(--ease), opacity .2s ease, content-visibility .24s allow-discrete; } details[open]::details-content { height:auto; opacity:1; } }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.22s; }
 
   @media (hover:hover) and (pointer:fine) {
     .btn:hover:not(:disabled) { background:var(--accent-h); border-color:var(--accent-h); } .btn.ghost:hover:not(:disabled), .iconbtn:hover:not(:disabled), .seg .btn:hover:not(:disabled) { background:var(--btn2-h); border-color:var(--btn2-b); } .btn.danger:hover:not(:disabled) { background:var(--badbg); border-color:var(--danger-b); } .btn.danger-solid:hover:not(:disabled) { background:var(--bad-solid); border-color:var(--bad-solid); filter:brightness(.92); }
     .gico:hover { background:rgba(255,255,255,.12); color:#fff; } .nav button:not(.on):hover, .sidetoggle:hover, .pside-r:hover, .glrow:not(:disabled):hover, .gmenu > button:not(:disabled):hover, .jobt-x:hover, .phelp summary:hover { background:var(--soft); color:var(--text); } :root[data-theme='dark'] :is(.nav button:not(.on), .sidetoggle, .pside-r, .glrow:not(:disabled), .gmenu > button:not(:disabled), .jobt-x, .phelp summary):hover { background:#1A1A1A; }
-    .psearch:hover, .chip:not([aria-pressed='true']):hover { border-color:var(--muted); } .ptabs button:hover { color:var(--text); }
+    .psearch:hover { background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.34); } .chip:not([aria-pressed='true']):hover { border-color:var(--muted); }
   }
 
   /* ---- phone and small tablet: the menu is the same drawer as before, opened from the top bar */
@@ -268,15 +281,15 @@
     :root { --gap:6px; }
     .gmenubtn { display:grid; margin-left:-8px; }
     .app, .app.collapsed { grid-template-columns:minmax(0,1fr); }
-    .side { position:fixed; z-index:60; top:0; left:0; bottom:0; width:min(300px,84vw); height:auto; border-radius:0 14px 14px 0; border-right:0; visibility:hidden; transform:translateX(-102%); transition:transform .2s ease-in, visibility 0s .2s; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+    .side { position:fixed; z-index:60; top:0; left:0; bottom:0; width:min(300px,84vw); height:auto; border-radius:0 14px 14px 0; border-right:0; visibility:hidden; transform:translateX(-102%); transition:transform .2s ease-out, visibility 0s .2s; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
     .app.drawer .side { visibility:visible; transform:none; transition:transform .26s var(--ease), visibility 0s; box-shadow:var(--pop); } .app.drawer .gscrim { display:block; position:fixed; inset:0; z-index:55; background:var(--veil); animation:fade .18s both; }
     .sidetoggle { display:none; }
     .page { padding:20px 16px 32px; }
-    .ptabs button { min-height:44px; } .gico { width:44px; height:44px; } .ptop { padding:0 10px; } .ptop-r { gap:0; }
+    .gico { width:44px; height:44px; } .ptop { padding:0 10px; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; } .ptop-r { gap:0; } .psearch kbd { display:none; }
     .btn, .btn.sm, .iconbtn, .chip, .psearch, .nav button, .pside-v .pside-r, select, label.opt, .rn-segb, .jobt-link, .jobt-x, .rn-more summary { min-height:44px; } input:not([type=checkbox]):not([type=radio]) { min-height:44px !important; font-size:16px; } .pside-v .pside-r, .prow .sq, .jobt-x { width:44px; } .sw { min-height:44px; } .sw input { height:44px; }
   }
   @media (max-width:640px) {
-    .ptop { gap:8px; } .ptop-b { gap:7px; } .ptop-b span span { display:none; }
+    .ptop { grid-template-columns:minmax(0,1fr) auto auto; gap:0; } .ptop-l { gap:8px; } .ptop .psearch { width:44px; padding:0; justify-content:center; border-color:transparent; background:none; } .psearch span { display:none; } .psearch svg { width:20px; height:20px; } .ptop-b { gap:7px; } .ptop-b span span { display:none; }
     .top h1 { font-size:23px; } .card { padding:16px; } .card.flush > .card-h { padding:14px 16px 10px; } .pev { padding-inline:16px; grid-template-columns:minmax(0,1fr) auto; } .pev time { grid-column:1 / -1; } .phelp summary { padding-inline:16px; } ul.guide { padding-inline:16px; }
     .phealth { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0 -16px -16px; } .phealth > div { padding:12px 16px 14px; } .pres { grid-template-columns:minmax(0,1fr); }
     .pmets { grid-template-columns:repeat(2,minmax(0,1fr)); } .pmet:nth-child(3) { grid-column:1 / -1; border-left:0; padding-inline:0; border-top:1px solid var(--div); } .pmet:nth-child(2) { padding-right:0; }
@@ -295,7 +308,7 @@
   html.a11y-motion *, html.a11y-motion *::before, html.a11y-motion *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   html.a11y-font :is(body, button, input, select, textarea, code, .mono, pre.log, .f) { font-family:"Segoe UI", Arial, Verdana, sans-serif !important; letter-spacing:.2px; } html.a11y-links a { text-decoration:underline !important; }
   @media (prefers-contrast:more) { :root { --line:#667085; --div:#98A2B3; --input:#344054; --muted:#475467; } :root[data-theme='dark'] { --line:#A3A3A3; --div:#737373; --input:#D4D4D4; --muted:#D4D4D4; } }
-  @media (forced-colors:active) { .pill, .card, .jobt, .toast, .dlg, .banner { border:1px solid CanvasText; } .nav button.on, .ptabs button[aria-selected='true'], .chip[aria-pressed='true'] { outline:2px solid Highlight; } .sw i { border:1px solid CanvasText; } .sw input:checked + i { background:Highlight; } body::after { display:none; } .gsd, .pbar i, .progress i { forced-color-adjust:none; } }
+  @media (forced-colors:active) { .pill, .card, .jobt, .toast, .dlg, .banner { border:1px solid CanvasText; } .nav button.on, .chip[aria-pressed='true'] { outline:2px solid Highlight; } .sw i { border:1px solid CanvasText; } .sw input:checked + i { background:Highlight; } body::after { display:none; } .gsd, .pbar i, .progress i { forced-color-adjust:none; } }
 </style>
 </head>
 <body>
@@ -397,6 +410,21 @@ const TR_LIST = [
   ["Programi i instaluar nuk e ka ende raportimin e gabimeve. Vjen me versionin e ardhshëm.", "The installed program does not have bug reporting yet. It comes with the next version.", "Instalirani program još nema prijavu grešaka. Stiže sa sledećom verzijom."],
   ["Raportet e gabimeve", "Bug reports", "Prijave grešaka"], ["Raport gabimi", "Bug report", "Prijava greške"], ["Asnjë raport.", "No reports.", "Nema prijava."], ["Raportet i merr Rogest Network, që e vendos edhe statusin.", "Rogest Network receives the reports and sets their status.", "Prijave prima Rogest Network, koji postavlja i status."],
   ["I ri", "New", "Nova", true], ["Në punë", "In progress", "U radu", true], ["I rregulluar", "Fixed", "Ispravljena", true], ["Pret dërgimin", "Waiting to be sent", "Čeka slanje", true], ["Nuk u dërgua", "Not sent", "Nije poslato", true],
+  ["Rezultati i veprimit të fundit.", "The result of the last action.", "Rezultat poslednje radnje."],
+  ["Gabimet e dashboard-it dhe regjistrat e aplikacionit.", "The errors of the dashboard and the logs of the application.", "Greške dashboard-a i zapisi aplikacije."],
+  ["Programi punon edhe", "The program works for another", "Program radi još"],
+  ["ditë pa çelës.", "days without a key.", "dana bez ključa."],
+  ["ditë.", "days.", "dana."],
+  ["Programi është vetëm për lexim.", "The program is read only.", "Program je samo za čitanje."],
+  ["Nuk skadon kurrë.", "It never expires.", "Nikada ne ističe."],
+  ["Edhe", "Another", "Još"],
+  ["ditë deri te skadimi.", "days until it expires.", "dana do isteka."],
+  ["Të lejuara", "Allowed", "Dozvoljena"],
+  ["Të ndalura", "Stopped", "Zaustavljena"],
+  ["Regjistrat janë gjithmonë të hapura në menu dhe secila është faqe më vete.", "The records are always open in the menu and each one is a page of its own.", "Zapisi su uvek otvoreni u meniju i svaki je posebna stranica."],
+  ["Kërkimi është lart, në mes.", "The search is at the top, in the middle.", "Pretraga je gore, u sredini."],
+  ["Faqja e licencës është më e qartë.", "The licence page is clearer.", "Stranica licence je jasnija."],
+  ["Lëvizje më të buta në krejt dashboard-in.", "Smoother movement in the whole dashboard.", "Mekši prelazi u celom dashboard-u."],
   ["Raportet e gabimeve nisen menjëherë, brenda pak sekondash.", "Bug reports are sent at once, within a few seconds.", "Prijave grešaka se šalju odmah, za nekoliko sekundi."],
   ["Licenca kontrollohet çdo 15 minuta (me programin 2.4.1).", "The licence is checked every 15 minutes (with program 2.4.1).", "Licenca se proverava svakih 15 minuta (sa programom 2.4.1)."],
   ["Raportet e gabimeve i dërgon vetë dashboard-i te Rogest Network, me emrin e kompanisë dhe të pikës. Nuk duhet asnjë çelës.", "The dashboard itself sends the bug reports to Rogest Network, with the name of the company and the store. No key is needed.", "Dashboard sam šalje prijave grešaka Rogest Network-u, sa imenom firme i prodavnice. Ključ nije potreban."],
@@ -1056,7 +1084,7 @@ TR_LIST.push(
   ["Burimet", "Resources", "Resursi", true], ["STATUSI", "STATUS", "STATUS", true], ["Përgjigjet për", "Answers in", "Odgovara za", true], ["1 orë më parë", "1 hour ago", "Pre 1 sat", true], 
   ["që nga", "since", "od", true], ["Disku:", "Disk:", "Disk:", true], ["Shëndeti i instalimit", "Installation health", "Stanje instalacije", true], 
   ["Përditësime", "Updates", "Ažuriranja", true], ["Nuk u kontrollua", "Not checked", "Nije provereno", true], ["Backup automatik", "Automatic backup", "Automatski backup", true], ["Çdo natë në", "Every night at", "Svake noći u", true],
-  ["Version i ri", "New version", "Nova verzija", true], ["Jo aktiv", "Not active", "Nije aktivan", true], ["Aktive", "On", "Uključeno", true], ["I fikur", "Off", "Isključen", true], ["Nuk është vendosur", "Not set", "Nije podešeno", true],
+  ["Version i ri", "New version", "Nova verzija", true], ["Jo aktiv", "Not active", "Nije aktivan", true], ["Aktive", "Active", "Aktivno", true], ["I fikur", "Off", "Isključen", true], ["Nuk është vendosur", "Not set", "Nije podešeno", true],
   ["Backup-et e fundit", "Latest backups", "Poslednji backup-i", true], ["Ndodhi së fundi", "Latest events", "Poslednji događaji", true], ["Skedari", "File", "Datoteka", true], ["Kontrolli", "Check", "Provera", true], ["Si u bë", "Made", "Kako je napravljen", true],
   ["Kujdes", "Attention", "Pažnja", true], ["Gabime", "Errors", "Greške", true], ["Tuneli", "Tunnel", "Tunel", true], ["Backup-i tjetër", "Next backup", "Sledeći backup", true], ["Instaluar në", "Installed in", "Instalirano u", true], 
   ["Vlerat e .env dhe çelësat", ".env values and keys", "Vrednosti .env i ključevi", true], ["Me dorë", "By hand", "Ručno", true], ["Para përditësimit", "Before an update", "Pre ažuriranja", true], ["Në këtë PC", "On this PC", "Na ovom računaru", true],
@@ -1229,10 +1257,40 @@ const promptAsync = (message, value) => openDialog({ message, input: true, value
 
 // ---- polish: the loading screen leaves once the first status is drawn (or tells that the dashboard does not answer)
 const bootEl = () => document.getElementById('boot');
-function pageIn(cls) {
-  const p = document.getElementById('page'); if (!p) return;
-  p.classList.remove('enter', 'first'); void p.offsetWidth; p.classList.add(cls);
-  setTimeout(() => p.classList.remove(cls), cls === 'first' ? 800 : 300);
+const EASE = 'cubic-bezier(.23,1,.32,1)';
+// Content that has just arrived fades in; nothing moves when the person asked for less motion.
+const soft = (n, from = 6) => { if (n && n.animate && !calmMotion()) n.animate([{ opacity: 0, transform: 'translateY(' + from + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: EASE }); };
+// A new page comes in block by block. When its data arrives meanwhile and the page is drawn again, the new blocks go on from the same moment.
+const BLOCKS = '.top, .card, .pstat, .sgroup, .ptools, .banner, .phelp, .lichero';
+let enterAt = -1e9;
+function pageBlocks() {
+  const at = performance.now() - enterAt, page = $('page');
+  if (at > 420 || calmMotion()) return;
+  [...page.querySelectorAll(BLOCKS)].filter((n) => !n.parentElement.closest(BLOCKS)).slice(0, 14).forEach((n, i) => {
+    const a = n.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: Math.min(i, 6) * 28, easing: EASE, fill: 'backwards' });
+    if (Math.abs(at) > 1) a.currentTime = at;
+  });
+}
+function pageIn() { enterAt = performance.now(); pageBlocks(); }
+// Bars go from the width they had to the new one (from nothing on a new page) instead of jumping.
+const barWidths = () => [...document.querySelectorAll('#page :is(.pbar, .progress, .licbar) > i')].map((n) => n.style.width);
+function barsMove(old, fresh) {
+  if (calmMotion()) return;
+  [...document.querySelectorAll('#page :is(.pbar, .progress, .licbar) > i')].forEach((n, i) => {
+    const from = fresh ? '0%' : old[i], to = n.style.width;
+    if (from && to && from !== to) n.animate([{ width: from }, { width: to }], { duration: 500, easing: EASE });
+  });
+}
+// The mark of the open page glides to the new menu item.
+const navMark = () => { const n = document.querySelector('#side .nav button.on'); return n ? n.getBoundingClientRect() : null; };
+function navGlide(from) {
+  const nav = document.querySelector('#side .nav'), to = navMark();
+  if (!nav || !from || !to || !to.width || calmMotion()) return;
+  const z = parseFloat(getComputedStyle(document.body).zoom) || 1, box = nav.getBoundingClientRect(), g = el('i', { class: 'nglide', 'aria-hidden': 'true' });
+  Object.assign(g.style, { left: (to.left - box.left) / z + 'px', top: (to.top - box.top) / z + 'px', width: to.width / z + 'px', height: to.height / z + 'px' });
+  nav.prepend(g); nav.classList.add('gliding');
+  g.animate([{ transform: 'translate(' + (from.left - to.left) / z + 'px,' + (from.top - to.top) / z + 'px) scale(' + from.width / to.width + ',' + from.height / to.height + ')' }, { transform: 'none' }], { duration: 240, easing: EASE })
+    .onfinish = () => { g.remove(); nav.classList.remove('gliding'); };
 }
 // The loading bar: each opening step moves it forward (request sent, answer, data read, page drawn) and between steps it creeps towards 90 %,
 // so it always fills; it reaches 100 % only when the page is drawn.
@@ -1265,8 +1323,8 @@ const HELP = {
   sq: {
     name: 'Shqip', nav: 'Si ta përdorësh', title: 'Si ta përdorësh dashboard-in', sub: 'Udhëzuesi i plotë: çdo faqe dhe çdo veçori.',
     sections: [
-      ['Çfarë është', ['Dashboard-i menaxhon instalimin e HRSystem në këtë kompjuter: ndjek gjendjen LIVE, bën backup, përditëson dhe rikthen programin, jep adresat dhe të dhënat, dhe të njofton në telefon.', 'Hapet me Dashboard.bat dhe punon vetëm në këtë PC (127.0.0.1). Nuk është i arritshëm nga interneti.', 'Ingranazhi lart djathtas hap Cilësimet. Shenja LIVE lart tregon që lidhja është e gjallë. Versioni i dashboard-it shkruan poshtë menusë.', 'Menuja: Kryesore, Të dhënat, Veprime, Backup-et, Vendndodhja, Regjistrat (Log-u, Gabimet dhe Gabimet e raportuara si skeda), Historiku, ky udhëzues dhe Cilësimet. Numri i kuq te Regjistrat = gabimet në 24 orë. Poshtë menusë, "Mbyll menunë" e ngushton në një shirit me ikona (emri del kur kalon mbi ikonë); shigjeta e hap përsëri. Ctrl+K hap kërkimin e shpejtë të faqeve dhe veprimeve.', 'Kur mbaron një veprim (përditësim, rikthim, tunel), del një kartë e vogël poshtë djathtas me rezultatin dhe "Shiko log-un"; kur ka sukses ikën vetë pas pak sekondash, kur dështon mbetet derisa ta mbyllësh. Një veprim që po vazhdon tregon aty ecurinë. Rezultati mbetet te këmbana dhe te Historiku.']],
-      ['Kryesore', ['Sipër janë shenja LIVE, këmbana e njoftimeve (numri i kuq = gjëra që presin) dhe ingranazhi (Cilësimet: gjuha, tema, fjalëkalimi). Kërkimi (Ctrl K) është në krye të menusë. Në telefon menuja hapet nga butoni lart majtas. Kryesore tregon gjendjen, shëndetin e instalimit, burimet e PC-së, hapësirën, backup-et dhe veprimet e fundit; djathtas janë statusi, adresa, databaza, versioni dhe veprimet e shpejta.', 'Aplikacioni: Online ose Fikur, me shpejtësinë në milisekonda. Kur është i fikur nuk matet vazhdimisht.', 'Databaza, Versioni (kur ka version të ri del njoftimi me "Përditëso") dhe Adresa publike.', 'Hapësira që zë HR: sa disk zë programi, databaza dhe backup-et, plus sa disk i lirë ka mbetur.', 'Sistemi HR: CPU dhe RAM vetëm të aplikacionit dhe databazës (jo të gjithë kompjuterit), dhe sa kohë punon aplikacioni.', 'Download / Upload (HR): sa të dhëna lexon dhe shkruan sistemi HR, me shpejtësinë tani, totalin e sotëm dhe totalin që nga ndezja.', 'Backup i fundit, me versionin e programit dhe shenjën OK ose Dëmtuar.', 'Butonat lart: Hap aplikacionin dhe Kontrollo. Kontrollo hap një menu me Hap /developer, Restart, Stop dhe Start; secili pyet si më parë. Stop është aktiv vetëm kur aplikacioni punon, Start vetëm kur është i fikur; një zgjedhje që nuk bëhet dot tani shkruan arsyen poshtë saj.', 'Veprime të shpejta (lart): Backup, Përditëso ose Kontrollo versionin, Log-u, Historiku, Gabimet dhe Kopjo adresën.', 'Veprimet e fundit: 8 veprimet e fundit me orën dhe rezultatin; "Shiko historikun" i hap të gjitha.']],
+      ['Çfarë është', ['Dashboard-i menaxhon instalimin e HRSystem në këtë kompjuter: ndjek gjendjen LIVE, bën backup, përditëson dhe rikthen programin, jep adresat dhe të dhënat, dhe të njofton në telefon.', 'Hapet me Dashboard.bat dhe punon vetëm në këtë PC (127.0.0.1). Nuk është i arritshëm nga interneti.', 'Ingranazhi lart djathtas hap Cilësimet. Shenja LIVE lart tregon që lidhja është e gjallë. Versioni i dashboard-it shkruan poshtë menusë.', 'Menuja: Kryesore, Të dhënat, Veprime, Backup-et, Vendndodhja, Regjistrat (Log-u, Gabimet dhe Gabimet e raportuara, gjithmonë të hapura), Historiku, ky udhëzues dhe Cilësimet. Numri i kuq te Gabimet = gabimet në 24 orë. Poshtë menusë, "Mbyll menunë" e ngushton në një shirit me ikona (emri del kur kalon mbi ikonë); shigjeta e hap përsëri. Ctrl+K hap kërkimin e shpejtë të faqeve dhe veprimeve.', 'Kur mbaron një veprim (përditësim, rikthim, tunel), del një kartë e vogël poshtë djathtas me rezultatin dhe "Shiko log-un"; kur ka sukses ikën vetë pas pak sekondash, kur dështon mbetet derisa ta mbyllësh. Një veprim që po vazhdon tregon aty ecurinë. Rezultati mbetet te këmbana dhe te Historiku.']],
+      ['Kryesore', ['Sipër janë shenja LIVE, këmbana e njoftimeve (numri i kuq = gjëra që presin) dhe ingranazhi (Cilësimet: gjuha, tema, fjalëkalimi). Kërkimi (Ctrl K) është lart, në mes. Në telefon menuja hapet nga butoni lart majtas. Kryesore tregon gjendjen, shëndetin e instalimit, burimet e PC-së, hapësirën, backup-et dhe veprimet e fundit; djathtas janë statusi, adresa, databaza, versioni dhe veprimet e shpejta.', 'Aplikacioni: Online ose Fikur, me shpejtësinë në milisekonda. Kur është i fikur nuk matet vazhdimisht.', 'Databaza, Versioni (kur ka version të ri del njoftimi me "Përditëso") dhe Adresa publike.', 'Hapësira që zë HR: sa disk zë programi, databaza dhe backup-et, plus sa disk i lirë ka mbetur.', 'Sistemi HR: CPU dhe RAM vetëm të aplikacionit dhe databazës (jo të gjithë kompjuterit), dhe sa kohë punon aplikacioni.', 'Download / Upload (HR): sa të dhëna lexon dhe shkruan sistemi HR, me shpejtësinë tani, totalin e sotëm dhe totalin që nga ndezja.', 'Backup i fundit, me versionin e programit dhe shenjën OK ose Dëmtuar.', 'Butonat lart: Hap aplikacionin dhe Kontrollo. Kontrollo hap një menu me Hap /developer, Restart, Stop dhe Start; secili pyet si më parë. Stop është aktiv vetëm kur aplikacioni punon, Start vetëm kur është i fikur; një zgjedhje që nuk bëhet dot tani shkruan arsyen poshtë saj.', 'Veprime të shpejta (lart): Backup, Përditëso ose Kontrollo versionin, Log-u, Historiku, Gabimet dhe Kopjo adresën.', 'Veprimet e fundit: 8 veprimet e fundit me orën dhe rezultatin; "Shiko historikun" i hap të gjitha.']],
       ['Të dhënat', ['Adresat, instalimi (versioni, repo, folderët, databaza, portat) dhe cilësimet me sekretet (.env, token-at). Sekretet janë të fshehura: shtyp Shfaq ose Kopjo.', 'Komanda për t\'u lidhur me databazën nga terminali.']],
       ['Adresat dhe tuneli', ['Adresat janë një listë e vetme: domenet që i mëson vetë aplikacioni dhe adresa e përkohshme janë njësoj adresa. Secila tregon nëse hapet.', 'Asnjë adresë nuk hiqet vetë, as kur nuk hapet. Heqet vetëm kur shtyp Hiq.', 'Ndrysho: zgjedh adresë të përkohshme (pa domen, krijohet menjëherë, por ndryshon sa herë krijohet përsëri) ose lidh domenin tënd me tunel Cloudflare (token). Mund ta heqësh edhe tunelin e domenit.', 'Adresa e përkohshme mbijeton rindezjes dhe përditësimit të dashboard-it.']],
       ['Veprime: përditësimi dhe rikthimi i versionit', ['Përditëso aplikacionin: aktiv vetëm kur ka version të ri. Bën backup, instalon, ekzekuton migrimet SQL të versionit dhe kalon; nëse dështon, kthehet vetë te versioni i vjetër. Ndiqe me shiritin e progresit.', 'Rikthe një version: kthen kodin (formularët, dizajnin) te një version më i vjetër, nga versionet që janë në këtë PC (pa shkarkim) ose nga GitHub. "Rikthe + databazën" kthen edhe databazën e backup-it të atij versioni.', 'Pas rikthimit versioni ngjitet: përditësimi automatik dhe njoftimi injorojnë versionet deri te ai që kishte GitHub. Përditësimi vazhdon kur del një version më i ri, ose kur shtyp "Hiq ngjitjen".', 'Rikthimi i kodit nuk e ndryshon databazën; nëse versioni i vjetër e kërkon, përdor "Rikthe + databazën".']],
@@ -1292,8 +1350,8 @@ const HELP = {
   en: {
     name: 'English', nav: 'How to use', title: 'How to use the dashboard', sub: 'The complete guide: every page and every feature.',
     sections: [
-      ['What it is', ['The dashboard manages the HRSystem installation on this computer: it follows the LIVE status, makes backups, updates and rolls back the program, gives you the addresses and data, and notifies your phone.', 'It opens with Dashboard.bat and works only on this PC (127.0.0.1). It is not reachable from the internet.', 'The gear at the top right opens Settings. The LIVE sign at the top shows that the connection is alive. The version of the dashboard is at the bottom of the menu.', 'The menu: Home, Data, Actions, Backups, Location, Records (Log, Errors and Reported bugs as tabs), History, this guide and Settings. The red number on Records = the errors of 24 hours. Below the menu, "Collapse the menu" narrows it to a strip of icons (the name shows when you point at an icon); the arrow opens it again. Ctrl+K opens the quick search of pages and actions.', 'When an action ends (update, rollback, tunnel), a small card at the bottom right shows the result and "See the log"; a success goes away by itself after a few seconds, a failure stays until you close it. An action that is still running shows its progress there. The result stays in the bell and in History.']],
-      ['Home', ['At the top are the LIVE sign, the notification bell (a red number = things waiting) and the gear (Settings: language, theme, password). The search (Ctrl K) is at the top of the menu. On a phone the menu opens from the button at the top left. Home shows the state, the health of the installation, the PC resources, the space, the latest backups and events; on the right are the status, the address, the database, the version and the quick actions.', 'Application: Online or Off, with the answer time in milliseconds. While it is off it is not measured continuously.', 'Database, Version (a "Update" notice appears when a new version exists) and the public Address.', 'Space used by HR: how much disk the program, the database and the backups use, plus the free disk left.', 'HR system: CPU and RAM of the application and its database only (not of the whole computer), and how long the application has been running.', 'Download / Upload (HR): how much data the HR system reads and writes, with the speed now, today\'s total and the total since it started.', 'Latest backup, with the program version and the OK or Damaged mark.', 'Buttons at the top: Open the app and Control. Control opens a menu with Open /developer, Restart, Stop and Start; each one asks as before. Stop is active only while the application runs, Start only while it is off; a choice that cannot run now says why under it.', 'Quick actions (at the top): Backup, Update or Check the version, Log, History, Errors and Copy the address.', 'Latest actions: the last 8 actions with the time and the result; "See the history" opens all of them.', 'After the dashboard has updated, the page shows what is new once.']],
+      ['What it is', ['The dashboard manages the HRSystem installation on this computer: it follows the LIVE status, makes backups, updates and rolls back the program, gives you the addresses and data, and notifies your phone.', 'It opens with Dashboard.bat and works only on this PC (127.0.0.1). It is not reachable from the internet.', 'The gear at the top right opens Settings. The LIVE sign at the top shows that the connection is alive. The version of the dashboard is at the bottom of the menu.', 'The menu: Home, Data, Actions, Backups, Location, Records (Log, Errors and Reported bugs, always open), History, this guide and Settings. The red number on Errors = the errors of 24 hours. Below the menu, "Collapse the menu" narrows it to a strip of icons (the name shows when you point at an icon); the arrow opens it again. Ctrl+K opens the quick search of pages and actions.', 'When an action ends (update, rollback, tunnel), a small card at the bottom right shows the result and "See the log"; a success goes away by itself after a few seconds, a failure stays until you close it. An action that is still running shows its progress there. The result stays in the bell and in History.']],
+      ['Home', ['At the top are the LIVE sign, the notification bell (a red number = things waiting) and the gear (Settings: language, theme, password). The search (Ctrl K) is at the top, in the middle. On a phone the menu opens from the button at the top left. Home shows the state, the health of the installation, the PC resources, the space, the latest backups and events; on the right are the status, the address, the database, the version and the quick actions.', 'Application: Online or Off, with the answer time in milliseconds. While it is off it is not measured continuously.', 'Database, Version (a "Update" notice appears when a new version exists) and the public Address.', 'Space used by HR: how much disk the program, the database and the backups use, plus the free disk left.', 'HR system: CPU and RAM of the application and its database only (not of the whole computer), and how long the application has been running.', 'Download / Upload (HR): how much data the HR system reads and writes, with the speed now, today\'s total and the total since it started.', 'Latest backup, with the program version and the OK or Damaged mark.', 'Buttons at the top: Open the app and Control. Control opens a menu with Open /developer, Restart, Stop and Start; each one asks as before. Stop is active only while the application runs, Start only while it is off; a choice that cannot run now says why under it.', 'Quick actions (at the top): Backup, Update or Check the version, Log, History, Errors and Copy the address.', 'Latest actions: the last 8 actions with the time and the result; "See the history" opens all of them.', 'After the dashboard has updated, the page shows what is new once.']],
       ['Data', ['The addresses, the installation (version, repo, folders, database, ports) and the settings with the secrets (.env, tokens). Secrets are hidden: press Show or Copy.', 'The command to connect to the database from the terminal.']],
       ['Addresses and the tunnel', ['The addresses are one list: the domains that the application learns by itself and the temporary address are all just addresses. Each one shows whether it opens.', 'No address is removed by itself, not even when it does not open. It is removed only when you press Remove.', 'Change: choose a temporary address (no domain, created at once, but it changes each time it is created again) or connect your own domain with a Cloudflare tunnel (token). You can also remove the domain tunnel.', 'The temporary address survives the restart and the update of the dashboard.']],
       ['Actions: update and version rollback', ['Update the application: active only when a new version exists. It makes a backup, installs, runs the SQL migrations of the version and switches; if it fails it goes back to the old version by itself. Follow it with the progress bar.', 'Go back to a version: puts the code (forms, design) back to an older version, from the versions on this PC (no download) or from GitHub. "Restore + database" also restores the database of that version\'s backup.', 'After a rollback the version is pinned: the automatic update and the notice ignore the versions up to the one GitHub had. The update resumes when a newer version appears, or when you press "Remove the pin".', 'Rolling the code back does not change the database; if the old version needs it, use "Restore + database".']],
@@ -1319,8 +1377,8 @@ const HELP = {
   sr: {
     name: 'Srpski', nav: 'Kako koristiti', title: 'Kako koristiti dashboard', sub: 'Potpuno uputstvo: svaka stranica i svaka funkcija.',
     sections: [
-      ['Šta je ovo', ['Dashboard upravlja HRSystem instalacijom na ovom računaru: prati LIVE stanje, pravi backup, ažurira i vraća program, daje adrese i podatke, i šalje obaveštenja na telefon.', 'Otvara se pomoću Dashboard.bat i radi samo na ovom računaru (127.0.0.1). Nije dostupan sa interneta.', 'Zupčanik gore desno otvara Podešavanja. Oznaka LIVE gore pokazuje da je veza živa. Verzija dashboard-a piše na dnu menija.', 'Meni: Početna, Podaci, Akcije, Backup-i, Lokacija, Zapisi (Log, Greške i Prijavljene greške kao kartice), Istorija, ovo uputstvo i Podešavanja. Crveni broj na Zapisima = greške u 24 sata. Ispod menija, "Skupi meni" ga sužava u traku sa ikonama (ime se pojavi kad pređeš preko ikone); strelica ga ponovo otvara. Ctrl+K otvara brzu pretragu stranica i akcija.', 'Kada se radnja završi (ažuriranje, vraćanje, tunel), mala kartica dole desno pokazuje rezultat i "Vidi log"; uspeh nestaje sam posle nekoliko sekundi, neuspeh ostaje dok ga ne zatvoriš. Radnja koja još traje tu pokazuje napredak. Rezultat ostaje u zvonu i u Istoriji.']],
-      ['Početna', ['Gore su oznaka LIVE, zvono obaveštenja (crveni broj = stvari koje čekaju) i zupčanik (Podešavanja: jezik, tema, lozinka). Pretraga (Ctrl K) je na vrhu menija. Na telefonu se meni otvara dugmetom gore levo. Početna prikazuje stanje, stanje instalacije, resurse računara, prostor, poslednje backup-e i događaje; desno su status, adresa, baza, verzija i brze radnje.', 'Aplikacija: Online ili Isključeno, sa vremenom odgovora u milisekundama. Dok je isključena ne meri se stalno.', 'Baza, Verzija (kada postoji nova verzija pojavljuje se obaveštenje "Ažuriraj") i javna Adresa.', 'Prostor koji zauzima HR: koliko diska zauzimaju program, baza i backup-i, plus koliko je slobodnog diska ostalo.', 'HR sistem: CPU i RAM samo aplikacije i njene baze (ne celog računara), i koliko dugo aplikacija radi.', 'Download / Upload (HR): koliko podataka HR sistem čita i piše, sa brzinom sada, današnjim ukupnim iznosom i ukupnim od pokretanja.', 'Poslednji backup, sa verzijom programa i oznakom OK ili Oštećen.', 'Dugmad gore: Otvori aplikaciju i Kontrola. Kontrola otvara meni sa Otvori /developer, Restart, Stop i Start; svaki pita kao i ranije. Stop je aktivan samo dok aplikacija radi, Start samo dok je isključena; izbor koji sada ne može da se izvrši ispod sebe kaže zašto.', 'Brze akcije (gore): Backup, Ažuriraj ili Proveri verziju, Log, Istorija, Greške i Kopiraj adresu.', 'Poslednje akcije: poslednjih 8 akcija sa vremenom i rezultatom; „Vidi istoriju" otvara sve.', 'Posle ažuriranja dashboard-a stranica jednom pokaže šta je novo.']],
+      ['Šta je ovo', ['Dashboard upravlja HRSystem instalacijom na ovom računaru: prati LIVE stanje, pravi backup, ažurira i vraća program, daje adrese i podatke, i šalje obaveštenja na telefon.', 'Otvara se pomoću Dashboard.bat i radi samo na ovom računaru (127.0.0.1). Nije dostupan sa interneta.', 'Zupčanik gore desno otvara Podešavanja. Oznaka LIVE gore pokazuje da je veza živa. Verzija dashboard-a piše na dnu menija.', 'Meni: Početna, Podaci, Akcije, Backup-i, Lokacija, Zapisi (Log, Greške i Prijavljene greške, uvek otvoreni), Istorija, ovo uputstvo i Podešavanja. Crveni broj na Greškama = greške u 24 sata. Ispod menija, "Skupi meni" ga sužava u traku sa ikonama (ime se pojavi kad pređeš preko ikone); strelica ga ponovo otvara. Ctrl+K otvara brzu pretragu stranica i akcija.', 'Kada se radnja završi (ažuriranje, vraćanje, tunel), mala kartica dole desno pokazuje rezultat i "Vidi log"; uspeh nestaje sam posle nekoliko sekundi, neuspeh ostaje dok ga ne zatvoriš. Radnja koja još traje tu pokazuje napredak. Rezultat ostaje u zvonu i u Istoriji.']],
+      ['Početna', ['Gore su oznaka LIVE, zvono obaveštenja (crveni broj = stvari koje čekaju) i zupčanik (Podešavanja: jezik, tema, lozinka). Pretraga (Ctrl K) je gore, u sredini. Na telefonu se meni otvara dugmetom gore levo. Početna prikazuje stanje, stanje instalacije, resurse računara, prostor, poslednje backup-e i događaje; desno su status, adresa, baza, verzija i brze radnje.', 'Aplikacija: Online ili Isključeno, sa vremenom odgovora u milisekundama. Dok je isključena ne meri se stalno.', 'Baza, Verzija (kada postoji nova verzija pojavljuje se obaveštenje "Ažuriraj") i javna Adresa.', 'Prostor koji zauzima HR: koliko diska zauzimaju program, baza i backup-i, plus koliko je slobodnog diska ostalo.', 'HR sistem: CPU i RAM samo aplikacije i njene baze (ne celog računara), i koliko dugo aplikacija radi.', 'Download / Upload (HR): koliko podataka HR sistem čita i piše, sa brzinom sada, današnjim ukupnim iznosom i ukupnim od pokretanja.', 'Poslednji backup, sa verzijom programa i oznakom OK ili Oštećen.', 'Dugmad gore: Otvori aplikaciju i Kontrola. Kontrola otvara meni sa Otvori /developer, Restart, Stop i Start; svaki pita kao i ranije. Stop je aktivan samo dok aplikacija radi, Start samo dok je isključena; izbor koji sada ne može da se izvrši ispod sebe kaže zašto.', 'Brze akcije (gore): Backup, Ažuriraj ili Proveri verziju, Log, Istorija, Greške i Kopiraj adresu.', 'Poslednje akcije: poslednjih 8 akcija sa vremenom i rezultatom; „Vidi istoriju" otvara sve.', 'Posle ažuriranja dashboard-a stranica jednom pokaže šta je novo.']],
       ['Podaci', ['Adrese, instalacija (verzija, repozitorijum, fascikle, baza, portovi) i podešavanja sa tajnama (.env, tokeni). Tajne su skrivene: pritisni Prikaži ili Kopiraj.', 'Komanda za povezivanje sa bazom iz terminala.']],
       ['Adrese i tunel', ['Adrese su jedna lista: domeni koje aplikacija sama otkrije i privremena adresa su sve samo adrese. Svaka pokazuje da li se otvara.', 'Nijedna adresa se ne uklanja sama, čak ni kada se ne otvara. Uklanja se samo kada pritisneš Ukloni.', 'Promeni: izaberi privremenu adresu (bez domena, pravi se odmah, ali se menja svaki put kada se ponovo napravi) ili poveži svoj domen sa Cloudflare tunelom (token). Možeš ukloniti i tunel domena.', 'Privremena adresa preživljava restart i ažuriranje dashboard-a.']],
       ['Akcije: ažuriranje i vraćanje verzije', ['Ažuriraj aplikaciju: aktivno samo kada postoji nova verzija. Pravi backup, instalira, izvršava SQL migracije verzije i prelazi; ako ne uspe, sama se vraća na staru verziju. Prati je na traci napretka.', 'Vrati verziju: vraća kod (obrasce, dizajn) na stariju verziju, sa verzija na ovom računaru (bez preuzimanja) ili sa GitHub-a. "Vrati + bazu" vraća i bazu iz backup-a te verzije.', 'Posle vraćanja verzija se zakiva: automatsko ažuriranje i obaveštenje ignorišu verzije do one koju je GitHub imao. Ažuriranje se nastavlja kada se pojavi novija verzija ili kada pritisneš "Ukloni zakivanje".', 'Vraćanje koda ne menja bazu; ako je stara verzija zahteva, koristi "Vrati + bazu".']],
@@ -1359,7 +1417,10 @@ const prefs = {
 function applyPrefs() {
   const r = document.documentElement;
   const th = store.get('theme', 'system');
-  r.setAttribute('data-theme', th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+  const look = th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light', before = r.getAttribute('data-theme');
+  // light and dark fade into each other
+  if (look !== before && before && document.startViewTransition && !document.getElementById('boot') && !(matchMedia('(prefers-reduced-motion: reduce)').matches || r.classList.contains('a11y-motion'))) document.startViewTransition(() => r.setAttribute('data-theme', look));
+  else r.setAttribute('data-theme', look);
   const z = store.get('textsize', '0');
   r.classList.toggle('a11y-t1', z === '1'); r.classList.toggle('a11y-t2', z === '2'); r.classList.toggle('a11y-t3', z === '3');
   for (const k of ['spacing', 'targets', 'cb', 'focus']) r.classList.toggle('a11y-' + k, store.get(k, '0') === '1');
@@ -2479,13 +2540,22 @@ function view(s) {
     const l = s.licence || { state: 'unknown' }, [tone, label] = licState(l);
     const now = el('button', { type: 'button', class: 'btn ghost' }, 'Kontrollo tani'); now.disabled = !l.hasKey;
     now.onclick = async () => { try { s.licence = await licSend(s, {}); toast('Licenca u kontrollua.'); } catch (e) { toast('GABIM: ' + e.message, true); } await load(); };
-    const row = (k, v) => el('tr', {}, el('td', { class: 'k' }, k), el('td', {}, v instanceof Node ? v : el('span', { class: 'val' }, v)));
-    return el('div', {}, header('Licenca', 'Një çelës për programin dhe dashboard-in. Kontrollohet vetë çdo 15 minuta.', now), licNotice(),
-      el('div', { class: 'grid2' },
-        el('section', { class: 'card' }, el('h2', {}, 'Gjendja e licencës'), el('table', { class: 'kv' },
-          row('Gjendja', pill(tone, label)), row('Lloji', licPlan(l)), row('Data e skadimit', licExp(l)), row('Kompania', document.createTextNode(l.company || '-')), row('Çelësi', el('b', { class: 'mono' }, l.key || '-')),
-          row('Kontrolli i fundit', l.checkedAt ? fmtTime(l.checkedAt) : '-'), l.error ? row('Gabimi i fundit', LIC_ERR[l.error] || '-') : '')),
-        el('section', { class: 'card' }, el('h2', {}, l.hasKey ? 'Ndrysho çelësin' : 'Vendos çelësin'), licForm(s, () => {}))));
+    const n = l.daysLeft, year = l.plan === 'year' && l.exp;
+    const left = l.reason === 'missing' ? (n ? ['Programi punon edhe', ' ' + n + ' ', 'ditë pa çelës.'] : 'Programi është vetëm për lexim.')
+      : l.state === 'readonly' ? 'Programi është vetëm për lexim.' : l.state === 'grace' ? ['Programi punon edhe', ' ' + n + ' ', 'ditë.'] : l.plan === 'life' ? 'Nuk skadon kurrë.' : year ? ['Edhe', ' ' + n + ' ', 'ditë deri te skadimi.'] : '';
+    const fact = (k, v) => el('div', {}, el('span', {}, k), el('b', {}, v));
+    const edit = !l.hasKey || state.licEdit;
+    const change = el('button', { type: 'button', class: 'btn ghost', 'aria-expanded': String(!!edit) }, edit ? 'Anulo' : 'Ndrysho çelësin');
+    change.onclick = () => { state.licEdit = !state.licEdit; render(); const f = $(state.licEdit ? 'lickey' : 'licchange'); if (f) { f.focus(); if (state.licEdit) soft(f.closest('form')); } }; change.id = 'licchange';
+    return el('div', { class: 'licpage' }, header('Licenca', 'Një çelës për programin dhe dashboard-in. Kontrollohet vetë çdo 15 minuta.', now), licMissing(s) ? '' : licNotice(),
+      el('section', { class: 'lichero', 'aria-label': t('Gjendja e licencës') },
+        el('div', { class: 'lichero-t' }, l.company ? el('p', { class: 'lichero-c' }, document.createTextNode(l.company)) : '', el('h2', {}, el('i', { class: 'gsd ' + (tone === 'ok' ? 'on' : tone === 'warn' ? 'warn' : 'off'), 'aria-hidden': 'true' }), label), left ? el('p', {}, left) : ''),
+        l.plan ? el('div', { class: 'lichero-d' }, el('span', {}, year ? 'Data e skadimit' : 'Lloji'), el('b', {}, year ? licExp(l) : licPlan(l))) : '',
+        year ? el('div', { class: 'licbar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + (l.state === 'active' || l.state === 'warning' ? Math.max(1, Math.min(100, n / 365 * 100)) : 0).toFixed(1) + '%' })) : ''),
+      el('section', { class: 'card licfacts' }, fact('Lloji', licPlan(l)), fact('Përditësimet', l.state === 'unknown' ? '-' : l.updates ? 'Të lejuara' : 'Të ndalura'), fact('Kontrolli i fundit', l.checkedAt ? fmtTime(l.checkedAt) : '-'),
+        l.error ? el('p', { class: 'licfail' }, 'Gabimi i fundit', ': ', LIC_ERR[l.error] || '-') : ''),
+      el('section', { class: 'card' }, el('div', { class: 'lickeyrow' }, el('div', {}, el('h2', {}, l.hasKey ? 'Çelësi' : 'Vendos çelësin'), l.hasKey ? el('code', {}, l.key) : ''), l.hasKey ? change : ''),
+        edit ? licForm(s, () => { state.licEdit = false; }) : ''));
   };
   pages.help = () => {
     const lang = helpLang(), t = HELP[lang];
@@ -2516,7 +2586,7 @@ function view(s) {
       }
     };
     filter.oninput = () => { state.errFilter = filter.value; fill(); };
-    fetch('/api/errors?id=' + encodeURIComponent(s.id) + '&source=' + encodeURIComponent(src)).then((r) => r.json()).then((j) => { data = j; fill(); }).catch((e) => { data = { error: 'Nuk u lexua: ' + e.message }; fill(); });
+    fetch('/api/errors?id=' + encodeURIComponent(s.id) + '&source=' + encodeURIComponent(src)).then((r) => r.json()).then((j) => { data = j; fill(); soft(body.firstElementChild, 4); }).catch((e) => { data = { error: 'Nuk u lexua: ' + e.message }; fill(); });
     const refresh = el('button', { type: 'button', class: 'btn ghost' }, 'Rifresko'); refresh.onclick = () => render();
     const dl = el('a', { class: 'btn ghost', href: '/api/errors-file?id=' + encodeURIComponent(s.id) + '&source=' + encodeURIComponent(src), download: '' }, 'Shkarko');
     const clear = el('button', { type: 'button', class: 'btn danger' }, 'Pastro gabimet'); clear.style.display = src === 'dashboard' ? '' : 'none';
@@ -2673,14 +2743,9 @@ function view(s) {
           el('td', {}, el('div', { class: 'pills' }, checkPill(b), b.tested ? (b.tested.ok ? pill('ok', 'I provuar') : pill('bad', 'Testi dështoi')) : '')), el('td', { class: 'n', 'data-l': '' }, backupMade(b)), el('td', { class: 'wide' }, el('div', { class: 'acts' }, dl, test, restore, show, del)));
       })) : el('div', { class: 'empty' }, 'Nuk ka backup ende.')));
   };
-  // Regjistrat: one page with three tabs; each tab keeps its old key (log, errors, bugs)
-  const recPanel = (sub, extra, ...body) => {
-    const rc = recordCounts(s);
-    const tab = (on, label, n, fn) => { const b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(on) }, label, n ? el('span', { class: 'count' }, String(n)) : ''); b.onclick = fn; return b; };
-    return el('div', {}, header('Regjistrat', sub || 'Çfarë bëri sistemi, gabimet dhe raportet e punonjësve.', extra),
-      el('div', { class: 'ptabs', role: 'tablist', 'aria-label': 'Regjistrat' }, tab(state.section === 'log', 'Log-u', 0, () => go('log')), tab(state.section === 'errors', 'Gabimet', rc.errors, () => go('errors')),
-        tab(state.section === 'bugs', 'Gabimet e raportuara', 0, () => go('bugs'))), ...body);
-  };
+  // Regjistrat: every record is a page of its own, chosen in the menu
+  const REC_SUB = { log: 'Rezultati i veprimit të fundit.', errors: 'Gabimet e dashboard-it dhe regjistrat e aplikacionit.' };
+  const recPanel = (sub, extra, ...body) => el('div', {}, header(RECORD_TABS.find((x) => x[0] === state.section)[1], sub || REC_SUB[state.section] || '', extra), ...body);
   const logPanel = (j, diag) => {
     diag.className = 'btn ghost';
     const pre = el('pre', { class: 'log', 'data-id': s.id, 'data-filter': '', tabindex: '0', 'aria-label': 'Log-u' });
@@ -2940,33 +3005,35 @@ const PANEL_NAV = [['home', 'Kryesore', 'home'], ['data', 'Të dhënat', 'list']
 const isRecTab = (key) => key !== 'history' && isRecord(key); // Regjistrat holds the log, the errors and the reports; Historiku is its own page here
 function panelShell(side, s, j, { refresh, tog }) {
   const rc = recordCounts(s), red = rc.errors;
-  const search = el('button', { type: 'button', class: 'psearch', 'data-tip': t('Kërko') + ' (Ctrl K)', 'aria-label': t('Kërko...') + ' (Ctrl K)' }, icon('search'), el('span', { class: 'lbl' }, 'Kërko (Ctrl K)'));
-  search.onclick = openPalette;
   const nav = el('nav', { class: 'nav', 'aria-label': 'Menuja' }, ...PANEL_NAV.map((x) => {
     if (!x) return el('hr');
-    const [key, label, ic] = x, lab = navLabel(key, label), cur = key === 'records' ? isRecTab(state.section) : state.section === key, n = key === 'records' ? red : 0;
+    const [key, label, ic] = x, lab = navLabel(key, label), cur = key === 'records' ? isRecTab(state.section) : state.section === key, n = 0;
     const b = el('button', { type: 'button', class: cur ? 'on' : '', 'data-tip': t(lab), 'aria-label': t(lab) + (n ? ' (' + n + ')' : ''), ...(cur ? { 'aria-current': 'page' } : {}) },
       icon(ic), el('span', { class: 'lbl' }, lab), n ? el('span', { class: 'count', 'aria-hidden': 'true', title: 'Gabime në 24 orë' }, String(n)) : '');
     if (key !== 'records') { b.onclick = () => go(key); return b; }
-    // Regjistrat: a click opens its last page and the list of its pages; a click while it is open folds the list again
-    const open = cur ? !state.recFold : false, k = recordTab();
-    b.append(icon('chevD')); b.lastChild.classList.add('nchev'); b.setAttribute('aria-expanded', String(open));
-    b.onclick = () => { if (cur) { state.recFold = !state.recFold; render(); } else { state.recFold = false; go(isRecTab(k) ? k : 'log'); } };
-    if (!open) return b;
-    const sub = (sec, text) => { const on = state.section === sec, c = el('button', { type: 'button', class: on ? 'on' : '', 'data-tip': t(text), ...(on ? { 'aria-current': 'page' } : {}) }, el('span', { class: 'lbl' }, text)); c.onclick = () => { if (on) render(); else go(sec); }; return c; };
-    return el('div', {}, b, el('div', { class: 'nsub' }, sub('log', 'Log-u'), sub('errors', 'Gabimet'), sub('bugs', 'Gabimet e raportuara')));
+    // Regjistrat is always open: its pages stand under it, each one a page of its own. In the narrow rail only their icons show.
+    b.classList.remove('on'); b.classList.add('nhead'); b.classList.toggle('in', cur); b.removeAttribute('aria-current'); b.onclick = () => go(isRecTab(recordTab()) ? recordTab() : 'log');
+    const sub = (sec) => {
+      const [, text, sic] = RECORD_TABS.find((r) => r[0] === sec), on = state.section === sec, k = sec === 'errors' ? red : 0;
+      const c = el('button', { type: 'button', class: on ? 'on' : '', 'data-tip': t(text), 'aria-label': t(text) + (k ? ' (' + k + ')' : ''), ...(on ? { 'aria-current': 'page' } : {}) },
+        icon(sic), el('span', { class: 'lbl' }, text), k ? el('span', { class: 'count', 'aria-hidden': 'true', title: 'Gabime në 24 orë' }, String(k)) : '');
+      c.onclick = () => go(sec); return c;
+    };
+    return el('div', {}, b, el('div', { class: 'nsub', role: 'group', 'aria-label': t('Regjistrat') }, sub('log'), sub('errors'), sub('bugs')));
   }));
   refresh.className = 'pside-r'; refresh.title = t('Rifresko'); refresh.lastChild.remove();
-  side.replaceChildren(search, nav, el('div', { class: 'pside-f' }, el('div', { class: 'pside-v' }, el('span', {}, el('b', {}, 'Dashboard ' + (j.dashboardVersion || '')), el('small', {}, 'Krijuar nga', ' Rogest Network')), refresh), tog));
+  side.replaceChildren(nav, el('div', { class: 'pside-f' }, el('div', { class: 'pside-v' }, el('span', {}, el('b', {}, 'Dashboard ' + (j.dashboardVersion || '')), el('small', {}, 'Krijuar nga', ' Rogest Network')), refresh), tog));
   if (popClose) return; // an open bell or menu is not closed under the owner's eyes
   const menuBtn = el('button', { type: 'button', class: 'gico gmenubtn', 'aria-label': 'Menuja', title: 'Menuja', 'aria-expanded': String(!!state.drawer) }, icon('menu'));
   menuBtn.onclick = () => { state.drawer = !state.drawer; applyDrawer(); };
   const L = A11Y[helpLang()], onSet = state.section === 'settings';
   const gear = el('button', { type: 'button', class: 'gico', 'aria-label': L.open, title: L.open, ...(onSet ? { 'aria-current': 'page' } : {}) }, icon('gear')); gear.onclick = () => go('settings');
   const old = $('ptop'), af = document.activeElement, keep = old && old.contains(af) ? [...old.querySelectorAll('button')].indexOf(af) : -1;
-  const bar = el('header', { class: 'ptop', id: 'ptop' }, menuBtn,
+  const search = el('button', { type: 'button', class: 'psearch', title: t('Kërko') + ' (Ctrl K)', 'aria-label': t('Kërko...') + ' (Ctrl K)' }, icon('search'), el('span', {}, 'Kërko...'), el('kbd', { 'aria-hidden': 'true' }, 'Ctrl K'));
+  search.onclick = openPalette;
+  const bar = el('header', { class: 'ptop', id: 'ptop' }, el('div', { class: 'ptop-l' }, menuBtn,
     el('div', { class: 'ptop-b' }, el('img', { src: '/brand/mark.svg', alt: '', width: '30', height: '30' }), el('span', {}, 'HRSystem', el('span', {}, ' Dashboard'))),
-    el('span', { class: 'live' + (liveOn || paused() ? '' : ' off'), id: 'livebadge' }, el('i'), el('b', { id: 'livetext' }, paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE')),
+    el('span', { class: 'live' + (liveOn || paused() ? '' : ' off'), id: 'livebadge' }, el('i'), el('b', { id: 'livetext' }, paused() ? 'NË PAUZË' : liveOn ? 'LIVE' : 'OFFLINE'))), search,
     el('div', { class: 'ptop-r' }, bellButton(s, j), gear));
   if (old) old.replaceWith(bar); else document.querySelector('.app').before(bar);
   if (keep >= 0) bar.querySelectorAll('button')[keep].focus({ preventScroll: true });
@@ -3008,7 +3075,7 @@ function barSvg(vals, cls) {
 function go(section) {
   if (section === 'records') section = recordTab();
   if (isRecord(section)) store.set('recTab', section);
-  const changed = state.section !== section; state.section = section; store.set('section', section); state.drawer = false; render(); applyDrawer(); if (changed && isPanel()) window.scrollTo(0, 0); if (changed && state.booted) pageIn('enter'); }
+  const changed = state.section !== section, mark = changed ? navMark() : null; state.section = section; state.licEdit = false; store.set('section', section); state.drawer = false; render(); applyDrawer(); if (changed && isPanel()) window.scrollTo(0, 0); if (changed && state.booted) { pageIn(); barsMove([], true); navGlide(mark); } }
 function render() {
   const j = state.data;
   if (!j) return;
@@ -3107,10 +3174,16 @@ function render() {
         el('div', { class: 'progress' + (pr.pct === null ? ' indet' : ''), role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Progres' }, el('i', { style: 'width:' + (pr.pct === null ? 35 : pr.pct) + '%' }))),
       (() => { const b = el('button', { type: 'button', class: 'jobt-link' }, 'Shiko log-un'); b.onclick = () => go('log'); return b; })());
   }
-  if (!state.booted) pageIn('first');
+  if (!state.booted) enterAt = performance.now() + 280; // seen once the opening screen leaves
+  const bars = barWidths();
   page.replaceChildren(v.html);
+  pageBlocks(); barsMove(bars, !state.booted);
   let dock = $('jobdock');
   if (!dock) { dock = el('div', { id: 'jobdock', class: 'jobdock' }); document.body.append(dock); }
+  // the same card drawn again stays still: only a new one comes in
+  const was = dock.firstElementChild, kind = done ? done.className : '';
+  if (done && was && was.dataset.kind === kind) done.style.animation = 'none';
+  if (done) done.dataset.kind = kind;
   dock.replaceChildren(...(done ? [done] : []));
   if (!state.booted) { state.booted = true; hideBoot(); }
   licScreen(s);

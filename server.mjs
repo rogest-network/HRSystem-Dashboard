@@ -2270,8 +2270,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.8.0';
+const DASH_VERSION = '3.9.0';
 const DASH_NOTES = [
+  { version: '3.9.0', date: '2026-12-31', notes: [
+    'Kur licenca ndalet, ndalet edhe backup-i automatik. Backup-et e bëra mbeten dhe me dorë bëhet si më parë.',
+  ] },
   { version: '3.8.0', date: '2026-12-31', notes: [
     'Licenca shfaqet si certifikatë, me kod QR për verifikim dhe me printim A4.',
   ] },

@@ -27,7 +27,7 @@ let answer = { plan: 'life', status: 'active', exp: null, code: 200 }, asked = [
 const sign = (fields) => { const body = Buffer.from(JSON.stringify({ v: 1, company: 'Kompania Test', iat: 1, ...fields })); return body.toString('base64url') + '.' + crypto.sign(null, body, privateKey).toString('base64url'); };
 const rn = http.createServer((req, res) => {
   let t = ''; req.on('data', (d) => { t += d; });
-  req.on('end', () => { const b = JSON.parse(t); asked.push(b); res.writeHead(answer.code); res.end(JSON.stringify(answer.code === 200 ? { ok: true, token: sign({ key: b.key, install: b.install, plan: answer.plan, status: answer.status, exp: answer.exp }) } : { ok: false })); });
+  req.on('end', () => { const b = JSON.parse(t); asked.push(b); res.writeHead(answer.code); res.end(JSON.stringify(answer.code === 200 ? { ok: true, token: sign({ key: b.key, install: b.install, plan: answer.plan, status: answer.status, exp: answer.exp, ...answer.more }) } : { ok: false })); });
 });
 const post = async (route, body) => { const r = await fetch(`http://127.0.0.1:${PORT}/api/${route}`, { method: 'POST', headers: { 'X-Manager-Key': session, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); return { status: r.status, body: await r.json() }; };
 const licence = (body) => post('licence?id=t', body);
@@ -109,6 +109,16 @@ test('no network keeps the old token; a renewal opens the updates again', async 
   await store({ plan: 'year', exp: day(-3) });
   answer = { plan: 'year', status: 'active', exp: day(362), code: 200 }; const r = await licence({});
   assert.equal(r.body.updates, true); assert.equal(value('error'), ''); await update(true);
+});
+test('the certificate: number, address and start come from the signed token; an older answer has none; another address is refused', async () => {
+  const url = 'https://rogestnetwork.com/verifiko?n=7&v=0123456789abcdef';
+  answer = { plan: 'year', status: 'active', exp: day(200), code: 200, more: { cert_no: 'RN-HRS-0007', cert_url: url, start: day(-165) } }; let r = await licence({});
+  assert.equal(r.body.certNo, 'RN-HRS-0007'); assert.equal(r.body.certUrl, url); assert.equal(r.body.start, day(-165)); assert.equal(r.body.key, 'HRS-••••-••••-0001'); assert.ok(!JSON.stringify(r.body).includes(KEY));
+  answer = { ...answer, more: {} }; r = await licence({});
+  assert.equal(r.status, 200); assert.equal(r.body.certNo, ''); assert.equal(r.body.certUrl, ''); assert.equal(r.body.start, null); assert.equal(r.body.state, 'active');
+  for (const bad of ['http://rogestnetwork.com/verifiko?n=7&v=1', 'https://rogestnetwork.com.example.org/verifiko?n=7', 'https://example.org/verifiko?n=7', 'javascript:alert(1)', url + '"><script>', 7]) {
+    answer = { ...answer, more: { cert_no: '<b>', cert_url: bad, start: 'x' } }; r = await licence({}); assert.equal(r.status, 200); assert.equal(r.body.certUrl, ''); assert.equal(r.body.certNo, ''); assert.equal(r.body.start, null);
+  }
 });
 test('neither the token nor the key is in a log', () => {
   const texts = [out]; for (const d of [dir, root]) for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isFile() && f !== 'server.mjs') texts.push(fs.readFileSync(p, 'utf8')); }

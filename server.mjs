@@ -2269,8 +2269,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.7.2';
+const DASH_VERSION = '3.8.0';
 const DASH_NOTES = [
+  { version: '3.8.0', date: '2026-12-31', notes: [
+    'Licenca shfaqet si certifikatë, me kod QR për verifikim dhe me printim A4.',
+  ] },
   { version: '3.7.2', date: '2026-12-30', notes: [
     'Cilësimet hapen vetëm nga ingranazhi lart, nuk janë më në menu.',
   ] },
@@ -3560,6 +3563,10 @@ async function licenceSave(inst, values) {
   await licenceSql(inst, 'INSERT INTO hrsystem_developer_settings (setting_key,setting_value) VALUES ' + rows.map(([k, v]) => `('licence_${k}','${v}')`).join(',') + ' ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
   licCache.delete(inst.id);
 }
+// The certificate's fields (3.8.0), signed in the token like the rest. An older answer has none of them: then they stay empty and the page shows no QR
+// code. The address must be the public check page, whatever the token says: it becomes a link and a QR code.
+const licenceCert = (lic) => ({ certNo: lic && /^[A-Za-z0-9-]{1,40}$/.test(lic.cert_no || '') ? lic.cert_no : '', start: lic && licDate(lic.start) ? lic.start : null,
+  certUrl: lic && /^https:\/\/rogestnetwork\.com\/verifiko\/?\?[\w=&-]{1,200}$/.test(lic.cert_url || '') ? lic.cert_url : '' });
 // What the page may know.
 async function licenceView(inst, fresh) {
   if (!inst.root) return null;
@@ -3567,7 +3574,7 @@ async function licenceView(inst, fresh) {
   try { v = await licenceValues(inst, fresh); } catch { return { state: 'unknown', reason: '', updates: false, hasKey: null }; }
   const lic = licenceToken(v.token, v.install), today = licToday();
   return { ...licenceStateOf(lic, today, v.started), updates: licenceUpdates(lic, today), hasKey: !!v.key, key: v.key ? v.key.replace(/^HRS-\w{4}-\w{4}/, 'HRS-••••-••••') : '',
-    plan: lic ? lic.plan : null, exp: lic && lic.plan === 'year' ? lic.exp : null, company: lic ? lic.company || '' : '', checkedAt: v.checked_at || null, error: v.error || '' };
+    plan: lic ? lic.plan : null, exp: lic && lic.plan === 'year' ? lic.exp : null, company: lic ? lic.company || '' : '', ...licenceCert(lic), checkedAt: v.checked_at || null, error: v.error || '' };
 }
 const licFail = (code, text) => Object.assign(new Error(text), { code });
 async function licenceAsk(inst, key, install) {

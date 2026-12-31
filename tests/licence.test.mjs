@@ -56,7 +56,7 @@ before(async () => {
   fs.writeFileSync(path.join(root, '.env'), `DB_HOST=127.0.0.1\nDB_PORT=${DB_PORT}\nDB_USER=root\nDB_PASSWORD=${DB_PASSWORD}\nDB_NAME=${DB}\nPORT=3999\nAPP_ORIGIN=https://test.example\n`);
   fs.writeFileSync(path.join(root, 'dashboard-settings.json'), JSON.stringify({ notify: { on: false }, autoBackup: false, autoUpdate: false }));
   fs.writeFileSync(path.join(root, 'updater.ps1'), "Add-Content -Path (Join-Path $env:HRSYSTEM_ROOT 'updated.txt') -Value 'x'\r\nWrite-Output 'ok'\r\n");
-  dash = spawn(process.execPath, ['server.mjs'], { cwd: dir, env: { ...process.env, MANAGER_PORT: String(PORT), HR_PMA_AUTO: '0' } });
+  dash = spawn(process.execPath, ['server.mjs'], { cwd: dir, env: { ...process.env, MANAGER_PORT: String(PORT), HR_PMA_AUTO: '0', HR_NIGHT_TICK_MS: '500' } });
   dash.stdout.on('data', (d) => { out += d; }); dash.stderr.on('data', (d) => { out += d; });
   for (let i = 0; i < 50 && !session; i++) {
     await new Promise((ok) => setTimeout(ok, 200));
@@ -119,6 +119,22 @@ test('the certificate: number, address and start come from the signed token; an 
   for (const bad of ['http://rogestnetwork.com/verifiko?n=7&v=1', 'https://rogestnetwork.com.example.org/verifiko?n=7', 'https://example.org/verifiko?n=7', 'javascript:alert(1)', url + '"><script>', 7]) {
     answer = { ...answer, more: { cert_no: '<b>', cert_url: bad, start: 'x' } }; r = await licence({}); assert.equal(r.status, 200); assert.equal(r.body.certUrl, ''); assert.equal(r.body.certNo, ''); assert.equal(r.body.start, null);
   }
+});
+test('the night backup: made while the licence works, also in the 7 days; stopped once it has stopped; never stopped by an unclear answer', async () => {
+  const file = path.join(root, 'dashboard-settings.json'), dumps = () => { try { return fs.readdirSync(path.join(root + 'Data', 'backups')).filter((f) => f.endsWith('.sql')); } catch { return []; } };
+  const night = async () => {
+    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), notify: { on: false }, autoBackup: true, autoUpdate: false, autoBackupHour: new Date().getHours(), autoBackupLast: null }));
+    for (let i = 0; i < 75; i++) { await new Promise((ok) => setTimeout(ok, 200)); let l = null; try { l = JSON.parse(fs.readFileSync(file, 'utf8')).autoBackupLast; } catch { /* being written */ } if (l && l.result !== 'started') return l.result; }
+    return 'no run';
+  };
+  answer = { ...answer, code: 500 };
+  await store({ plan: 'year', exp: day(-7) }); assert.equal(await night(), 'ok');
+  const kept = dumps(); assert.ok(kept.length >= 1);
+  for (const fields of [{ plan: 'year', exp: day(-8) }, { plan: 'life', status: 'revoked' }]) { await store(fields); assert.equal(await night(), 'licence'); assert.deepEqual(dumps(), kept); }
+  assert.equal((await post('backup?id=t')).status, 200); // by hand it still works
+  sql('RENAME TABLE hrsystem_developer_settings TO away', DB); assert.equal(await night(), 'ok'); sql('RENAME TABLE away TO hrsystem_developer_settings', DB);
+  await store({ plan: 'life' }); assert.equal(await night(), 'ok');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), autoBackup: false }));
 });
 test('neither the token nor the key is in a log', () => {
   const texts = [out]; for (const d of [dir, root]) for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isFile() && f !== 'server.mjs') texts.push(fs.readFileSync(p, 'utf8')); }

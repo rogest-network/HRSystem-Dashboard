@@ -2226,7 +2226,7 @@ async function autoBackupTick() {
     if ((running && running.state === 'running') || backupBusy.has(inst.id)) continue; // busy: tried again the next minute
     const record = { date: today, hour: auto.hour, at: new Date().toISOString() };
     const kind = auto.updateToo ? updateKindPinned(inst, installed(inst), await latestCached(inst).catch(() => null)) : null;
-    // 3.5.0: without a valid licence nothing is updated; the backup of the night is still made (below)
+    // without a valid licence nothing is updated; once the licence has stopped, the backup of the night is not made either (below)
     if (kind && (await licenceAllows(inst))) {
       // the update makes the backup (its first step): one backup, then the new version
       saveAutoResult(inst, record, 'update_started');
@@ -2244,6 +2244,7 @@ async function autoBackupTick() {
       continue;
     }
     if (!auto.on) { saveAutoResult(inst, record, 'nothing'); continue; } // backup is off and there is no update
+    if (await licenceStopped(inst)) { saveAutoResult(inst, record, 'licence'); continue; }
     saveAutoResult(inst, record, 'started');
     try {
       const made = await backupAlone(inst);
@@ -2252,7 +2253,7 @@ async function autoBackupTick() {
     } catch (e) { saveAutoResult(inst, record, 'error: ' + String(e.message).slice(0, 120)); }
   }
 }
-setInterval(() => { autoBackupTick().catch(() => {}); }, 60000).unref();
+setInterval(() => { autoBackupTick().catch(() => {}); }, Number(process.env.HR_NIGHT_TICK_MS) || 60000).unref(); // override only for tests
 
 // ======================= Professional extras (owner, 2026-10-22) =======================
 // History of actions, notifications to the phone, an off-PC copy of every backup, backup check, disk space, resources, optional password, diagnostics.
@@ -3329,7 +3330,8 @@ function staleBackupCheck(inst) {
   cur.lastStaleAlert = day; settingsWrite(inst, cur);
   const days = Math.max(1, Math.floor(age / 86400000));
   const text = list.length ? 'Backup-i i fundit është ' + days + ' ditë i vjetër (' + list[0].name + ').' : 'Nuk ka asnjë backup prej ' + days + ' ditësh.';
-  notify(inst, 'Backup i vjetër', text + ' Kontrollo Automatik te Veprime.', 'warn');
+  const stopped = (cur.autoBackupLast || {}).result === 'licence';
+  notify(inst, 'Backup i vjetër', text + (stopped ? ' ' + BACKUP_STOP : ' Kontrollo Automatik te Veprime.'), 'warn');
   addHistory(inst, { title: 'Backup i vjetër', ok: false, detail: text });
 }
 
@@ -3514,6 +3516,7 @@ async function appCacheClear(inst) {
 const LICENCE_PUBLIC_KEY = '3vC+5GvQsLCu5dCy5q7V9fD7vwHnBPOVWXJkKiawZ/g=';
 const LICENCE_URL = 'https://admin.rogestnetwork.com/?rn_license=check';
 const LICENCE_STOP = 'Përditësimet janë ndalur: licenca ka skaduar. Kontaktoni Rogest Network.';
+const BACKUP_STOP = 'Backup-i automatik është ndalur: licenca nuk është e vlefshme. Kontaktoni Rogest Network.';
 const LIC_DAY = 86400000, LIC_WARN = 30, LIC_GRACE = 7, LIC_NO_KEY = 14; // the same days as the program (server/domain/licence.mjs)
 const licDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 const licToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date());
@@ -3622,6 +3625,13 @@ async function licenceAllows(inst) {
   let v = await licenceView(inst, true);
   if (v && !v.updates && v.hasKey && Date.now() - (licTried.get(inst.id) || 0) > 300000) v = await licenceCheck(inst).catch(() => v);
   return !!(v && v.updates);
+}
+// Has the licence stopped, so that the program is read only (revoked, expired past the 7 days, no key past the 14)? Then the night job makes no
+// backup. Anything unclear (the database does not answer) is NOT a stop. The backups already made stay, and a backup by hand still works.
+async function licenceStopped(inst) {
+  let v = await licenceView(inst, true);
+  if (v && v.state === 'readonly' && v.hasKey && Date.now() - (licTried.get(inst.id) || 0) > 300000) v = await licenceCheck(inst).catch(() => v);
+  return !!v && v.state === 'readonly';
 }
 async function needLicence(inst) { if (!(await licenceAllows(inst))) throw new Error(LICENCE_STOP); }
 // The installation this dashboard belongs to (on a development PC the first one of the list).

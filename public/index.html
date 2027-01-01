@@ -1112,7 +1112,7 @@ TR_LIST.push(
   ["Kodi QR i aplikacionit mobil", "QR code of the mobile app", "QR kod mobilne aplikacije", true], ["Kodi QR i aplikacionit mobil u ndryshua", "The QR code of the mobile app was changed", "QR kod mobilne aplikacije je promenjen", true], ["Kodi QR u ndryshua.", "The QR code was changed.", "QR kod je promenjen.", true],
   ["Aplikacioni mobil nuk është aktiv.", "The mobile app is not active.", "Mobilna aplikacija nije aktivna.", true], ["Duhet programi 2.5.0 ose më i ri.", "Program 2.5.0 or newer is needed.", "Potreban je program 2.5.0 ili noviji.", true],
   ["Aplikacioni mobil nuk është aktiv. Është shtesë vjetore: për ta aktivizuar, kontaktoni Rogest Network.", "The mobile app is not active. It is a yearly add-on: to activate it, contact Rogest Network.", "Mobilna aplikacija nije aktivna. To je godišnji dodatak: za aktivaciju kontaktirajte Rogest Network.", true],
-  ["Mungon adresa publike e serverit. Kontaktoni Rogest Network.", "The public address of the server is missing. Contact Rogest Network.", "Nedostaje javna adresa servera. Kontaktirajte Rogest Network.", true],
+  ["Adresa publike ende nuk u gjet. Hape një herë programin nga adresa e internetit, pastaj rifresko këtë faqe.", "The public address is not found yet. Open the program once from its internet address, then refresh this page.", "Javna adresa još nije pronađena. Otvorite program jednom sa njegove internet adrese, pa osvežite ovu stranicu.", true],
   ["Punonjësit e skanojnë këtë kod me aplikacionin HRSystem në telefon, ose shkruajnë kodin e kompanisë, dhe pastaj hyjnë me llogarinë e tyre.", "Employees scan this code with the HRSystem app on their phone, or type the company code, and then sign in with their own account.", "Radnici skeniraju ovaj kod aplikacijom HRSystem na telefonu ili upisuju kod firme, a zatim se prijavljuju svojim nalogom.", true],
   ["Kodi i kompanisë shfaqet sapo serveri të lidhet me Rogest Network.", "The company code appears as soon as the server reaches Rogest Network.", "Kod firme se prikazuje čim se server poveže sa Rogest Network.", true],
   ["Edhe kodi i kompanisë ndryshon. Telefonat që lidhen më pas duhet të përdorin kodin e ri; të lidhurit mbeten të kyçur.", "The company code changes too. Phones connected from now on must use the new code; the connected ones stay signed in.", "Menja se i kod firme. Telefoni koji se povežu od sada moraju koristiti novi kod; povezani ostaju prijavljeni.", true],
@@ -1647,7 +1647,7 @@ function mobileCard(s) {
   const show = (m) => {
     if (!m.active) return body.replaceChildren(el('p', { class: 'desc' }, 'Aplikacioni mobil nuk është aktiv. Është shtesë vjetore: për ta aktivizuar, kontaktoni Rogest Network.'));
     if (!m.cid) return body.replaceChildren(el('p', { class: 'desc' }, 'Duhet programi 2.5.0 ose më i ri.'));
-    if (!m.url) return body.replaceChildren(el('p', { class: 'desc' }, 'Mungon adresa publike e serverit. Kontaktoni Rogest Network.'));
+    if (!m.url) return body.replaceChildren(el('p', { class: 'desc' }, 'Adresa publike ende nuk u gjet. Hape një herë programin nga adresa e internetit, pastaj rifresko këtë faqe.'));
     const qr = el('div', { class: 'mob-qr' }); qr.innerHTML = qrSvg(mobPayload(m), 'Kodi QR i aplikacionit mobil'); // only numbers and the translated label
     const print = el('button', { type: 'button', class: 'btn' }, 'Shkarko / Printo'), change = el('button', { type: 'button', class: 'btn ghost' }, 'Ndrysho QR');
     print.onclick = () => mobPrint(s);

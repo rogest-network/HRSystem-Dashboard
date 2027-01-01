@@ -2270,8 +2270,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.10.0';
+const DASH_VERSION = '3.10.1';
 const DASH_NOTES = [
+  { version: '3.10.1', date: '2027-01-01', notes: [
+    'Adresa publike për kodin QR të aplikacionit mobil gjendet vetë.',
+  ] },
   { version: '3.10.0', date: '2027-01-01', notes: [
     'Aplikacioni mobil është te faqja Licenca: qasja, kodi QR, kodi i kompanisë dhe printimi.',
   ] },
@@ -3630,8 +3633,8 @@ async function licenceCheck(inst) {
   return licenceView(inst, true);
 }
 // ---- The mobile app (3.10.0): only here, no longer in the program's own settings. The access is part of the signed licence (the same rule as the program,
-// server/domain/licence.mjs mobileAccess); the QR code holds the public address and the Connect ID, both rows of the program's table. The address is set
-// in the program's developer panel. Without access the page gets neither the id nor the code.
+// server/domain/licence.mjs mobileAccess); the QR code holds the public address and the Connect ID, both rows of the program's table. The address is found
+// by itself (below); the program's developer panel can set another one. Without access the page gets neither the id nor the code.
 function mobileAccess(lic, today, started) {
   const unlimited = !!lic && lic.mobile_unlimited === true, until = lic && licDate(lic.mobile_until) ? lic.mobile_until : null;
   return { active: !!lic && lic.mobile_access === true && licenceStateOf(lic, today, started).state !== 'readonly' && (unlimited || (until !== null && today <= until)), until, unlimited };
@@ -3651,10 +3654,38 @@ async function mobileLogo(inst) {
     return b.length && b.length < 3e6 ? 'data:' + type + ';base64,' + b.toString('base64') : '';
   } catch { return ''; }
 }
+// The public address is found by itself (3.10.1) while none is stored: of the names this installation was opened with from the internet, the one used last
+// that really leads to THIS installation (it must answer to the Connect ID). Never a temporary address, and an address already stored is never changed.
+const MOBILE_ADDRESS = /^https:\/\/[^\s\/?#"<>]+$/;
+const mobileFinding = new Map(); // inst.id -> { at, found }: several questions at once share one search, a search without a result is repeated after 20 s
+async function findMobileUrl(inst, cid) {
+  const settings = readSettings(inst), seen = settings.domainsSeen || {}, hidden = new Set(settings.domainsHidden || []);
+  let origin = '';
+  try { origin = normalizeDomain(readEnv(path.join(inst.root, '.env')).APP_ORIGIN); } catch { /* none */ }
+  const names = [...Object.keys(seen).sort((a, b) => String(seen[b]).localeCompare(String(seen[a]))), origin];
+  for (const url of new Set(names.filter((u) => MOBILE_ADDRESS.test(u) && !hidden.has(u) && !/localhost|127[.]0[.]0[.]1|[.]trycloudflare[.]com$/i.test(u)))) {
+    try {
+      const r = await fetch(url + '/api/mobile/config?cid=' + cid, { signal: AbortSignal.timeout(5000), cache: 'no-store', redirect: 'error' });
+      if (!r.ok || (await r.json()).mobileActive !== true) continue;
+      await licenceSql(inst, `INSERT INTO hrsystem_developer_settings (setting_key,setting_value) VALUES ('mobile_base_url','${url.replace(/[^A-Za-z0-9.:\/\[\]-]/g, '')}') ON DUPLICATE KEY UPDATE setting_value=IF(setting_value='',VALUES(setting_value),setting_value)`);
+      await licenceCheck(inst).catch(() => {}); // brings the company code for this address
+      return true;
+    } catch { /* does not open, or is another site: the next name */ }
+  }
+  return false;
+}
+function mobileUrlFound(inst, cid) {
+  const c = mobileFinding.get(inst.id);
+  if (c && Date.now() - c.at < 20000) return c.found;
+  const found = findMobileUrl(inst, cid).catch(() => false);
+  mobileFinding.set(inst.id, { at: Date.now(), found });
+  return found;
+}
 async function mobileCard(inst) {
   const view = await licenceView(inst, true), access = (view && view.mobile) || { active: false };
   if (!access.active) return { active: false };
-  const [v, logo] = await Promise.all([mobileValues(inst), mobileLogo(inst), learnBrand(inst)]); // the firm's name as it is now, not of 10 minutes ago
+  let [v, logo] = await Promise.all([mobileValues(inst), mobileLogo(inst), learnBrand(inst)]); // the firm's name as it is now, not of 10 minutes ago
+  if (!v.url && v.cid && (await mobileUrlFound(inst, v.cid))) v = await mobileValues(inst);
   return { ...access, ...v, name: brandNames.get(String(inst.root).toLowerCase()) || inst.name, logo };
 }
 // "Ndrysho QR": a new id and, with it, a new code; the old ones stop, whoever is signed in stays signed in.

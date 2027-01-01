@@ -49,7 +49,8 @@ before(async () => {
   const code = fs.readFileSync(path.join(SRC, 'server.mjs'), 'utf8');
   const swapped = code.replace(/const LICENCE_PUBLIC_KEY = '[^']+'/, `const LICENCE_PUBLIC_KEY = '${rawKey}'`).replace(/const LICENCE_URL = '[^']+'/, `const LICENCE_URL = 'http://127.0.0.1:${rn.address().port}/'`);
   assert.notEqual(swapped, code);
-  fs.writeFileSync(path.join(dir, 'server.mjs'), swapped);
+  const local = swapped.replace('const MOBILE_ADDRESS = /^https:', 'const MOBILE_ADDRESS = /^https?:'); assert.notEqual(local, swapped); // http for the stand-in below
+  fs.writeFileSync(path.join(dir, 'server.mjs'), local);
   fs.copyFileSync(path.join(SRC, 'public', 'index.html'), path.join(dir, 'public', 'index.html'));
   fs.writeFileSync(path.join(dir, 'instances.json'), JSON.stringify({ instances: [{ id: 't', name: 'Test', root, data: root + 'Data', task: 'HRSystem-Test-None' }] }));
   fs.writeFileSync(path.join(root, 'current.txt'), '1.0.0');
@@ -142,6 +143,22 @@ test('the mobile app: access from the token, the code with the answer, a new id,
   sql("UPDATE hrsystem_developer_settings SET setting_value='http://hr.kompania.test' WHERE setting_key='mobile_base_url'", DB); asked = []; await licence({}); assert.equal(asked[0].mobile, undefined);
   sql("UPDATE hrsystem_developer_settings SET setting_value='javascript:alert(1)' WHERE setting_key='mobile_base_url'", DB); assert.equal((await mobile()).body.url, '');
   sql("DELETE FROM hrsystem_developer_settings WHERE setting_key LIKE 'mobile%' OR setting_key='licence_mobile_code'", DB); delete answer.mobile_code;
+});
+test('the public address is found by itself: only one that answers as this installation, never over a stored one', async () => {
+  const cid = 'cd'.repeat(16), setting = (k) => sql(`SELECT setting_value FROM hrsystem_developer_settings WHERE setting_key='${k}'`, DB), file = path.join(root, 'dashboard-settings.json');
+  const site = (id) => new Promise((ok) => { const s = http.createServer((q, r) => { const mine = q.url === '/api/mobile/config?cid=' + id; r.writeHead(mine ? 200 : 404); r.end(JSON.stringify({ mobileActive: mine })); }); s.listen(0, '::1', () => ok(s)); });
+  const [other, mine] = [await site('0'.repeat(32)), await site(cid)], url = (s) => `http://[::1]:${s.address().port}`;
+  const names = (domainsSeen, domainsHidden = []) => fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), domainsSeen, domainsHidden }));
+  const card = async () => (await post('mobile?id=t')).body, pause = () => new Promise((ok) => setTimeout(ok, 20500));
+  try {
+    await store({ plan: 'life', mobile_access: true, mobile_until: null, mobile_unlimited: true }); answer = { plan: 'life', status: 'active', exp: null, code: 500 };
+    sql(`REPLACE INTO hrsystem_developer_settings VALUES ('mobile_connect_id','${cid}')`, DB);
+    names({ [url(other)]: '2027-01-02', 'http://x-y.trycloudflare.com': '2027-01-03', [url(mine)]: '2027-01-01' }, [url(mine)]);
+    assert.equal((await card()).url, ''); assert.equal(setting('mobile_base_url'), ''); // another site, a temporary and a removed address
+    names({ [url(other)]: '2027-01-02', [url(mine)]: '2027-01-01' }); await pause();
+    const both = await Promise.all([card(), card()]); assert.deepEqual(both.map((m) => m.url), [url(mine), url(mine)]); assert.equal(setting('mobile_base_url'), url(mine));
+    sql("UPDATE hrsystem_developer_settings SET setting_value='https://own.test' WHERE setting_key='mobile_base_url'", DB); assert.equal((await card()).url, 'https://own.test');
+  } finally { other.close(); mine.close(); names({}); sql("DELETE FROM hrsystem_developer_settings WHERE setting_key LIKE 'mobile%'", DB); }
 });
 test('the night backup: made while the licence works, also in the 7 days; stopped once it has stopped; never stopped by an unclear answer', async () => {
   const file = path.join(root, 'dashboard-settings.json'), dumps = () => { try { return fs.readdirSync(path.join(root + 'Data', 'backups')).filter((f) => f.endsWith('.sql')); } catch { return []; } };

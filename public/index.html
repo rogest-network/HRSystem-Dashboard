@@ -246,18 +246,17 @@
   .dlg { width:min(460px,100%); max-height:calc(90vh / var(--z)); overflow:auto; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; padding:22px; } .dlg-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--accent-soft); color:var(--link); font-weight:700; } .dlg.danger .dlg-icon { background:var(--badbg); color:var(--bad); } .dlg-body { display:grid; gap:8px; padding-top:6px; min-width:0; } .dlg-body p { color:var(--sec); font-size:13.5px; overflow-wrap:anywhere; } .dlg-body p:first-child { color:var(--text); font-size:15px; font-weight:600; } .dlg-body input { width:100%; } .dlg-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
   .lichero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:20px 32px; padding:28px; border:1px solid #1B2B4B; border-radius:var(--r); background:#1B2B4B; color:#fff; } :root[data-theme='dark'] .lichero { background:#161616; border-color:#333; }
   .lichero h2 { display:flex; align-items:center; gap:12px; font-size:34px; font-weight:600; line-height:1.2; letter-spacing:-.025em; } .lichero .gsd { width:12px; height:12px; background:#32D583; } .lichero .gsd.off { background:#F97066; } .lichero .gsd.warn { background:#FDB022; }
-  .lichero p { margin-top:6px; color:#D7DFEF; } .lichero .lichero-c { margin:0 0 14px; font-weight:500; } .lichero-d { text-align:right; } .lichero-d span { display:block; color:#B9C6E2; font-size:13px; } .lichero-d b { font-size:22px; letter-spacing:-.015em; font-variant-numeric:tabular-nums; } :root[data-theme='dark'] .lichero :is(p, .lichero-d span) { color:#B3B3B3; }
-  .cert { position:relative; display:grid; gap:26px; padding:30px 32px; border:1px solid var(--line); border-radius:var(--r); background:#F7F8FA; color:#1B2B4B; color-scheme:light; }
-  .cert-top, .cert-foot { display:flex; align-items:center; justify-content:space-between; gap:16px 24px; flex-wrap:wrap; } .cert-logo { width:92px; height:68px; background:#1B2B4B; -webkit-mask:url(/brand/logo.svg) center / contain no-repeat; mask:url(/brand/logo.svg) center / contain no-repeat; } .cert-rn { color:#5B6B86; font-size:13px; font-weight:600; }
+  .lichero p { margin-top:6px; color:#D7DFEF; } .lichero .lichero-c { margin:0 0 14px; font-weight:500; } :root[data-theme='dark'] .lichero p { color:#B3B3B3; }
+  .cert { position:relative; display:grid; gap:22px; padding:26px 28px; border:1px solid var(--line); border-radius:var(--r); background:#F7F8FA; color:#1B2B4B; color-scheme:light; }
+  .cert-top, .cert-foot { display:flex; align-items:center; justify-content:space-between; gap:16px 24px; } .cert-n { min-width:0; }
   .cert h2 { font-size:32px; font-weight:700; line-height:1.15; letter-spacing:-.02em; color:#1B2B4B; overflow-wrap:anywhere; } .cert-t { margin:0 0 6px; color:#3F5F9E; font-weight:600; } .cert-s { display:flex; align-items:center; gap:10px; margin:12px 0 0; font-weight:600; flex-wrap:wrap; } .cert-s span { color:#4B5A74; font-weight:400; } .cert-s i { width:12px; height:12px; border-radius:50%; background:#16A34A; } .cert-s.warn i { background:#D97706; } .cert-s.bad i { background:#DC2626; }
-  .cert-g { display:grid; grid-template-columns:repeat(auto-fit,minmax(156px,1fr)); gap:18px 20px; margin:0; padding-top:22px; border-top:1px solid #D5DCE8; } .cert-g dt { color:#55647F; font-size:13px; } .cert-g dd { margin:3px 0 0; font-size:16px; font-weight:600; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
-  .cert-foot { padding-top:22px; border-top:1px solid #D5DCE8; } .cert-v { display:flex; align-items:center; gap:16px; } .cert-v svg { flex:none; width:112px; height:112px; border-radius:6px; } .cert-v p { max-width:30ch; margin:0 0 6px; color:#4B5A74; font-size:14px; } .cert-v a { display:inline-flex; align-items:center; min-height:32px; color:#1B2B4B; font-weight:600; text-decoration:underline; text-underline-offset:3px; } .cert .btn { background:#1B2B4B; border-color:#1B2B4B; color:#fff; } .cert .btn:hover:not(:disabled) { background:#263B66; }
-  .cert :focus-visible { outline-color:#1B2B4B; } @container (max-width:560px) { .cert { padding:22px 20px; } .cert h2 { font-size:26px; } .cert-foot .btn { width:100%; justify-content:center; } }
-  .licbar { grid-column:1 / -1; height:6px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; } .licbar i { display:block; height:100%; border-radius:99px; background:#fff; }
+  .cert-g { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 20px; margin:0; padding-top:22px; border-top:1px solid #D5DCE8; } .cert-g dt { color:#55647F; font-size:13px; } .cert-g dd { margin:3px 0 0; font-size:16px; font-weight:600; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  .cert-foot { justify-content:flex-start; gap:10px; flex-wrap:wrap; } .cert-v { flex:none; display:grid; justify-items:center; gap:4px; } .cert-v svg { width:128px; height:128px; border-radius:6px; } .cert-v a { display:inline-flex; align-items:center; min-height:32px; color:#1B2B4B; font-weight:600; text-decoration:underline; text-underline-offset:3px; } .cert .btn { background:#1B2B4B; border-color:#1B2B4B; color:#fff; } .cert .btn:hover:not(:disabled) { background:#263B66; } .cert .btn.ghost { background:#fff; border-color:#C3CCDB; color:#1B2B4B; } .cert .btn.ghost:hover:not(:disabled) { background:#EDF1F7; } .cert .licform label { color:#4B5A74; } .cert .licform input { background:#fff; border-color:#8A97AD; color:#1B2B4B; } .cert :is(.licerr, .licfail) { margin:0; color:#B42318; }
+  .cert :focus-visible { outline-color:#1B2B4B; } @container (max-width:560px) { .cert { padding:22px 20px; } .cert h2 { font-size:24px; } .cert-top { align-items:flex-start; gap:12px; } .cert-v svg { width:92px; height:92px; } .cert-g { grid-template-columns:repeat(2,minmax(0,1fr)); } .cert-foot .btn { flex:1; justify-content:center; } }
   .licfacts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; margin:16px 0; } .licfacts span { display:block; color:var(--muted); font-size:13px; } .licfacts b { font-size:16px; } .licfail { grid-column:1 / -1; color:var(--bad); font-size:13px; }
   .lickeyrow { display:flex; align-items:center; justify-content:space-between; gap:12px 20px; flex-wrap:wrap; } .lickeyrow code { display:block; margin-top:3px; color:var(--sec); font-size:15px; letter-spacing:.03em; } .lickeyrow + .licform { margin-top:18px; }
-  @container (max-width:560px) { .lichero { grid-template-columns:minmax(0,1fr); padding:22px 20px; } .lichero h2 { font-size:28px; } .lichero-d { text-align:left; } .licfacts { grid-template-columns:minmax(0,1fr); } }
-  .licpage > .card + .card { margin-top:16px; } .mob-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; } .mob-h h2 { margin:0; } .mob { display:flex; align-items:center; gap:24px; } .mob-qr { flex:none; } .mob-qr svg { display:block; width:184px; height:184px; border-radius:8px; } .mob-t { display:grid; gap:14px; max-width:56ch; } .mob .desc { margin:0; } .mob-c { margin:0; } .mob-c span { display:block; color:var(--muted); font-size:13px; } .mob-c b { font-size:28px; font-weight:600; letter-spacing:.05em; font-variant-numeric:tabular-nums; }
+  @container (max-width:560px) { .lichero { grid-template-columns:minmax(0,1fr); padding:22px 20px; } .lichero h2 { font-size:28px; } .licfacts { grid-template-columns:minmax(0,1fr); } }
+  .licpage > .card { margin-top:16px; } .mob-h { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; } .mob-h h2 { margin:0; } .mob { display:flex; align-items:center; gap:24px; } .mob-qr { flex:none; } .mob-qr svg { display:block; width:184px; height:184px; border-radius:8px; } .mob-t { display:grid; gap:14px; max-width:56ch; } .mob .desc { margin:0; } .mob-c { margin:0; } .mob-c span { display:block; color:var(--muted); font-size:13px; } .mob-c b { font-size:28px; font-weight:600; letter-spacing:.05em; font-variant-numeric:tabular-nums; }
   @container (max-width:560px) { .mob { flex-direction:column; align-items:stretch; } .mob-qr svg { margin:0 auto; width:220px; height:220px; } }
   .licform { display:grid; gap:6px; max-width:420px; } .licform label { color:var(--sec); font-size:13px; font-weight:500; } .licform input { width:100%; height:42px; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:16px; letter-spacing:.04em; } .licerr { min-height:20px; margin:0; color:var(--bad); font-size:13px; } .a11y-panel .licform { max-width:none; margin-top:14px; }
   .jobdock { position:fixed; z-index:75; right:24px; bottom:24px; display:grid; gap:8px; width:min(380px, calc(100vw - 24px)); pointer-events:none; } .jobdock > * { pointer-events:auto; }
@@ -398,6 +397,7 @@ function autoHide(box, key) {
 
 // ---- Language of the whole dashboard (sq default, en, sr): [Albanian, English, Serbian]. Exact strings first, then longer fragments (so dynamic texts are translated too).
 const TR_LIST = [
+  ["Faqja Licenca është në dy pjesë: lart licenca me kodin QR dhe të gjitha të dhënat, poshtë aplikacioni mobil.", "The Licence page is in two parts: the licence with its QR code and all its details at the top, the mobile app below.", "Stranica Licenca je u dva dela: gore licenca sa QR kodom i svim podacima, dole mobilna aplikacija."],
   ["Licenca shfaqet si certifikatë, me kod QR për verifikim dhe me printim A4.", "The licence is shown as a certificate, with a QR code to verify it and A4 printing.", "Licenca se prikazuje kao sertifikat, sa QR kodom za proveru i A4 štampom."],
   ["Versioni 2.3.0 i programit njihet si version i ri; përditësimi dhe backup-i i natës vazhdojnë rregullisht.", "Version 2.3.0 of the program is recognised as a new version; the night update and backup go on as usual.", "Verzija 2.3.0 programa se prepoznaje kao nova verzija; noćno ažuriranje i rezervna kopija rade redovno."],
   ["Pastrim i brendshëm: dashboard-i njeh vetëm skedarin e sotëm të versionit (HRSystem-<versioni>.zip) dhe MySQL 8.4; emrat e vjetër u hoqën.", "Internal cleanup: the dashboard knows only today's version file (HRSystem-<version>.zip) and MySQL 8.4; the old names are gone.", "Interno čišćenje: dashboard poznaje samo današnju datoteku verzije (HRSystem-<verzija>.zip) i MySQL 8.4; stari nazivi su uklonjeni."],
@@ -1300,10 +1300,10 @@ function pageBlocks() {
 }
 function pageIn() { enterAt = performance.now(); pageBlocks(); }
 // Bars go from the width they had to the new one (from nothing on a new page) instead of jumping.
-const barWidths = () => [...document.querySelectorAll('#page :is(.pbar, .progress, .licbar) > i')].map((n) => n.style.width);
+const barWidths = () => [...document.querySelectorAll('#page :is(.pbar, .progress) > i')].map((n) => n.style.width);
 function barsMove(old, fresh) {
   if (calmMotion()) return;
-  [...document.querySelectorAll('#page :is(.pbar, .progress, .licbar) > i')].forEach((n, i) => {
+  [...document.querySelectorAll('#page :is(.pbar, .progress) > i')].forEach((n, i) => {
     const from = fresh ? '0%' : old[i], to = n.style.width;
     if (from && to && from !== to) n.animate([{ width: from }, { width: to }], { duration: 500, easing: EASE });
   });
@@ -1588,19 +1588,20 @@ const licValid = (l) => l.state === 'active' || l.state === 'warning';
 // The lines of both: [name, value, is it a code]. What the answer of an older licence server does not have is left out.
 const certRows = (l) => [['Plani', t(licPlan(l))], l.start ? ['Lëshuar më', licDmy(l.start)] : null, ['Skadon', l.plan === 'life' ? t('Pa skadim') : licDmy(l.exp)],
   ['Çelësi', l.key, true], l.certNo ? ['Nr. i certifikatës', l.certNo, true] : null, ['Gjendja', t(licState(l)[1])]].filter(Boolean);
-function certCard(l, left) {
+function certCard(l, left, facts, change, form) {
   const [tone, label] = licState(l), verify = el('div', { class: 'cert-v' });
   if (l.certUrl) {
     verify.innerHTML = qrSvg(l.certUrl); // only numbers and the translated label above
-    verify.append(el('div', {}, el('p', {}, 'Skano kodin për të parë gjendjen e licencës tani.'), el('a', { href: l.certUrl, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Verifiko licencën (hapet në skedë të re)' }, 'Verifiko')));
+    verify.append(el('div', {}, el('a', { href: l.certUrl, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Verifiko licencën (hapet në skedë të re)' }, 'Verifiko')));
   }
   const print = el('button', { type: 'button', class: 'btn' }, 'Shkarko / Printo'); print.onclick = () => certPrint(l);
   return el('section', { class: 'cert', 'aria-label': 'Certifikatë licence' },
-    el('div', { class: 'cert-top' }, el('span', { class: 'cert-logo', role: 'img', 'aria-label': 'HRSystem' }), el('span', { class: 'cert-rn' }, document.createTextNode('Rogest Network'))),
-    el('div', {}, el('p', { class: 'cert-t' }, 'Certifikatë licence'), el('h2', {}, document.createTextNode(l.company || '-')), el('p', { class: 'cert-s ' + tone }, el('i', { 'aria-hidden': 'true' }), el('b', {}, label), left ? el('span', {}, left) : '')),
-    el('dl', { class: 'cert-g' }, ...certRows(l).slice(0, -1).map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, document.createTextNode(v))))),
-    el('div', { class: 'cert-foot' }, l.certUrl ? verify : el('span'), print));
+    el('div', { class: 'cert-top' }, el('div', { class: 'cert-n' }, el('p', { class: 'cert-t' }, 'Certifikatë licence'), el('h2', {}, document.createTextNode(l.company || '-')), el('p', { class: 'cert-s ' + tone }, el('i', { 'aria-hidden': 'true' }), el('b', {}, label), left ? el('span', {}, left) : '')), l.certUrl ? verify : ''),
+    el('dl', { class: 'cert-g' }, ...certRows(l).slice(0, -1).map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, document.createTextNode(v)))), ...facts.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v)))),
+    l.error ? licLastError(l) : '',
+    el('div', { class: 'cert-foot' }, print, change), form);
 }
+const licLastError = (l) => el('p', { class: 'licfail' }, 'Gabimi i fundit', ': ', LIC_ERR[l.error] || '-');
 // The A4 sheet in a new window, opened inside the click so the browser does not block it.
 async function certPrint(l) {
   const w = window.open('', '_blank');
@@ -2691,18 +2692,15 @@ function view(s) {
     const n = l.daysLeft, year = l.plan === 'year' && l.exp;
     const left = l.reason === 'missing' ? (n ? ['Programi punon edhe', ' ' + n + ' ', 'ditë pa çelës.'] : 'Programi është vetëm për lexim.')
       : l.state === 'readonly' ? 'Programi është vetëm për lexim.' : l.state === 'grace' ? ['Programi punon edhe', ' ' + n + ' ', 'ditë.'] : l.plan === 'life' ? 'Nuk skadon kurrë.' : year ? ['Edhe', ' ' + n + ' ', 'ditë deri te skadimi.'] : '';
-    const fact = (k, v) => el('div', {}, el('span', {}, k), el('b', {}, v));
+    const facts = [['Përditësimet', l.state === 'unknown' ? '-' : l.updates ? 'Të lejuara' : 'Të ndalura'], ['Kontrolli i fundit', l.checkedAt ? fmtTime(l.checkedAt) : '-']];
     const edit = !l.hasKey || state.licEdit;
     const change = el('button', { type: 'button', class: 'btn ghost', 'aria-expanded': String(!!edit) }, edit ? 'Anulo' : 'Ndrysho çelësin');
     change.onclick = () => { state.licEdit = !state.licEdit; render(); const f = $(state.licEdit ? 'lickey' : 'licchange'); if (f) { f.focus(); if (state.licEdit) soft(f.closest('form')); } }; change.id = 'licchange';
     return el('div', { class: 'licpage' }, header('Licenca', 'Një çelës për programin dhe dashboard-in. Kontrollohet vetë çdo 15 minuta.', now), licMissing(s) ? '' : licNotice(),
-      l.plan ? certCard(l, left) : el('section', { class: 'lichero', 'aria-label': t('Gjendja e licencës') },
-        el('div', { class: 'lichero-t' }, l.company ? el('p', { class: 'lichero-c' }, document.createTextNode(l.company)) : '', el('h2', {}, el('i', { class: 'gsd ' + (tone === 'ok' ? 'on' : tone === 'warn' ? 'warn' : 'off'), 'aria-hidden': 'true' }), label), left ? el('p', {}, left) : ''),
-        l.plan ? el('div', { class: 'lichero-d' }, el('span', {}, year ? 'Data e skadimit' : 'Lloji'), el('b', {}, year ? licExp(l) : licPlan(l))) : '',
-        year ? el('div', { class: 'licbar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + (l.state === 'active' || l.state === 'warning' ? Math.max(1, Math.min(100, n / 365 * 100)) : 0).toFixed(1) + '%' })) : ''),
-      el('section', { class: 'card licfacts' }, fact('Përditësimet', l.state === 'unknown' ? '-' : l.updates ? 'Të lejuara' : 'Të ndalura'), fact('Kontrolli i fundit', l.checkedAt ? fmtTime(l.checkedAt) : '-'),
-        l.error ? el('p', { class: 'licfail' }, 'Gabimi i fundit', ': ', LIC_ERR[l.error] || '-') : ''),
-      el('section', { class: 'card' }, el('div', { class: 'lickeyrow' }, el('div', {}, el('h2', {}, l.hasKey ? 'Çelësi' : 'Vendos çelësin'), l.hasKey ? el('code', {}, l.key) : ''), l.hasKey ? change : ''),
+      l.plan ? certCard(l, left, facts, change, edit ? licForm(s, () => { state.licEdit = false; }) : '') : el('section', { class: 'lichero', 'aria-label': t('Gjendja e licencës') },
+        el('div', { class: 'lichero-t' }, l.company ? el('p', { class: 'lichero-c' }, document.createTextNode(l.company)) : '', el('h2', {}, el('i', { class: 'gsd ' + (tone === 'ok' ? 'on' : tone === 'warn' ? 'warn' : 'off'), 'aria-hidden': 'true' }), label), left ? el('p', {}, left) : '')),
+      l.plan ? '' : el('section', { class: 'card licfacts' }, ...facts.map(([k, v]) => el('div', {}, el('span', {}, k), el('b', {}, v))), l.error ? licLastError(l) : ''),
+      l.plan ? '' : el('section', { class: 'card' }, el('div', { class: 'lickeyrow' }, el('div', {}, el('h2', {}, l.hasKey ? 'Çelësi' : 'Vendos çelësin'), l.hasKey ? el('code', {}, l.key) : ''), l.hasKey ? change : ''),
         edit ? licForm(s, () => { state.licEdit = false; }) : ''),
       mobileCard(s));
   };

@@ -2270,8 +2270,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.10.1';
+const DASH_VERSION = '3.10.2';
 const DASH_NOTES = [
+  { version: '3.10.2', date: '2027-01-01', notes: [
+    'Faqja Licenca është në dy pjesë: lart licenca me kodin QR dhe të gjitha të dhënat, poshtë aplikacioni mobil.',
+  ] },
   { version: '3.10.1', date: '2027-01-01', notes: [
     'Adresa publike për kodin QR të aplikacionit mobil gjendet vetë.',
   ] },

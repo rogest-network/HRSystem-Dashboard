@@ -27,7 +27,7 @@ let answer = { plan: 'life', status: 'active', exp: null, code: 200 }, asked = [
 const sign = (fields) => { const body = Buffer.from(JSON.stringify({ v: 1, company: 'Kompania Test', iat: 1, ...fields })); return body.toString('base64url') + '.' + crypto.sign(null, body, privateKey).toString('base64url'); };
 const rn = http.createServer((req, res) => {
   let t = ''; req.on('data', (d) => { t += d; });
-  req.on('end', () => { const b = JSON.parse(t); asked.push(b); res.writeHead(answer.code); res.end(JSON.stringify(answer.code === 200 ? { ok: true, token: sign({ key: b.key, install: b.install, plan: answer.plan, status: answer.status, exp: answer.exp, ...answer.more }) } : { ok: false })); });
+  req.on('end', () => { const b = JSON.parse(t); asked.push(b); res.writeHead(answer.code); res.end(JSON.stringify(answer.code === 200 ? { ok: true, ...(answer.mobile_code === undefined ? {} : { mobile_code: answer.mobile_code }), token: sign({ key: b.key, install: b.install, plan: answer.plan, status: answer.status, exp: answer.exp, ...answer.more }) } : { ok: false })); });
 });
 const post = async (route, body) => { const r = await fetch(`http://127.0.0.1:${PORT}/api/${route}`, { method: 'POST', headers: { 'X-Manager-Key': session, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); return { status: r.status, body: await r.json() }; };
 const licence = (body) => post('licence?id=t', body);
@@ -119,6 +119,29 @@ test('the certificate: number, address and start come from the signed token; an 
   for (const bad of ['http://rogestnetwork.com/verifiko?n=7&v=1', 'https://rogestnetwork.com.example.org/verifiko?n=7', 'https://example.org/verifiko?n=7', 'javascript:alert(1)', url + '"><script>', 7]) {
     answer = { ...answer, more: { cert_no: '<b>', cert_url: bad, start: 'x' } }; r = await licence({}); assert.equal(r.status, 200); assert.equal(r.body.certUrl, ''); assert.equal(r.body.certNo, ''); assert.equal(r.body.start, null);
   }
+});
+test('the mobile app: access from the token, the code with the answer, a new id, nothing without access', async () => {
+  const mobile = (q = '') => post('mobile?id=t' + q), setting = (k) => sql(`SELECT setting_value FROM hrsystem_developer_settings WHERE setting_key='${k}'`, DB);
+  const cid = 'ab'.repeat(16), on = { mobile_access: true, mobile_until: null, mobile_unlimited: true };
+  sql(`REPLACE INTO hrsystem_developer_settings VALUES ('mobile_connect_id','${cid}'),('mobile_base_url','https://hr.kompania.test')`, DB);
+  const access = async (more, rest = {}) => { await store({ plan: 'life', ...more, ...rest }); return (await mobile()).body; };
+  for (const more of [{}, { mobile_access: true }, { ...on, mobile_access: 'true' }, { mobile_access: true, mobile_until: day(-1), mobile_unlimited: false }, { ...on, status: 'revoked' }, { ...on, plan: 'year', exp: day(-8) }]) {
+    assert.deepEqual(await access(more), { active: false }, JSON.stringify(more));
+    assert.equal((await mobile('&change=1')).status, 400);
+  }
+  assert.equal(setting('mobile_connect_id'), cid);
+  const last = await access({ mobile_access: true, mobile_until: day(0), mobile_unlimited: false });
+  assert.deepEqual(last, { active: true, until: day(0), unlimited: false, cid, url: 'https://hr.kompania.test', code: '', name: last.name, logo: '' });
+  answer = { plan: 'life', status: 'active', exp: null, code: 200, more: on, mobile_code: '123456' }; asked = [];
+  assert.deepEqual((await licence({})).body.mobile, { active: true, until: null, unlimited: true });
+  assert.deepEqual(asked[0].mobile, { url: 'https://hr.kompania.test', cid }); assert.equal(value('mobile_code'), cid + ':123456'); assert.equal((await mobile()).body.code, '123456');
+  answer.mobile_code = '654321'; const next = (await mobile('&change=1')).body;
+  assert.match(next.cid, /^[a-f0-9]{32}$/); assert.notEqual(next.cid, cid); assert.equal(next.code, '654321'); assert.equal(setting('mobile_connect_id'), next.cid);
+  answer.code = 500; const alone = (await mobile('&change=1')).body; assert.notEqual(alone.cid, next.cid); assert.equal(alone.code, ''); // no old code under a new QR
+  answer.code = 200; answer.mobile_code = '<b>1'; await licence({}); assert.equal((await mobile()).body.code, '');
+  sql("UPDATE hrsystem_developer_settings SET setting_value='http://hr.kompania.test' WHERE setting_key='mobile_base_url'", DB); asked = []; await licence({}); assert.equal(asked[0].mobile, undefined);
+  sql("UPDATE hrsystem_developer_settings SET setting_value='javascript:alert(1)' WHERE setting_key='mobile_base_url'", DB); assert.equal((await mobile()).body.url, '');
+  sql("DELETE FROM hrsystem_developer_settings WHERE setting_key LIKE 'mobile%' OR setting_key='licence_mobile_code'", DB); delete answer.mobile_code;
 });
 test('the night backup: made while the licence works, also in the 7 days; stopped once it has stopped; never stopped by an unclear answer', async () => {
   const file = path.join(root, 'dashboard-settings.json'), dumps = () => { try { return fs.readdirSync(path.join(root + 'Data', 'backups')).filter((f) => f.endsWith('.sql')); } catch { return []; } };

@@ -2270,8 +2270,11 @@ function addHistory(inst, entry) {
 const NOTE_NL = String.fromCharCode(10);
 // The dashboard's own version and what each version brought (newest first, plain Albanian). Raise DASH_VERSION and add an entry with EVERY published change:
 // after a self-update the phone gets the notes of the versions that are new on this PC (announceDashboardVersion). (The page "Çfarë ka të re" was removed in 1.8.2.)
-const DASH_VERSION = '3.9.0';
+const DASH_VERSION = '3.10.0';
 const DASH_NOTES = [
+  { version: '3.10.0', date: '2027-01-01', notes: [
+    'Aplikacioni mobil është te faqja Licenca: qasja, kodi QR, kodi i kompanisë dhe printimi.',
+  ] },
   { version: '3.9.0', date: '2026-12-31', notes: [
     'Kur licenca ndalet, ndalet edhe backup-i automatik. Backup-et e bëra mbeten dhe me dorë bëhet si më parë.',
   ] },
@@ -3580,15 +3583,16 @@ async function licenceView(inst, fresh) {
   try { v = await licenceValues(inst, fresh); } catch { return { state: 'unknown', reason: '', updates: false, hasKey: null }; }
   const lic = licenceToken(v.token, v.install), today = licToday();
   return { ...licenceStateOf(lic, today, v.started), updates: licenceUpdates(lic, today), hasKey: !!v.key, key: v.key ? v.key.replace(/^HRS-\w{4}-\w{4}/, 'HRS-••••-••••') : '',
-    plan: lic ? lic.plan : null, exp: lic && lic.plan === 'year' ? lic.exp : null, company: lic ? lic.company || '' : '', ...licenceCert(lic), checkedAt: v.checked_at || null, error: v.error || '' };
+    plan: lic ? lic.plan : null, exp: lic && lic.plan === 'year' ? lic.exp : null, company: lic ? lic.company || '' : '', ...licenceCert(lic), checkedAt: v.checked_at || null, error: v.error || '', mobile: mobileAccess(lic, today, v.started) };
 }
 const licFail = (code, text) => Object.assign(new Error(text), { code });
 async function licenceAsk(inst, key, install) {
   let r = null, j = null;
   const env = readEnv(path.join(inst.root, '.env')), seen = Object.keys(readSettings(inst).domainsSeen || {}).sort()[0];
   const host = String(seen || env.APP_ORIGIN || 'localhost').replace(/^https?:\/\//, '').slice(0, 190), i = installed(inst);
+  const m = await mobileValues(inst).catch(() => ({})), mobile = m.url && m.url.startsWith('https://') && m.cid ? { url: m.url, cid: m.cid } : null; // as the program sends it
   try {
-    r = await fetch(LICENCE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, install, host, version: (i && i.version) || '' }), signal: AbortSignal.timeout(10000) });
+    r = await fetch(LICENCE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, install, host, version: (i && i.version) || '', ...(mobile ? { mobile } : {}) }), signal: AbortSignal.timeout(10000) });
     j = await r.json();
   } catch { /* judged below */ }
   if (r && r.status === 401) throw licFail('licence_key_unknown', 'Çelësi nuk ekziston.');
@@ -3597,9 +3601,11 @@ async function licenceAsk(inst, key, install) {
   if (!r || !r.ok || !j || !j.ok) throw licFail('licence_offline', 'Nuk u lidh me serverin, provoni prapë.');
   const lic = licenceToken(j.token, install);
   if (!lic || lic.key !== key) throw licFail('licence_invalid', 'Përgjigjja e licencës nuk është e vlefshme.');
-  return { token: j.token, lic };
+  // The 6-digit company code of the mobile app comes with the answer and belongs to the id it was asked for; undefined = nothing was said about one.
+  const code = mobile && j.mobile_code !== undefined ? (/^\d{6}$/.test(j.mobile_code || '') ? mobile.cid + ':' + j.mobile_code : '') : undefined;
+  return { token: j.token, lic, code };
 }
-const licenceKeep = (inst, key, token) => licenceSave(inst, { key, token, checked_at: new Date().toISOString(), error: '' });
+const licenceKeep = (inst, key, token, code) => licenceSave(inst, { key, token, checked_at: new Date().toISOString(), error: '', ...(code === undefined ? {} : { mobile_code: code }) });
 // A key typed here: kept only when RN Admin answers with a licence that is valid today (as in the program).
 async function licenceEnter(inst, typed) {
   const key = licKey(typed);
@@ -3609,19 +3615,55 @@ async function licenceEnter(inst, typed) {
     await licenceSql(inst, `INSERT IGNORE INTO hrsystem_developer_settings (setting_key,setting_value) VALUES ('licence_install','${crypto.randomUUID()}')`);
     v = await licenceValues(inst, true);
   }
-  const { token, lic } = await licenceAsk(inst, key, v.install);
+  const { token, lic, code } = await licenceAsk(inst, key, v.install);
   if (lic.status === 'revoked') throw new Error('Kjo licencë është anuluar. Kontaktoni Rogest Network.');
   if (lic.plan === 'year' && lic.exp < licToday()) throw new Error('Kjo licencë ka skaduar. Kontaktoni Rogest Network.');
-  await licenceKeep(inst, key, token);
+  await licenceKeep(inst, key, token, code);
   return licenceView(inst, true);
 }
 // Asks again about the stored key. A failure is only noted: the old token, and with it the state, stays.
 async function licenceCheck(inst) {
   const v = await licenceValues(inst, true);
   if (!v.key) throw new Error('Nuk ka çelës të licencës.');
-  try { const { token } = await licenceAsk(inst, v.key, v.install); await licenceKeep(inst, v.key, token); licTried.delete(inst.id); }
+  try { const { token, code } = await licenceAsk(inst, v.key, v.install); await licenceKeep(inst, v.key, token, code); licTried.delete(inst.id); }
   catch (e) { licTried.set(inst.id, Date.now()); if (e.code) await licenceSave(inst, { error: e.code }).catch(() => {}); throw e; }
   return licenceView(inst, true);
+}
+// ---- The mobile app (3.10.0): only here, no longer in the program's own settings. The access is part of the signed licence (the same rule as the program,
+// server/domain/licence.mjs mobileAccess); the QR code holds the public address and the Connect ID, both rows of the program's table. The address is set
+// in the program's developer panel. Without access the page gets neither the id nor the code.
+function mobileAccess(lic, today, started) {
+  const unlimited = !!lic && lic.mobile_unlimited === true, until = lic && licDate(lic.mobile_until) ? lic.mobile_until : null;
+  return { active: !!lic && lic.mobile_access === true && licenceStateOf(lic, today, started).state !== 'readonly' && (unlimited || (until !== null && today <= until)), until, unlimited };
+}
+async function mobileValues(inst) {
+  const out = await licenceSql(inst, "SELECT setting_key, setting_value FROM hrsystem_developer_settings WHERE setting_key IN ('mobile_connect_id','mobile_base_url','licence_mobile_code')");
+  const v = Object.fromEntries(out.split(/\r?\n/).filter(Boolean).map((l) => { const i = l.indexOf('\t'); return [l.slice(0, i), l.slice(i + 1).trim()]; }));
+  const cid = /^[a-f0-9]{32}$/.test(v.mobile_connect_id || '') ? v.mobile_connect_id : '', [codeFor, code] = String(v.licence_mobile_code || '').split(':');
+  return { cid, url: /^https?:\/\/[^\s\/?#"<>]+$/.test(v.mobile_base_url || '') ? v.mobile_base_url : '', code: cid && codeFor === cid && /^\d{6}$/.test(code || '') ? code : '' };
+}
+// The logo for the printed sheet, from the program on this PC; without an answer the sheet has only the name.
+async function mobileLogo(inst) {
+  try {
+    const r = await fetch(inst.local + '/api/branding/logo', { signal: AbortSignal.timeout(3000) }), type = String(r.headers.get('content-type') || '').split(';')[0];
+    if (!r.ok || !/^image\/(png|jpeg|webp)$/.test(type)) return '';
+    const b = Buffer.from(await r.arrayBuffer());
+    return b.length && b.length < 3e6 ? 'data:' + type + ';base64,' + b.toString('base64') : '';
+  } catch { return ''; }
+}
+async function mobileCard(inst) {
+  const view = await licenceView(inst, true), access = (view && view.mobile) || { active: false };
+  if (!access.active) return { active: false };
+  const [v, logo] = await Promise.all([mobileValues(inst), mobileLogo(inst), learnBrand(inst)]); // the firm's name as it is now, not of 10 minutes ago
+  return { ...access, ...v, name: brandNames.get(String(inst.root).toLowerCase()) || inst.name, logo };
+}
+// "Ndrysho QR": a new id and, with it, a new code; the old ones stop, whoever is signed in stays signed in.
+async function mobileChange(inst) {
+  if (!(await mobileCard(inst)).active) throw new Error('Aplikacioni mobil nuk është aktiv.');
+  await licenceSql(inst, `INSERT INTO hrsystem_developer_settings (setting_key,setting_value) VALUES ('mobile_connect_id','${crypto.randomBytes(16).toString('hex')}') ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)`);
+  addHistory(inst, { title: 'Kodi QR i aplikacionit mobil u ndryshua', ok: true, detail: '' });
+  await licenceCheck(inst).catch(() => {}); // brings the new code; without internet the next check does
+  return mobileCard(inst);
 }
 // May this installation take an update now? A stored key that no longer allows it is asked about once more first, so a renewal counts at once.
 async function licenceAllows(inst) {
@@ -4072,6 +4114,7 @@ const server = http.createServer(async (req, res) => {
         let j = {}; try { j = JSON.parse(body); } catch { /* none */ }
         return send(res, 200, await (j.key !== undefined ? licenceEnter(inst, j.key) : licenceCheck(inst)));
       }
+      if (url.pathname === '/api/mobile') { needLocal(inst); return send(res, 200, await (url.searchParams.get('change') === '1' ? mobileChange(inst) : mobileCard(inst))); }
       if (url.pathname === '/api/autostart') { needLocal(inst); return send(res, 200, { items: await setAutostart(inst, String(url.searchParams.get('item') || 'all'), url.searchParams.get('on') !== '0') }); }
       if (url.pathname === '/api/auto-backup') { needLocal(inst); const q = url.searchParams; return send(res, 200, setAutoBackup(inst, (q.get('backup') ?? q.get('on')) !== '0', q.has('hour') ? Number(q.get('hour')) : undefined, q.has('keep') ? Number(q.get('keep')) : undefined, q.has('update') ? q.get('update') !== '0' : undefined)); }
       if (url.pathname === '/api/dashboard-update') return send(res, 200, await updateDashboard());
